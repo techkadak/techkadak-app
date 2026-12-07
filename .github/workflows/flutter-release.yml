@@ -55,6 +55,14 @@ jobs:
         run: |
           cd flutter_app
           flutter pub get
+          # Flutter template se android/ + .metadata generate karo (valid manifest, flutterEmbedding v2)
+          rm -rf /tmp/fc && mkdir -p /tmp/fc
+          cd /tmp/fc && flutter create --platforms=android --org in.techkadak --project-name tech_kadak_flutter .
+          cd "$GITHUB_WORKSPACE/flutter_app"
+          rm -rf android && cp -r /tmp/fc/android .
+          cp /tmp/fc/.metadata . 2>/dev/null || true
+          # applicationId + signing + INTERNET lagao
+          bash tool/patch_android.sh
           echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
           flutter build apk --release --build-number ${{ steps.ver.outputs.code }} --build-name ${{ steps.ver.outputs.name }}
           cd ..
