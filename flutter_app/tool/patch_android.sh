@@ -49,15 +49,15 @@ flutter {
 }
 GRADLE
 
-MANIFEST="android/app/src/main/AndroidManifest.xml"
 python3 - <<'PY'
-import os
-p = os.environ.get("MANIFEST_PATH", "android/app/src/main/AndroidManifest.xml")
+import os, re
+p = "android/app/src/main/AndroidManifest.xml"
 perm = '    <uses-permission android:name="android.permission.INTERNET" />\n'
 if os.path.exists(p):
     s = open(p).read()
     if perm.strip() not in s:
-        s = s.replace("<manifest ", "<manifest\n" + perm, 1)
+        # manifest opening tag (<manifest ...>) ke BAAD insert karo — multiline safe
+        s = re.sub(r'(<manifest[^>]*>)', r'\1\n' + perm, s, count=1)
         open(p, "w").write(s)
 PY
 echo "android patched"
