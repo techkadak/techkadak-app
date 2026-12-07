@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -53,6 +54,7 @@ class SettingsActions(
     val onInApp: (Boolean) -> Unit = {},
     val onRefreshAnim: (Boolean) -> Unit = {},
     val onOpeningAnim: (Boolean) -> Unit = {},
+    val onDownloadAnim: (String) -> Unit = {},
     val onPush: (Boolean) -> Unit = {},
     val onDaily: (Boolean) -> Unit = {},
     val onClearCache: ((String) -> Unit) -> Unit = {},
@@ -105,6 +107,24 @@ fun SettingsScreen(
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.Colorize, null, tint = Color.Black, modifier = Modifier.size(20.dp)) }
                 Text(tr("Apna", "Custom"), color = Tk.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+
+        Group(tr("Download animation", "Download animation"), Icons.Rounded.Animation)
+        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            DownloadAnimationType.entries.forEach { t ->
+                val sel = s.downloadAnim == t.id
+                val border by animateColorAsState(if (sel) Tk.Lime else Tk.Line, label = "dab")
+                Column(
+                    Modifier.width(104.dp).clip(RoundedCornerShape(16.dp)).border(if (sel) 2.dp else 1.dp, border, RoundedCornerShape(16.dp)).clickable { act.onDownloadAnim(t.id) }.padding(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(10.dp)).background(Tk.Surface2)) {
+                        DownloadAnimation(t, progress = 0.5f, modifier = Modifier.fillMaxSize().padding(4.dp), preview = true)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(t.label, color = if (sel) Tk.Lime else Tk.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
 

@@ -253,8 +253,9 @@ fun InstallCard(s: InstallUiState, a: InstallActions, modifier: Modifier = Modif
                 Hint(tr("Iska Android APK nahi hai. Official site khulegi.", "No Android APK for this one. Opens the official site."))
             }
             dl != null && dl.status in listOf(DlStatus.QUEUED, DlStatus.RUNNING, DlStatus.WAITING_NET, DlStatus.PAUSED) -> {
-                val mood = if (dl.status == DlStatus.RUNNING || dl.status == DlStatus.QUEUED) BotMood.WORKING else BotMood.SLEEPY
-                KadakBot(mood, dl.progress, Modifier.fillMaxWidth().height(110.dp), clock = botClock)
+                Box(Modifier.fillMaxWidth().height(110.dp)) {
+                    DownloadAnimation(DownloadAnimationType.fromId(Tk.downloadAnim), dl.progress, Modifier.fillMaxSize())
+                }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${(dl.progress * 100).toInt()}%", color = Tk.Lime, fontFamily = Display, fontWeight = FontWeight.Black, fontSize = 22.sp)
@@ -409,10 +410,9 @@ fun DownloadsScreen(
                     }
                     if (d.status != DlStatus.DONE) {
                         Spacer(Modifier.height(8.dp))
-                        KadakBot(
-                            when (d.status) { DlStatus.FAILED -> BotMood.SAD; DlStatus.PAUSED, DlStatus.WAITING_NET -> BotMood.SLEEPY; else -> BotMood.WORKING },
-                            d.progress, Modifier.fillMaxWidth().height(64.dp), clock = botClock,
-                        )
+                        Box(Modifier.fillMaxWidth().height(64.dp)) {
+                            DownloadAnimation(DownloadAnimationType.fromId(Tk.downloadAnim), d.progress, Modifier.fillMaxSize())
+                        }
                     }
                 }
             }

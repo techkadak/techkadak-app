@@ -86,6 +86,16 @@ data class Palette(
             ThemeMode.ARCTIC_FROST -> look(mode, accent, 0xFFF0F8FF, 0xFFFFFFFF, 0xFFC0C0C0, 0xFFC0C0C0, 0xFF0B1F2E, 0xFF3E5566, 0xFF7D93A3)
             ThemeMode.COFFEE_BROWN -> look(mode, accent, 0xFF1C1210, 0xFF2E1E16, 0xFF4A3228, 0x55FFFDD0, 0xFFFFFDD0, 0xFFD8C3A5, 0xFF8C6A4F)
             ThemeMode.EMERALD_LUXE -> look(mode, accent, 0xFF02140D, 0xFF0B2E20, 0x3350C878, 0x88D4AF37, 0xFFFFFFFF, 0xFFD4AF37, 0xFF50C878)
+            ThemeMode.NOTHING_OS -> look(mode, accent, 0xFF000000, 0xFF0D0D0D, 0xFF171717, 0xFF232323, 0xFFFFFFFF, 0xFF8A8A8A, 0xFF555555)
+            ThemeMode.RETRO_ARCADE -> look(mode, accent, 0xFF120A2E, 0xFF1D1245, 0xFF2A1A5E, 0x66FFD700, 0xFFF5F0FF, 0xFFBFA8F0, 0xFF7A68B8)
+            ThemeMode.RAINBOW -> look(mode, accent, 0xFFFFFDF7, 0xFFF5F0FF, 0xFFEAF7FF, 0xFFFFD6E7, 0xFF1A1033, 0xFF6E5C8A, 0xFF9A8FB0)
+            ThemeMode.PAPER_CUT -> look(mode, accent, 0xFFFBF6E9, 0xFFF3EAD3, 0xFFE9DCBE, 0xFFC9B98F, 0xFF4A3B2A, 0xFF7A6A52, 0xFFA39074)
+            ThemeMode.GLOSSY_LIGHT -> look(mode, accent, 0xFFFFFFFF, 0xFFF2F4F8, 0xFFE4E9F0, 0xFFC9D2DE, 0xFF0B0E14, 0xFF4E5663, 0xFF8B93A1)
+            ThemeMode.TOKYO_NIGHT -> look(mode, accent, 0xFF1A1B26, 0xFF24283B, 0xFF2F354D, 0xFF3B4261, 0xFFC0CAF5, 0xFF7A82AA, 0xFF565F89)
+            ThemeMode.SYNTHWAVE -> look(mode, accent, 0xFF1B0E2E, 0xFF2A1448, 0xFF3A1F60, 0xFFFF6EC7, 0xFFF0E6FF, 0xFFC9A6E0, 0xFF8E6BA8)
+            ThemeMode.CANDY_POP -> look(mode, accent, 0xFFFFF6FA, 0xFFFFE9F3, 0xFFFFD6EA, 0xFFFFB1D9, 0xFF3D1226, 0xFF8A4A66, 0xFFB57A96)
+            ThemeMode.VOLCANO_RED -> look(mode, accent, 0xFF1A0A08, 0xFF2E120D, 0xFF431B13, 0xFFFF6B4A, 0xFFFFE8DC, 0xFFD8A79A, 0xFF96685C)
+            ThemeMode.GOLD_RUSH -> look(mode, accent, 0xFF0C0B09, 0xFF1C1812, 0xFF2A241A, 0xFFD4AF37, 0xFFFFF7DC, 0xFFCBB98A, 0xFF8F7F55)
         }
     }
 }
@@ -96,6 +106,8 @@ object Tk {
     var english by mutableStateOf(false)
     var cardStyle by mutableStateOf(CardStyle.GRID)
     var refreshAnim by mutableStateOf(true)
+    /** v1.9: selected download animation id (DownloadAnimationType.id). */
+    var downloadAnim by mutableStateOf("circular_ring")
 
     val Lime get() = palette.ink
     val LimeDeep get() = lerp(palette.ink, Color.Black, 0.22f)
@@ -154,6 +166,7 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
     Tk.english = settings.english
     Tk.cardStyle = settings.cardStyle
     Tk.refreshAnim = settings.refreshAnim
+    Tk.downloadAnim = settings.downloadAnim
     val scheme = if (p.isGlass) darkColorScheme(
         primary = p.ink, onPrimary = p.onAccent, secondary = p.ink, onSecondary = p.onAccent,
         background = Color(0xFF0B100D), onBackground = p.text, surface = Color(0xFF111813), onSurface = p.text,

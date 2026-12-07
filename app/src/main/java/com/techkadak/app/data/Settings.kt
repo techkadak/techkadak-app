@@ -14,12 +14,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode(val hi: String, val en: String) { AMOLED("AMOLED Black", "AMOLED Black"), DARK("Dark", "Dark"), LIGHT("Light", "Light"), GLASS("Liquid Glass ✨", "Liquid Glass ✨"),
-    GLOSSY_DARK("Glossy Dark", "Glossy Dark"), IOS_LIGHT("iOS Light", "iOS Light"), IOS_DARK("iOS Dark", "iOS Dark"), MATTE_BLACK("Matte Black", "Matte Black"), MATTE_WHITE("Matte White", "Matte White"), GLOSSY_PURPLE("Glossy Purple", "Glossy Purple"), LIQUID_GLASS("Liquid Glass", "Liquid Glass"), NEON_GLOW("Neon Glow", "Neon Glow"), AURORA_GRADIENT("Aurora Gradient", "Aurora Gradient"), SUNSET_GRADIENT("Sunset Gradient", "Sunset Gradient"), OCEAN_BLUE("Ocean Blue", "Ocean Blue"), FOREST_GREEN("Forest Green", "Forest Green"), ROYAL_GOLD("Royal Gold", "Royal Gold"), ROSE_PASTEL("Rose Pastel", "Rose Pastel"), MINT_FRESH("Mint Fresh", "Mint Fresh"), PEACH_SOFT("Peach Soft", "Peach Soft"), CYBERPUNK("Cyberpunk", "Cyberpunk"), RETRO_TERMINAL("Retro Terminal", "Retro Terminal"), PAPER_INK("Paper Ink", "Paper Ink"), EARTHY_NATURE("Earthy Nature", "Earthy Nature"), CARBON_FIBER("Carbon Fiber", "Carbon Fiber"), MIDNIGHT_BLUE("Midnight Blue", "Midnight Blue"), CHERRY_RED("Cherry Red", "Cherry Red"), LAVENDER_DREAM("Lavender Dream", "Lavender Dream"), MONOCHROME("Monochrome", "Monochrome"), HIGH_CONTRAST("High Contrast", "High Contrast"), SAKURA_PINK("Sakura Pink", "Sakura Pink"), ARCTIC_FROST("Arctic Frost", "Arctic Frost"), COFFEE_BROWN("Coffee Brown", "Coffee Brown"), EMERALD_LUXE("Emerald Luxe", "Emerald Luxe");
+    GLOSSY_DARK("Glossy Dark", "Glossy Dark"), IOS_LIGHT("iOS Light", "iOS Light"), IOS_DARK("iOS Dark", "iOS Dark"), MATTE_BLACK("Matte Black", "Matte Black"), MATTE_WHITE("Matte White", "Matte White"), GLOSSY_PURPLE("Glossy Purple", "Glossy Purple"), LIQUID_GLASS("Liquid Glass", "Liquid Glass"), NEON_GLOW("Neon Glow", "Neon Glow"), AURORA_GRADIENT("Aurora Gradient", "Aurora Gradient"), SUNSET_GRADIENT("Sunset Gradient", "Sunset Gradient"), OCEAN_BLUE("Ocean Blue", "Ocean Blue"), FOREST_GREEN("Forest Green", "Forest Green"), ROYAL_GOLD("Royal Gold", "Royal Gold"), ROSE_PASTEL("Rose Pastel", "Rose Pastel"), MINT_FRESH("Mint Fresh", "Mint Fresh"), PEACH_SOFT("Peach Soft", "Peach Soft"), CYBERPUNK("Cyberpunk", "Cyberpunk"), RETRO_TERMINAL("Retro Terminal", "Retro Terminal"), PAPER_INK("Paper Ink", "Paper Ink"), EARTHY_NATURE("Earthy Nature", "Earthy Nature"), CARBON_FIBER("Carbon Fiber", "Carbon Fiber"), MIDNIGHT_BLUE("Midnight Blue", "Midnight Blue"), CHERRY_RED("Cherry Red", "Cherry Red"), LAVENDER_DREAM("Lavender Dream", "Lavender Dream"), MONOCHROME("Monochrome", "Monochrome"), HIGH_CONTRAST("High Contrast", "High Contrast"), SAKURA_PINK("Sakura Pink", "Sakura Pink"), ARCTIC_FROST("Arctic Frost", "Arctic Frost"), COFFEE_BROWN("Coffee Brown", "Coffee Brown"), EMERALD_LUXE("Emerald Luxe", "Emerald Luxe"), NOTHING_OS("Nothing OS", "Nothing OS"), RETRO_ARCADE("Retro Arcade", "Retro Arcade"), RAINBOW("Rainbow", "Rainbow"), PAPER_CUT("Paper Cut", "Paper Cut"), GLOSSY_LIGHT("Glossy Light", "Glossy Light"), TOKYO_NIGHT("Tokyo Night", "Tokyo Night"), SYNTHWAVE("Synthwave", "Synthwave"), CANDY_POP("Candy Pop", "Candy Pop"), VOLCANO_RED("Volcano Red", "Volcano Red"), GOLD_RUSH("Gold Rush", "Gold Rush");
 
     /** Light background wali looks: text/ink dark side se, Palette.isLight yahin se padhta hai. */
     val isLightLook: Boolean get() = this == LIGHT || this in LIGHT_LOOKS
     companion object {
-        private val LIGHT_LOOKS = setOf(IOS_LIGHT, MATTE_WHITE, ROSE_PASTEL, MINT_FRESH, PEACH_SOFT, PAPER_INK, EARTHY_NATURE, LAVENDER_DREAM, SAKURA_PINK, ARCTIC_FROST)
+        private val LIGHT_LOOKS = setOf(IOS_LIGHT, MATTE_WHITE, ROSE_PASTEL, MINT_FRESH, PEACH_SOFT, PAPER_INK, EARTHY_NATURE, LAVENDER_DREAM, SAKURA_PINK, ARCTIC_FROST, RAINBOW, PAPER_CUT, GLOSSY_LIGHT, CANDY_POP)
     }
 }
 enum class CardStyle(val hi: String, val en: String) { GRID("Grid", "Grid"), LIST("List", "List"), COMPACT("Compact", "Compact") }
@@ -73,6 +73,8 @@ data class UserSettings(
     val refreshAnim: Boolean = true,
     /** v1.5: logo intro when the app opens (tap = skip). Off = straight to the app. */
     val openingAnim: Boolean = true,
+    /** v1.9: selected download animation id (DownloadAnimationType.id). */
+    val downloadAnim: String = "circular_ring",
 ) {
     fun sectionPrefs(remoteOrder: String?): List<SectionPref> =
         sections ?: HomeSection.parseOrder(remoteOrder).map { SectionPref(it, true) }
@@ -110,6 +112,7 @@ class SettingsStore(context: Context) {
         val autoUpdate = stringPreferencesKey("auto_update")
         val refreshAnim = booleanPreferencesKey("refresh_anim")
         val openingAnim = booleanPreferencesKey("opening_anim")
+        val downloadAnim = stringPreferencesKey("download_anim")
         val favs = stringPreferencesKey("favourites")
         val recent = stringPreferencesKey("recent_viewed")
     }
@@ -129,6 +132,7 @@ class SettingsStore(context: Context) {
             autoUpdate = p[K.autoUpdate]?.let { runCatching { AutoUpdateMode.valueOf(it) }.getOrNull() } ?: AutoUpdateMode.WIFI,
             refreshAnim = p[K.refreshAnim] ?: true,
             openingAnim = p[K.openingAnim] ?: true,
+            downloadAnim = p[K.downloadAnim] ?: "circular_ring",
         )
     }
 
@@ -150,6 +154,7 @@ class SettingsStore(context: Context) {
     suspend fun setInAppBrowser(v: Boolean) = ds.edit { it[K.inApp] = v }
     suspend fun setRefreshAnim(v: Boolean) = ds.edit { it[K.refreshAnim] = v }
     suspend fun setOpeningAnim(v: Boolean) = ds.edit { it[K.openingAnim] = v }
+    suspend fun setDownloadAnim(v: String) = ds.edit { it[K.downloadAnim] = v }
     suspend fun setOnboarded(v: Boolean) = ds.edit { it[K.onboarded] = v }
     suspend fun setLoginSeen(v: Boolean) = ds.edit { it[K.loginSeen] = v }
     suspend fun setSort(v: SortMode) = ds.edit { it[K.sort] = v.name }

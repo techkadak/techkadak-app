@@ -283,7 +283,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                         SettingsActions(
                             onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
-                            onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },
+                            onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },
                             onClearCache = { cb -> vm.clearCache(cb) }, onReset = { vm.resetLook() },
                             onReplayOnboarding = { vm.viewModelScopeReplayOnboarding() }, onAbout = { stack.add(Route.About) },
                             onAutoUpdate = { vm.setAutoUpdate(it) }, onDownloads = { stack.add(Route.Downloads) },
@@ -376,7 +376,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
     val up = vm.update
     if (vm.forceUpdate && up == null) {
         ForceUpdateDialog(vm.remote.minVersionCode) {
-            vm.checkUpdateNow(); host.onLink(Config.RELEASES_PAGE)
+            vm.checkUpdateNow()
         }
     }
     // v1.5: welcome member card, once per new account, after the opening animation

@@ -458,6 +458,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setInAppBrowser(v: Boolean) = viewModelScope.launch { store.setInAppBrowser(v) }
     fun setRefreshAnim(v: Boolean) = viewModelScope.launch { store.setRefreshAnim(v) }
     fun setOpeningAnim(v: Boolean) = viewModelScope.launch { store.setOpeningAnim(v) }
+    fun setDownloadAnim(v: String) = viewModelScope.launch { store.setDownloadAnim(v) }
     fun setOnboarded() = viewModelScope.launch {
         store.setOnboarded(true)
         com.techkadak.app.stats.Stats.event(getApplication(), com.techkadak.app.stats.Stats.ONBOARDING_DONE)
