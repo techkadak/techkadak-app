@@ -518,10 +518,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (updateChecking) return
         updateChecking = true; updateMsg = null
         viewModelScope.launch {
-            val r = updater.check() ?: remoteRelease()
+            val (r, failed) = updater.checkWithStatus()
             prefs.lastUpdateCheck = System.currentTimeMillis()
             updateChecking = false
-            if (r != null) { update = r; updater.readyFile(r)?.let { dl = DlState.Done(it) } } else updateMsg = com.techkadak.app.ui.tr("Tu latest version pe hai ✅", "You're on the latest version ✅")
+            if (r != null) { update = r; updater.readyFile(r)?.let { dl = DlState.Done(it) } }
+            else updateMsg = if (failed) tr("Net/GitHub se check nahi ho paya — dobara try karo", "Couldn't reach the update server — try again")
+            else tr("Tu latest version pe hai ✅", "You're on the latest version ✅")
         }
     }
 

@@ -14,6 +14,8 @@ object Config {
     val GITHUB_REPO: String = BuildConfig.GITHUB_REPO
     val LATEST_RELEASE_API: String get() = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO/releases/latest"
     val RELEASES_PAGE: String get() = "https://github.com/$GITHUB_OWNER/$GITHUB_REPO/releases/latest"
+    /** v1.9.2: GitHub API (rate-limit/block) na mile to ye raw file — same repo, no API limit. */
+    val CURRENT_JSON_URL: String get() = "https://raw.githubusercontent.com/$GITHUB_OWNER/$GITHUB_REPO/main/releases/current.json"
 
     const val INSTAGRAM = "https://www.instagram.com/techkadak/"
     const val INSTAGRAM_DM = "https://ig.me/m/techkadak"

@@ -79,12 +79,36 @@ sealed interface DlState {
 /** In-app update: GitHub Releases -> DownloadManager -> Android installer. */
 class Updater(private val context: Context) {
 
-    suspend fun check(): Release? = withContext(Dispatchers.IO) {
-        runCatching {
-            val text = Http.getText(Config.LATEST_RELEASE_API, accept = "application/vnd.github+json")
-            ReleaseParser.parse(text)?.takeIf { Versions.isNewer(it.version, BuildConfig.VERSION_NAME) }
+    /** v1.9.2: GitHub API (rate-limit/block) na mile to raw releases/current.json (same repo). */
+    object CurrentJsonParser {
+        fun parse(json: String): Release? = runCatching {
+            val o = JSONObject(json)
+            val version = o.optString("version").ifBlank { return null }
+            val url = o.optString("apkUrl").takeIf { it.startsWith("https://") } ?: return null
+            Release(version.removePrefix("v"), o.optString("notes").trim(), url, o.optLong("size"), url)
         }.getOrNull()
     }
+
+    suspend fun checkGithub(): Release? = runCatching {
+        val text = Http.getText(Config.LATEST_RELEASE_API, accept = "application/vnd.github+json")
+        ReleaseParser.parse(text)?.takeIf { Versions.isNewer(it.version, BuildConfig.VERSION_NAME) }
+    }.getOrNull()
+
+    suspend fun checkSite(): Release? = runCatching {
+        val text = Http.getText(Config.CURRENT_JSON_URL)
+        CurrentJsonParser.parse(text)?.takeIf { Versions.isNewer(it.version, BuildConfig.VERSION_NAME) }
+    }.getOrNull()
+
+    /** Returns (release, hadNetworkError). hadNetworkError=true = dono channel fail. */
+    suspend fun checkWithStatus(): Pair<Release?, Boolean> = withContext(Dispatchers.IO) {
+        val gh = checkGithub()
+        if (gh != null) return@withContext gh to false
+        val site = checkSite()
+        if (site != null) return@withContext site to false
+        null to true
+    }
+
+    suspend fun check(): Release? = checkWithStatus().first
 
     private val historyCache get() = File(context.filesDir, "releases.json")
 
