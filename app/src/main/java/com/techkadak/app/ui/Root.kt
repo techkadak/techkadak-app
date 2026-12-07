@@ -239,6 +239,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
         bottomBar = { if (stack.isEmpty()) BottomBar(tab, newCount, favApps.size) { t -> searchFocus = t == TabId.Search; tab = t } },
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad).background(Tk.Black)) {
+            if (Tk.palette.isY2K) Y2KBlobs()
             val top: Any = stack.lastOrNull() ?: tab
             AnimatedContent(
                 targetState = top,

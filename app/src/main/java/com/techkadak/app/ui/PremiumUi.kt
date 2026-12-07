@@ -9,11 +9,21 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -111,3 +121,60 @@ fun Modifier.glassSurface(shape: Shape = premiumSurfaceShape, alpha: Float = 0.1
     this.then(
         Modifier.background(Color.White.copy(alpha = alpha), shape).border(1.dp, Color.White.copy(alpha = 0.25f), shape)
     )
+
+/** v1.10.1: Retro window-style card — navy titlebar + cream body + pixel dots (like 90s OS window). */
+@Composable
+fun RetroWindowCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(4.dp)
+    Column(
+        modifier.clip(shape).background(Tk.Surface).border(2.dp, Tk.White, shape),
+    ) {
+        // titlebar
+        Row(
+            Modifier.fillMaxWidth().background(Tk.Surface2).padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, color = Tk.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Black, letterSpacing = 1.sp, maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(10.dp).background(Color(0xFFFF7628)))
+            Spacer(Modifier.width(4.dp))
+            Box(Modifier.size(10.dp).background(Color(0xFFFFD45A)))
+            Spacer(Modifier.width(4.dp))
+            Box(Modifier.size(10.dp).background(Color(0xFF20B5AD)))
+        }
+        Box(Modifier.fillMaxWidth().height(2.dp).background(Tk.Lime))
+        content()
+    }
+}
+
+/** v1.10.1: Y2K floating gradient blobs (background dekor) — animated, cheap (3 soft radial gradients). */
+@Composable
+fun Y2KBlobs(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "blobs")
+    val p1 by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(9000), RepeatMode.Reverse), label = "p1")
+    val p2 by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(12000), RepeatMode.Reverse), label = "p2")
+    val p3 by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(15000), RepeatMode.Reverse), label = "p3")
+    Box(modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF35BDF5).copy(alpha = 0.34f), Color.Transparent)),
+                radius = size.minDimension * 0.42f,
+                center = Offset(size.width * (0.10f + 0.14f * p1), size.height * 0.14f),
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF884CFF).copy(alpha = 0.34f), Color.Transparent)),
+                radius = size.minDimension * 0.48f,
+                center = Offset(size.width * (0.82f - 0.12f * p2), size.height * 0.82f),
+            )
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFFFF49C8).copy(alpha = 0.22f), Color.Transparent)),
+                radius = size.minDimension * 0.34f,
+                center = Offset(size.width * (0.66f + 0.10f * p3), size.height * 0.38f),
+            )
+        }
+    }
+}

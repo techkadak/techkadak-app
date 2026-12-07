@@ -245,11 +245,13 @@ fun FeaturedPager(items: List<AppItem>, onOpen: (AppItem) -> Unit) {
 
 @Composable
 fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
+    val retro = Tk.palette.isRetro
+    val shape = if (retro) RoundedCornerShape(4.dp) else RoundedCornerShape(26.dp)
+    val tagShape = if (retro) RoundedCornerShape(2.dp) else RoundedCornerShape(50)
     Box(
         Modifier.fillMaxWidth().height(214.dp).clip(shape)
-            .background(Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f)))
-            .border(1.dp, Tk.LimeBorder, shape)
+            .background(if (retro) Tk.Surface else Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f)))
+            .border(if (retro) 2.dp else 1.dp, Tk.LimeBorder, shape)
             .pressable(onClick),
     ) {
         // lime glow
@@ -261,7 +263,7 @@ fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
         )
         Column(Modifier.fillMaxSize().padding(18.dp)) {
             Text(
-                tag, Modifier.clip(RoundedCornerShape(50)).background(Tk.Lime).padding(horizontal = 10.dp, vertical = 4.dp),
+                tag, Modifier.clip(tagShape).background(Tk.Lime).padding(horizontal = 10.dp, vertical = 4.dp),
                 color = Tk.OnLime, fontFamily = Display, fontWeight = FontWeight.Black, fontSize = 10.sp, letterSpacing = 1.sp,
             )
             Spacer(Modifier.height(14.dp))
