@@ -16,12 +16,12 @@ def hasSigning = ksPath != null && new File(ksPath).exists()
 
 android {
     namespace "in.techkadak.tech_kadak_flutter"
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "in.techkadak.app"
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode flutter.versionCode
         versionName flutter.versionName
     }
