@@ -250,7 +250,7 @@ fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
     val tagShape = if (retro) RoundedCornerShape(2.dp) else RoundedCornerShape(50)
     Box(
         Modifier.fillMaxWidth().height(214.dp).clip(shape)
-            .background(if (retro) Tk.Surface else Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f)))
+            .then(if (retro) Modifier.background(Tk.Surface) else Modifier.background(Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f))))
             .border(if (retro) 2.dp else 1.dp, Tk.LimeBorder, shape)
             .pressable(onClick),
     ) {
