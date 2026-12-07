@@ -9,6 +9,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
@@ -62,7 +63,12 @@ private enum class Overlay { Login, Verify, Phone }
 
 @Composable
 fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Unit) {
-    NavigationBar(containerColor = Tk.Surface, tonalElevation = 0.dp) {
+    val barShape = when (Tk.palette.design) {
+        DesignKind.RETRO -> RoundedCornerShape(0.dp)
+        DesignKind.Y2K -> RoundedCornerShape(26.dp, 26.dp, 0.dp, 0.dp)
+        DesignKind.CLASSIC -> RoundedCornerShape(24.dp, 24.dp, 0.dp, 0.dp)
+    }
+    NavigationBar(containerColor = Tk.Surface, tonalElevation = 0.dp, shape = barShape) {
         TabId.entries.forEach { t ->
             val sel = t == tab
             NavigationBarItem(
@@ -368,6 +374,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                     else -> {}
                 }
             }
+            ScanlinesOverlay()
         }
     }
     posterFor?.let { pa ->

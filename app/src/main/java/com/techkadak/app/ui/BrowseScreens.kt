@@ -61,7 +61,20 @@ fun ScreenTitle(title: String, subtitle: String? = null, onBack: (() -> Unit)? =
     Row(Modifier.fillMaxWidth().padding(start = if (onBack != null) 4.dp else 18.dp, end = 18.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Wapas", "Back"), tint = Tk.White) }
         Column {
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = Tk.White)
+            when (Tk.palette.design) {
+                // Retro: pixel headings — uppercase, spaced, cream + orange underline bar
+                DesignKind.RETRO -> {
+                    Text(
+                        title.uppercase(),
+                        style = MaterialTheme.typography.headlineMedium.copy(letterSpacing = 1.4.sp, fontWeight = FontWeight.Black),
+                        color = Tk.White,
+                    )
+                    Box(Modifier.padding(top = 3.dp).width(34.dp).height(4.dp).background(Tk.Lime))
+                }
+                // Y2K: glossy gradient heading
+                DesignKind.Y2K -> GlossyTitle(title, MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black))
+                else -> Text(title, style = MaterialTheme.typography.headlineMedium, color = Tk.White)
+            }
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Tk.Muted)
         }
     }
@@ -238,14 +251,20 @@ fun SearchScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) IconButton(onClick = onBack, Modifier.padding(start = 4.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Wapas", "Back"), tint = Tk.White) }
         Row(
-            Modifier.padding(start = if (onBack != null) 0.dp else 14.dp, end = 14.dp, top = 10.dp, bottom = 10.dp).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(50))
-                .background(Tk.Surface2).border(1.5.dp, Tk.Lime, RoundedCornerShape(50)).padding(horizontal = 16.dp),
+            Modifier.padding(start = if (onBack != null) 0.dp else 14.dp, end = 14.dp, top = 10.dp, bottom = 10.dp).fillMaxWidth().height(52.dp)
+                .clip(if (Tk.palette.isRetro) androidx.compose.foundation.shape.RoundedCornerShape(4.dp) else if (Tk.palette.isY2K) androidx.compose.foundation.shape.RoundedCornerShape(26.dp) else androidx.compose.foundation.shape.RoundedCornerShape(50))
+                .then(if (Tk.palette.isY2K) Modifier.glassSurface() else Modifier.background(Tk.Surface2))
+                .border(if (Tk.palette.isRetro) 2.dp else 1.5.dp, Tk.Lime, if (Tk.palette.isRetro) androidx.compose.foundation.shape.RoundedCornerShape(4.dp) else if (Tk.palette.isY2K) androidx.compose.foundation.shape.RoundedCornerShape(26.dp) else androidx.compose.foundation.shape.RoundedCornerShape(50))
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Search, null, tint = Tk.Lime)
             Spacer(Modifier.width(12.dp))
             Box(Modifier.weight(1f)) {
-                if (q.isEmpty()) Text(tr("App ka naam, kaam ya paid app…", "App name, task or paid app…"), color = Tk.Muted, style = MaterialTheme.typography.bodyLarge)
+                if (q.isEmpty()) {
+                    Text(tr("App ka naam, kaam ya paid app…", "App name, task or paid app…"), color = Tk.Muted, style = MaterialTheme.typography.bodyLarge)
+                    if (Tk.palette.isRetro) BlinkCaret(Modifier.align(Alignment.CenterEnd).height(18.dp).width(3.dp))
+                }
                 BasicTextField(
                     q, { q = it; submitted = false }, Modifier.fillMaxWidth().focusRequester(focus), singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = Tk.White), cursorBrush = SolidColor(Tk.Lime),

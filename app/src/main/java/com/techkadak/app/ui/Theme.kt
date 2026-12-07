@@ -1,6 +1,8 @@
 package com.techkadak.app.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -30,6 +32,13 @@ import com.techkadak.app.data.UserSettings
 private fun look(mode: ThemeMode, accent: Color, bg: Long, surface: Long, surface2: Long, line: Long, text: Long, muted: Long, dim: Long) =
     Palette(mode, accent, Color(bg.toInt()), Color(surface.toInt()), Color(surface2.toInt()), Color(line.toInt()), Color(text.toInt()), Color(muted.toInt()), Color(dim.toInt()))
 
+/** v1.10: premium theme jiska apna design language hai (RETRO / Y2K). */
+private fun lookDesign(mode: ThemeMode, accent: Color, design: DesignKind, bg: Long, surface: Long, surface2: Long, line: Long, text: Long, muted: Long, dim: Long) =
+    Palette(mode, accent, Color(bg.toInt()), Color(surface.toInt()), Color(surface2.toInt()), Color(line.toInt()), Color(text.toInt()), Color(muted.toInt()), Color(dim.toInt()), design)
+
+/** v1.10: premium design languages — sirf color nahi, poora look (shapes, feel, animations). */
+enum class DesignKind { CLASSIC, RETRO, Y2K }
+
 /** Brand ka default: LIME + BLACK + WHITE. User Settings me theme / colour badal sakta hai. */
 data class Palette(
     val mode: ThemeMode,
@@ -41,15 +50,26 @@ data class Palette(
     val text: Color,
     val muted: Color,
     val dim: Color,
+    val design: DesignKind = DesignKind.CLASSIC,
 ) {
     val isLight get() = mode.isLightLook
     val isGlass get() = mode == ThemeMode.GLASS
+    val isRetro get() = design == DesignKind.RETRO
+    val isY2K get() = design == DesignKind.Y2K
     /** Light theme me bahut halka accent padhne me nahi aata — thoda gehra kar dete hain. */
     val ink: Color = if (isLight && accent.luminance() > 0.35f) lerp(accent, Color.Black, 0.38f) else accent
     val onAccent: Color = if (ink.luminance() > 0.4f) Color(0xFF0A0A0A) else Color.White
 
     companion object {
         val LIME = Color(0xFF9BFF2E)
+        val SKY = Color(0xFF35BDF5)
+        val ORANGE = Color(0xFFFF7628)
+        /** Premium themes ka apna default accent (user ne custom nahi chuna to). */
+        fun defaultAccentFor(mode: ThemeMode): Color = when (mode) {
+            ThemeMode.RETRO_PIXEL_ART -> ORANGE
+            ThemeMode.Y2K_3D -> SKY
+            else -> LIME
+        }
         fun of(mode: ThemeMode, accent: Color): Palette = when (mode) {
             ThemeMode.AMOLED -> Palette(mode, accent, Color(0xFF000000), Color(0xFF0E0E0E), Color(0xFF1A1A1A), Color(0xFF282828), Color.White, Color(0xFFA3A3A3), Color(0xFF6B6B6B))
             ThemeMode.DARK -> Palette(mode, accent, Color(0xFF141614), Color(0xFF1D201D), Color(0xFF272A27), Color(0xFF353935), Color.White, Color(0xFFADB2AD), Color(0xFF7A7F7A))
@@ -96,6 +116,9 @@ data class Palette(
             ThemeMode.CANDY_POP -> look(mode, accent, 0xFFFFF6FA, 0xFFFFE9F3, 0xFFFFD6EA, 0xFFFFB1D9, 0xFF3D1226, 0xFF8A4A66, 0xFFB57A96)
             ThemeMode.VOLCANO_RED -> look(mode, accent, 0xFF1A0A08, 0xFF2E120D, 0xFF431B13, 0xFFFF6B4A, 0xFFFFE8DC, 0xFFD8A79A, 0xFF96685C)
             ThemeMode.GOLD_RUSH -> look(mode, accent, 0xFF0C0B09, 0xFF1C1812, 0xFF2A241A, 0xFFD4AF37, 0xFFFFF7DC, 0xFFCBB98A, 0xFF8F7F55)
+            // ── v1.10 Premium themes ──
+            ThemeMode.RETRO_PIXEL_ART -> lookDesign(mode, accent, DesignKind.RETRO, 0xFF080B2B, 0xFF1A1F55, 0xFF35216D, 0xFFFF7628, 0xFFF5E6C5, 0xFFB9A9D9, 0xFF8E7FC0)
+            ThemeMode.Y2K_3D -> lookDesign(mode, accent, DesignKind.Y2K, 0xFF11121A, 0xFF1B1D2A, 0xFF282B3E, 0xFF884CFF, 0xFFF5F7FF, 0xFFC7B5FF, 0xFF7E84A8)
         }
     }
 }
@@ -108,6 +131,8 @@ object Tk {
     var refreshAnim by mutableStateOf(true)
     /** v1.9: selected download animation id (DownloadAnimationType.id). */
     var downloadAnim by mutableStateOf("circular_ring")
+    /** v1.10: active premium design language (CLASSIC / RETRO / Y2K). */
+    val design get() = palette.design
 
     val Lime get() = palette.ink
     val LimeDeep get() = lerp(palette.ink, Color.Black, 0.22f)
@@ -160,7 +185,7 @@ val LocalSettings = staticCompositionLocalOf { UserSettings() }
 /** Settings ke hisaab se poora theme: colours, font size, card style, language. */
 @Composable
 fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null, content: @Composable () -> Unit) {
-    val accent = settings.accent?.let { Color(it) } ?: remoteAccent ?: Palette.LIME
+    val accent = settings.accent?.let { Color(it) } ?: remoteAccent ?: Palette.defaultAccentFor(settings.theme)
     val p = Palette.of(settings.theme, accent)
     Tk.palette = p
     Tk.english = settings.english
@@ -196,11 +221,25 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
         primaryContainer = p.ink, onPrimaryContainer = p.onAccent, error = Color(0xFFFF5A4E),
     )
     val d = LocalDensity.current
+    // v1.10: premium themes ka apna shapes set — retro=sharp pixels, y2k=soft glass pills.
+    val shapes = when (p.design) {
+        DesignKind.RETRO -> Shapes(
+            extraSmall = RoundedCornerShape(2.dp), small = RoundedCornerShape(4.dp),
+            medium = RoundedCornerShape(6.dp), large = RoundedCornerShape(10.dp),
+            extraLarge = RoundedCornerShape(14.dp),
+        )
+        DesignKind.Y2K -> Shapes(
+            extraSmall = RoundedCornerShape(14.dp), small = RoundedCornerShape(18.dp),
+            medium = RoundedCornerShape(22.dp), large = RoundedCornerShape(26.dp),
+            extraLarge = RoundedCornerShape(30.dp),
+        )
+        else -> Shapes()
+    }
     CompositionLocalProvider(
         LocalDensity provides Density(d.density, d.fontScale * settings.fontScale),
         LocalSettings provides settings,
     ) {
-        MaterialTheme(colorScheme = scheme, typography = type, content = content)
+        MaterialTheme(colorScheme = scheme, shapes = shapes, typography = type, content = content)
     }
 }
 

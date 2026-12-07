@@ -319,9 +319,20 @@ private fun Hint(text: String) = Text(text, Modifier.padding(top = 8.dp), color 
 
 @Composable
 private fun BigButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), outlined: Boolean = false) {
+    val shape = when (Tk.palette.design) {
+        DesignKind.RETRO -> RoundedCornerShape(4.dp)
+        DesignKind.Y2K -> RoundedCornerShape(26.dp)
+        DesignKind.CLASSIC -> RoundedCornerShape(16.dp)
+    }
     Row(
-        modifier.height(54.dp).clip(RoundedCornerShape(16.dp))
-            .then(if (outlined) Modifier.border(1.5.dp, Tk.Lime, RoundedCornerShape(16.dp)) else Modifier.background(Tk.Lime))
+        modifier.height(54.dp)
+            .then(if (Tk.palette.isRetro) Modifier.background(Tk.Surface, shape).border(2.dp, Tk.OnLime, shape).padding(3.dp) else Modifier)
+            .clip(shape)
+            .then(when {
+                outlined -> Modifier.border(1.5.dp, Tk.Lime, shape)
+                Tk.palette.isY2K -> Modifier.background(Brush.verticalGradient(listOf(Tk.LimeLight, Tk.Lime)), shape).border(1.dp, Color.White.copy(alpha = 0.5f), shape)
+                else -> Modifier.background(Tk.Lime, shape)
+            })
             .clickable(onClick = onClick).padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
