@@ -492,23 +492,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return com.techkadak.app.update.Release(name, "", url, 0L, url)
     }
 
-    /** v1.2: har app open pe check (koi throttle nahi). Offline = kuch nahi. */
+    /** v1.9.1: har app open pe nan check (5s-throttle) + popup phir ready. Naya release aate hi open karte hi dikh jayega. */
     private fun autoCheckUpdate() {
+        val now = System.currentTimeMillis()
+        if (now - lastCheckAt < 5_000L) return
+        lastCheckAt = now
         viewModelScope.launch {
             val r = updater.check() ?: remoteRelease()
-            prefs.lastUpdateCheck = System.currentTimeMillis()
+            prefs.lastUpdateCheck = now
             if (r != null) { update = r; updater.readyFile(r)?.let { dl = DlState.Done(it) } }
         }
     }
 
     private var backgroundAt = 0L
+    private var lastCheckAt = 0L
     fun onAppBackground() { backgroundAt = System.currentTimeMillis() }
-    /** 30+ min baad wapas aaye = naya open: pop-up phir dikhega + dobara check. */
+    /** Har wapas aane pe: dobara check + "Baad mein" wala chhupa hua popup phir ho sakta hai. */
     fun onAppForeground() {
-        if (backgroundAt > 0 && System.currentTimeMillis() - backgroundAt >= com.techkadak.app.update.UpdatePolicy.NEW_OPEN_AFTER_MS) {
-            dismissedThisOpen = false
-            autoCheckUpdate()
-        }
+        dismissedThisOpen = false
+        autoCheckUpdate()
         backgroundAt = 0L
     }
 
