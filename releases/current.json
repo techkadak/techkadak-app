@@ -1,7 +1,7 @@
 {
-  "version": "1.10.1",
-  "versionCode": 11001,
-  "apkUrl": "https://github.com/techkadak/techkadak-app/releases/download/v1.10.1/TechKadak-v1.10.1.apk",
+  "version": "2.0.0",
+  "versionCode": 20000,
+  "apkUrl": "https://github.com/techkadak/techkadak-app/releases/download/v2.0.0/TechKadak-Flutter-v2.0.0.apk",
   "size": 0,
-  "notes": "Naya Tech Kadak update 🔥 — app ke andar hi download+install karo."
+  "notes": "Naya Tech Kadak (Flutter) update 🔥 — app ke andar hi install karo."
 }
