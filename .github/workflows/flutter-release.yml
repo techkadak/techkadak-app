@@ -55,8 +55,7 @@ jobs:
         run: |
           cd flutter_app
           flutter pub get
-          flutter create --platforms=android --org in.techkadak --project-name tech_kadak_flutter .
-          bash tool/patch_android.sh
+          echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
           flutter build apk --release --build-number ${{ steps.ver.outputs.code }} --build-name ${{ steps.ver.outputs.name }}
           cd ..
           cp flutter_app/build/app/outputs/flutter-apk/app-release.apk "TechKadak-Flutter-v${{ steps.ver.outputs.name }}.apk"
