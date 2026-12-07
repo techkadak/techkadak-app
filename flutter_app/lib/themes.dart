@@ -55,7 +55,7 @@ ThemeData buildTheme(ThemeKind k, bool english) {
       onSecondary: p.onAccent,
       error: const Color(0xFFFF5A4E),
       onError: Colors.white,
-      surface: dark.surface,
+      surface: base.colorScheme.surface,
       onSurface: p.text,
       background: p.bg,
       onBackground: p.text,

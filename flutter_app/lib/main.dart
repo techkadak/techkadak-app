@@ -152,7 +152,7 @@ class _ShellState extends State<Shell> {
             ],
           ),
         ),
-        if (widget.theme == ThemeKind.retro) const ScanlinesOverlay(p: paletteFor(ThemeKind.retro)),
+        if (widget.theme == ThemeKind.retro) ScanlinesOverlay(p: paletteFor(ThemeKind.retro)),
       ]),
       bottomNavigationBar: GlassNav(index: _tab, onTap: (i) => setState(() => _tab = i)),
     );
