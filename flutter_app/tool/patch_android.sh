@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Flutter release build ke liye android/ scaffolding bent: signing + applicationId + internet.
+# Flutter release build ke liye android/ scaffolding: signing + applicationId + internet.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -50,7 +50,14 @@ flutter {
 GRADLE
 
 MANIFEST="android/app/src/main/AndroidManifest.xml"
-if [ -f "$MANIFEST" ] && ! grep -q "uses-permission android:name=\"android.permission.INTERNET\"" "$MANIFEST"; then
-  sed -i 's|<manifest |<manifest \n    <uses-permission android:name="android.permission.INTERNET" />|' "$MANIFEST"
-fi
+python3 - <<'PY'
+import os
+p = os.environ.get("MANIFEST_PATH", "android/app/src/main/AndroidManifest.xml")
+perm = '    <uses-permission android:name="android.permission.INTERNET" />\n'
+if os.path.exists(p):
+    s = open(p).read()
+    if perm.strip() not in s:
+        s = s.replace("<manifest ", "<manifest\n" + perm, 1)
+        open(p, "w").write(s)
+PY
 echo "android patched"
