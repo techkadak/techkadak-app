@@ -1,0 +1,24 @@
+name: tech_kadak_flutter
+description: Tech Kadak — free & open-source apps, one official link each.
+publish_to: 'none'
+version: 2.0.0+20000
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.2.2
+  url_launcher: ^6.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/apps.json

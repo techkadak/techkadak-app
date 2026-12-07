@@ -2,6 +2,52 @@
 
 All releases: https://github.com/techkadak/techkadak-app/releases
 
+## [v2.0.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.0.0) - 2026-12-07 - Flutter rewrite
+
+- New: Tech Kadak ab Flutter mein (same package + signing — update in-app, data safe)
+- New: Y2K 3D liquid-glass as default theme (animated blobs, glass nav)
+- New: Retro Pixel Art theme (CRT scanlines, monospace headings)
+- New: update card — professional "What's new" ✓ feature list
+- New: apps, search, categories, favourites, settings — sab Flutter
+- Note: full in-app APK installer agle update mein aayega
+
+## [v1.10.2](https://github.com/techkadak/techkadak-app/releases/tag/v1.10.2) - 2026-12-07 - Stylish What's-new card
+
+- New: update card me professional "What's new" feature list (✓ chips + stagger animations)
+- New: release body ab changelog se aata hai — har update mein features likhe dikhte hain
+
+## [v1.10.1](https://github.com/techkadak/techkadak-app/releases/tag/v1.10.1) - 2026-12-07 - Premium polish
+
+- New: Retro window cards + pixel tag shapes (Retro Pixel Art)
+- New: Y2K animated gradient blobs background (Y2K 3D)
+
+## [v1.10.0](https://github.com/techkadak/techkadak-app/releases/tag/v1.10.0) - 2026-12-07 - 2 premium themes
+
+- New: Retro Pixel Art theme (90s web — CRT scanlines, 8-bit buttons, pixel typography)
+- New: Y2K 3D theme (liquid glass — glossy gradients, glass nav, glossy buttons)
+- New: theme-specific default accents + shapes
+
+## [v1.9.2](https://github.com/techkadak/techkadak-app/releases/tag/v1.9.2) - 2026-12-07 - Update check 2x reliable
+
+- New: update check ab 2 channels (GitHub API + raw fallback file)
+- Improved: Check Updates button ab real error dikhata hai (net fail = "try again")
+
+## [v1.9.1](https://github.com/techkadak/techkadak-app/releases/tag/v1.9.1) - 2026-12-07 - Update popup har open pe
+
+- Fixed: update popup ab har app open pe aata hai (pehle 30 min baad hi)
+
+## [v1.9.0](https://github.com/techkadak/techkadak-app/releases/tag/v1.9.0) - 2026-12-07 - 10 new themes + 10 download animations
+
+- New: 10 themes (Nothing OS, Retro Arcade, Rainbow, Paper Cut, Glossy Light, Tokyo Night, Synthwave, Candy Pop, Volcano Red, Gold Rush)
+- New: 10 download animations with settings picker (live preview)
+- Improved: force-update ab in-app (no browser link)
+
+## [v1.8.0](https://github.com/techkadak/techkadak-app/releases/tag/v1.8.0) - 2026-12-07 - 30 themes + Firebase update check
+
+- New: 30 theme looks in the theme selector (default stays AMOLED)
+- New: Firebase Remote Config update check (latest_version_code + apk_url)
+- New: build-only workflow
+
 ## [v1.5.0](https://github.com/techkadak/techkadak-app/releases/tag/v1.5.0) - 2026-11-05 - Browser, Reviews, Member Card
 
 - New: opening animation (can be switched off in Settings)
