@@ -1,3 +1,11 @@
+## [v2.0.2](https://github.com/techkadak/techkadak-app/releases/tag/v2.0.2) - 2026-12-08 - CALCX tab
+
+- New: CalcX tab — smart calculator (basic/scientific/programmer)
+- New: 15+ tools (EMI, SIP, GST, discount, BMI, BMR, age, split, mileage, area, paint…)
+- New: unit converter (length, weight, speed, data, temperature)
+- New: private Vault — PIN-guarded, AES-256-GCM encrypted photos/videos via device Keystore
+- New: private notes, theme studio (dark/accent/background), update center
+
 # Changelog
 
 All releases: https://github.com/techkadak/techkadak-app/releases
