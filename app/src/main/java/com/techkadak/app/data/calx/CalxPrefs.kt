@@ -6,11 +6,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
 import java.security.MessageDigest
 
 private val Context.calxDataStore by preferencesDataStore(name = "calx_prefs")
@@ -41,8 +41,6 @@ data class VaultMeta(
 )
 
 object CalxPrefs {
-    private val gson = Gson()
-
     private object Keys {
         val HISTORY = stringPreferencesKey("calx_history")
         val THEME_DARK = booleanPreferencesKey("calx_theme_dark")
@@ -64,18 +62,65 @@ object CalxPrefs {
 
     fun newSalt(): String = (0 until 16).map { ('a'..'z').random() }.joinToString("")
 
-    fun history(context: Context): Flow<List<CalxHistoryEntry>> = context.calxDataStore.data.map { p ->
-        val raw = p[Keys.HISTORY] ?: "[]"
-        try {
-            val type = object : TypeToken<List<CalxHistoryEntry>>() {}.type
-            gson.fromJson<List<CalxHistoryEntry>>(raw, type) ?: emptyList()
-        } catch (_: Exception) {
-            emptyList()
+    private fun historyFromJson(raw: String): List<CalxHistoryEntry> = try {
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            CalxHistoryEntry(
+                id = o.optLong("id", System.currentTimeMillis()),
+                expression = o.optString("expression"),
+                result = o.optString("result"),
+                mode = o.optString("mode", "basic"),
+                favourite = o.optBoolean("favourite"),
+                note = o.optString("note"),
+                timestamp = o.optLong("timestamp")
+            )
         }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private fun historyToJson(entries: List<CalxHistoryEntry>): String {
+        val arr = JSONArray()
+        entries.forEach { e ->
+            arr.put(JSONObject().put("id", e.id).put("expression", e.expression).put("result", e.result)
+                .put("mode", e.mode).put("favourite", e.favourite).put("note", e.note).put("timestamp", e.timestamp))
+        }
+        return arr.toString()
+    }
+
+    private fun vaultFromJson(raw: String): List<VaultMeta> = try {
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            VaultMeta(
+                id = o.optString("id"),
+                name = o.optString("name"),
+                type = o.optString("type", "image"),
+                sizeBytes = o.optLong("sizeBytes"),
+                createdAt = o.optLong("createdAt"),
+                album = o.optString("album", "default")
+            )
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private fun vaultToJson(list: List<VaultMeta>): String {
+        val arr = JSONArray()
+        list.forEach { m ->
+            arr.put(JSONObject().put("id", m.id).put("name", m.name).put("type", m.type)
+                .put("sizeBytes", m.sizeBytes).put("createdAt", m.createdAt).put("album", m.album))
+        }
+        return arr.toString()
+    }
+
+    fun history(context: Context): Flow<List<CalxHistoryEntry>> = context.calxDataStore.data.map { p ->
+        historyFromJson(p[Keys.HISTORY] ?: "[]")
     }
 
     suspend fun saveHistory(context: Context, entries: List<CalxHistoryEntry>) {
-        context.calxDataStore.edit { it[Keys.HISTORY] = gson.toJson(entries) }
+        context.calxDataStore.edit { it[Keys.HISTORY] = historyToJson(entries) }
     }
 
     fun theme(context: Context): Flow<CalxThemePrefs> = context.calxDataStore.data.map { p ->
@@ -117,13 +162,7 @@ object CalxPrefs {
     }
 
     fun vaultMeta(context: Context): Flow<List<VaultMeta>> = context.calxDataStore.data.map { p ->
-        val raw = p[Keys.VAULT_META] ?: "[]"
-        try {
-            val type = object : TypeToken<List<VaultMeta>>() {}.type
-            gson.fromJson<List<VaultMeta>>(raw, type) ?: emptyList()
-        } catch (_: Exception) {
-            emptyList()
-        }
+        vaultFromJson(p[Keys.VAULT_META] ?: "[]")
     }
 
     fun notes(context: Context): Flow<String> = context.calxDataStore.data.map { it[Keys.NOTES] ?: "" }
@@ -133,7 +172,7 @@ object CalxPrefs {
     }
 
     suspend fun saveVaultMeta(context: Context, list: List<VaultMeta>) {
-        context.calxDataStore.edit { it[Keys.VAULT_META] = gson.toJson(list) }
+        context.calxDataStore.edit { it[Keys.VAULT_META] = vaultToJson(list) }
     }
 
     fun autolockSec(context: Context): Flow<Long> = context.calxDataStore.data.map { it[Keys.VAULT_AUTOLOCK_SEC] ?: 60L }
