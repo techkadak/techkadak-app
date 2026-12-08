@@ -69,14 +69,24 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "TechKadak-v${{ steps.ver.outputs.name }}.apk"
           "$ANDROID_HOME"/build-tools/*/apksigner verify "TechKadak-v${{ steps.ver.outputs.name }}.apk" || ls "$ANDROID_HOME/build-tools"
 
+      - name: Release notes body (changelog se)
+        id: body
+        run: |
+          VER="${{ steps.ver.outputs.name }}"
+          F="changelog/CHANGELOG.md"
+          NOTES="Naya Tech Kadak update 🔥 — app khud bata dega."
+          if [ -f "$F" ]; then
+            SEC=$(awk -v v="[v$VER]" 'index($0,v){f=1} f&&/^## /&&!index($0,v){exit} f{print}' "$F")
+            [ -n "$SEC" ] && NOTES=$(printf '%s' "$SEC" | sed '1{/^## /d}')
+          fi
+          printf '%b' "$NOTES" > /tmp/release_body.md
+
       - name: GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.name }}
           name: Tech Kadak v${{ steps.ver.outputs.name }}
-          body: |
-            Naya Tech Kadak update 🔥
-            App khud bata dega — "Naya update aaya" pe tap karo.
+          body_path: /tmp/release_body.md
           files: TechKadak-v${{ steps.ver.outputs.name }}.apk
           make_latest: true
 

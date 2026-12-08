@@ -2,6 +2,13 @@
 
 All releases: https://github.com/techkadak/techkadak-app/releases
 
+## [v2.0.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.0.1) - 2026-12-08 - Wapas purana full-feature app
+
+- New: Tech Kadak wapas purana (Kotlin) app — sab features wapas (browser, in-app install, widget, reviews, admin)
+- New: update card ab professional "What's new" ✓ feature list dikhata hai
+- New: release notes changelog se aate hain — har update mein features likhe dikhte hain
+- Note: ye version v2.0.0 (Flutter preview) se upar hai — Flutter try karne wale bhi wapas aa jayenge
+
 ## [v2.0.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.0.0) - 2026-12-07 - Flutter rewrite
 
 - New: Tech Kadak ab Flutter mein (same package + signing — update in-app, data safe)

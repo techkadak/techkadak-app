@@ -212,12 +212,18 @@ fun UpdateDialog(r: Release, dl: DlState, canInstall: () -> Boolean, onDownload:
                 Spacer(Modifier.height(6.dp))
                 lines.forEachIndexed { idx, line ->
                     // staggered: each line rises and fades in one after another
-                    // staggered off the same spring: line i starts after the card has begun to rise
                     val p = ((enter.value - 0.35f - idx * 0.06f) / 0.35f).coerceIn(0f, 1f)
-                    Text(
-                        "•  $line", color = Tk.Muted, style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(vertical = 2.dp).graphicsLayer { alpha = p; translationY = (1f - p) * 10f },
-                    )
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            .graphicsLayer { alpha = p; translationY = (1f - p) * 10f },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(18.dp).clip(CircleShape).background(Tk.Lime), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Check, null, tint = Tk.OnLime, modifier = Modifier.size(12.dp))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(line, color = Tk.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
                 }
             }
             Spacer(Modifier.height(16.dp))
