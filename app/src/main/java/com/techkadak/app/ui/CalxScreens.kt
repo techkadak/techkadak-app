@@ -5,6 +5,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -160,11 +161,11 @@ private fun XCalc(accent: Color, card: Color, t1: Color, t2: Color, scope: kotli
                     val r = CalculatorEngine.programmerEval(pL, pR, pOp)
                     result = CalculatorEngine.formatBase(r, pBase)
                     val e = "${CalculatorEngine.formatBase(pL, pBase)} $pOp ${CalculatorEngine.formatBase(pR, pBase)}"
-                    scope.launch { CalxPrefs.saveHistory(context, (listOf(CalxHistoryEntry(e, result, "programmer")) + history).take(300)) }
+                    scope.launch { CalxPrefs.saveHistory(context, (listOf(CalxHistoryEntry(expression = e, result = result, mode = "programmer")) + history).take(300)) }
                 } else {
                     val v = CalculatorEngine.evaluate(expr)
                     result = if (v == null) "Error" else if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
-                    if (v != null) scope.launch { CalxPrefs.saveHistory(context, (listOf(CalxHistoryEntry(expr, result, mode)) + history).take(300)) }
+                    if (v != null) scope.launch { CalxPrefs.saveHistory(context, (listOf(CalxHistoryEntry(expression = expr, result = result, mode = mode)) + history).take(300)) }
                 }
             }
             else -> expr += ch
@@ -277,14 +278,13 @@ private fun XTools(accent: Color, card: Color, t1: Color, t2: Color) {
             var b by remember { mutableStateOf("10") }
             var c by remember { mutableStateOf("12") }
             var out by remember { mutableStateOf("") }
-            fun clr() = ButtonDefaults.buttonColors(containerColor = accent)
             when (sel) {
                 "emi" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Loan (₹)") }); OutlinedTextField(b, { b = it }, label = { Text("Rate %") }); OutlinedTextField(c, { c = it }, label = { Text("Months") })
                     Button(onClick = {
                         val emi = CalculatorEngine.emi(a.toDoubleOrNull() ?: 0.0, b.toDoubleOrNull() ?: 0.0, c.toIntOrNull() ?: 1)
                         out = "EMI: ₹${"%.2f".format(emi)} • Total: ₹${"%.2f".format(emi * (c.toIntOrNull() ?: 1))}"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "sip" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Monthly (₹)") }); OutlinedTextField(b, { b = it }, label = { Text("Return %") }); OutlinedTextField(c, { c = it }, label = { Text("Months") })
@@ -292,7 +292,7 @@ private fun XTools(accent: Color, card: Color, t1: Color, t2: Color) {
                         val i = (b.toDoubleOrNull() ?: 0.0) / 1200.0; val m = c.toIntOrNull() ?: 1; val p = a.toDoubleOrNull() ?: 0.0
                         val tot = if (i == 0.0) p * m else p * (((1 + i).pow(m) - 1) / i) * (1 + i)
                         out = "Invested ₹${"%.0f".format(p * m)} → Maturity ₹${"%.2f".format(tot)}"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "compound" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Principal (₹)") }); OutlinedTextField(b, { b = it }, label = { Text("Rate %") }); OutlinedTextField(c, { c = it }, label = { Text("Years") })
@@ -300,40 +300,40 @@ private fun XTools(accent: Color, card: Color, t1: Color, t2: Color) {
                         val p = a.toDoubleOrNull() ?: 0.0
                         val tot = p * (1 + (b.toDoubleOrNull() ?: 0.0) / 100).pow(c.toDoubleOrNull() ?: 0.0)
                         out = "Amount ₹${"%.2f".format(tot)} • Interest ₹${"%.2f".format(tot - p)}"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "gst" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Amount (₹)") }); OutlinedTextField(b, { b = it }, label = { Text("GST %") })
                     Button(onClick = {
                         val p = a.toDoubleOrNull() ?: 0.0; val g = p * (b.toDoubleOrNull() ?: 0.0) / 100
                         out = "GST ₹${"%.2f".format(g)} • Total ₹${"%.2f".format(p + g)}"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "discount" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Price (₹)") }); OutlinedTextField(b, { b = it }, label = { Text("Discount %") })
                     Button(onClick = {
                         val p = a.toDoubleOrNull() ?: 0.0; val d = p * (b.toDoubleOrNull() ?: 0.0) / 100
                         out = "You pay ₹${"%.2f".format(p - d)} (save ₹${"%.2f".format(d)})"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "percent" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Value") }); OutlinedTextField(b, { b = it }, label = { Text("Total") })
-                    Button(onClick = { out = "${(a.toDoubleOrNull() ?: 0.0) * 100 / (b.toDoubleOrNull() ?: 1.0)}%" }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    Button(onClick = { out = "${(a.toDoubleOrNull() ?: 0.0) * 100 / (b.toDoubleOrNull() ?: 1.0)}%" }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "age" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Year") }); OutlinedTextField(b, { b = it }, label = { Text("Month") }); OutlinedTextField(c, { c = it }, label = { Text("Day") })
                     Button(onClick = {
                         val bd = runCatching { java.time.LocalDate.of(a.toIntOrNull() ?: 2000, b.toIntOrNull() ?: 1, c.toIntOrNull() ?: 1) }.getOrNull()
                         out = if (bd == null) "Invalid date" else "Age: ${java.time.temporal.ChronoUnit.YEARS.between(bd, java.time.LocalDate.now())} years"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "split" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Total (₹)") }); OutlinedTextField(b, { b = it }, label = { Text("People") })
-                    Button(onClick = { out = "Each pays ₹${"%.2f".format((a.toDoubleOrNull() ?: 0.0) / (b.toIntOrNull() ?: 1))}" }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Split") }
+                    Button(onClick = { out = "Each pays ₹${"%.2f".format((a.toDoubleOrNull() ?: 0.0) / (b.toIntOrNull() ?: 1))}" }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Split") }
                 }
                 "mileage" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Distance km") }); OutlinedTextField(b, { b = it }, label = { Text("Fuel L") })
-                    Button(onClick = { out = "Mileage: ${"%.1f".format((a.toDoubleOrNull() ?: 0.0) / (b.toDoubleOrNull() ?: 1.0))} km/L" }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    Button(onClick = { out = "Mileage: ${"%.1f".format((a.toDoubleOrNull() ?: 0.0) / (b.toDoubleOrNull() ?: 1.0))} km/L" }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "bmi" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Weight kg") }); OutlinedTextField(b, { b = it }, label = { Text("Height cm") })
@@ -341,7 +341,7 @@ private fun XTools(accent: Color, card: Color, t1: Color, t2: Color) {
                         val bmi = (a.toDoubleOrNull() ?: 0.0) / ((b.toDoubleOrNull() ?: 1.0) / 100).pow(2)
                         val cat = if (bmi < 18.5) "Underweight" else if (bmi < 25) "Normal" else if (bmi < 30) "Overweight" else "Obese"
                         out = "BMI ${"%.1f".format(bmi)} — $cat"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "bmr" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Weight kg") }); OutlinedTextField(b, { b = it }, label = { Text("Height cm") }); OutlinedTextField(c, { c = it }, label = { Text("Age") })
@@ -349,7 +349,7 @@ private fun XTools(accent: Color, card: Color, t1: Color, t2: Color) {
                         val w = a.toDoubleOrNull() ?: 0.0; val h = b.toDoubleOrNull() ?: 0.0; val age = c.toIntOrNull() ?: 30
                         val bmr = 88.362 + 13.397 * w + 4.799 * h - 5.677 * age
                         out = "BMR ${"%.0f".format(bmr)} kcal/day (estimate)"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "calorie" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Weight kg") }); OutlinedTextField(b, { b = it }, label = { Text("Height cm") }); OutlinedTextField(c, { c = it }, label = { Text("Age") })
@@ -357,19 +357,19 @@ private fun XTools(accent: Color, card: Color, t1: Color, t2: Color) {
                         val w = a.toDoubleOrNull() ?: 0.0; val h = b.toDoubleOrNull() ?: 0.0; val age = c.toIntOrNull() ?: 30
                         val bmr = 88.362 + 13.397 * w + 4.799 * h - 5.677 * age
                         out = "Maintenance ~${"%.0f".format(bmr * 1.375)} kcal/day (estimate)"
-                    }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "water" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Weight kg") })
-                    Button(onClick = { out = "~${"%.1f".format((a.toDoubleOrNull() ?: 0.0) * 0.033)} litres/day (estimate)" }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    Button(onClick = { out = "~${"%.1f".format((a.toDoubleOrNull() ?: 0.0) * 0.033)} litres/day (estimate)" }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "area" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Length") }); OutlinedTextField(b, { b = it }, label = { Text("Width") })
-                    Button(onClick = { out = "Area ${"%.2f".format((a.toDoubleOrNull() ?: 0.0) * (b.toDoubleOrNull() ?: 0.0))} sq units" }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    Button(onClick = { out = "Area ${"%.2f".format((a.toDoubleOrNull() ?: 0.0) * (b.toDoubleOrNull() ?: 0.0))} sq units" }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
                 "paint" -> {
                     OutlinedTextField(a, { a = it }, label = { Text("Area sqft") }); OutlinedTextField(b, { b = it }, label = { Text("Coats") })
-                    Button(onClick = { out = "~${"%.1f".format((a.toDoubleOrNull() ?: 0.0) * (b.toIntOrNull() ?: 1) / 350.0)} litres" }, colors = clr(), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+                    Button(onClick = { out = "~${"%.1f".format((a.toDoubleOrNull() ?: 0.0) * (b.toIntOrNull() ?: 1) / 350.0)} litres" }, colors = ButtonDefaults.buttonColors(containerColor = accent), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
                 }
             }
             if (out.isNotBlank()) {
