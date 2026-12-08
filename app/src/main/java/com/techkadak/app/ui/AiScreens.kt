@@ -176,10 +176,10 @@ private fun ChatUI(
         val trimmed = text.trim()
         if (trimmed.isEmpty() || streaming) return
         if (provider == null) {
-            val fake = AiConversation(
-                title = trimmed.take(30), providerId = "",
-                messages = listOf(AiMessage(role = "user", content = trimmed), AiMessage(role = "assistant", content = "Koi AI provider configure nahi hai. Settings → AI Providers mein API key + provider add karo. (OpenAI-compatible / Gemini / OpenRouter)")
-            )
+            val noProviderMsg = "Koi AI provider configure nahi hai. Providers tab mein API key + provider add karo. (OpenAI-compatible / Gemini / OpenRouter)"
+            val fakeMsg1 = AiMessage(role = "user", content = trimmed)
+            val fakeMsg2 = AiMessage(role = "assistant", content = noProviderMsg)
+            val fake = AiConversation(title = trimmed.take(30), providerId = "", messages = listOf(fakeMsg1, fakeMsg2))
             val next = listOf(fake) + convos
             persist(next)
             scope.launch { AiPrefs.setActiveConversation(context, fake.id) }
@@ -301,7 +301,10 @@ private fun VoiceUI(
     var listening by remember { mutableStateOf(false) }
     var recognized by remember { mutableStateOf("") }
     var spoken by remember { mutableStateOf("") }
-    val tts = remember { TextToSpeech(context) { status -> if (status == TextToSpeech.SUCCESS) it.language = Locale.forLanguageTag(lang) } }
+    val tts = remember { TextToSpeech(context) { } }
+    LaunchedEffect(lang) {
+        runCatching { tts.language = Locale.forLanguageTag(lang) }
+    }
 
     DisposableEffect(Unit) {
         onDispose { tts.stop(); tts.shutdown() }
