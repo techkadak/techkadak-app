@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.techkadak.app.automation.TkAccessibilityService
 import com.techkadak.app.data.ai.AiConversation
 import com.techkadak.app.data.ai.AiEngine
+import com.techkadak.app.data.ai.AiKeystore
 import com.techkadak.app.data.ai.AiMessage
 import com.techkadak.app.data.ai.AiPrefs
 import com.techkadak.app.data.ai.AiProvider
@@ -137,12 +138,12 @@ fun AiScreen() {
         }
 
         when (tab) {
-            AiTab.CHAT -> ChatUI(context, scope, providers, defaultProvider, convos, activeId, { setConvos(it) })
-            AiTab.VOICE -> VoiceUI(context, scope, providers, defaultProvider, convos, activeId, { setConvos(it) }, rate, pitch, lang, ttsOn, { r, p, l, t -> saveVoice(r, p, l, t) })
+            AiTab.CHAT -> ChatUI(context, scope, providers, defaultProvider, convos, activeId, { convos = it })
+            AiTab.VOICE -> VoiceUI(context, scope, providers, defaultProvider, convos, activeId, { convos = it }, rate, pitch, lang, ttsOn, { r, p, l, t -> saveVoice(r, p, l, t) })
             AiTab.AUTOMATION -> AutomationUI(context)
             AiTab.CODING -> CodingUI(context, scope, providers, defaultProvider)
             AiTab.AGENTS -> AgentsUI(context, agentsOn, { setAgents(it) })
-            AiTab.HISTORY -> HistoryUI(context, convos, activeId, { setConvos(it) }, { id -> scope.launch { AiPrefs.setActiveConversation(context, id) } }, memoryOn, { v -> setMemory(v) })
+            AiTab.HISTORY -> HistoryUI(context, convos, activeId, { convos = it }, { id -> scope.launch { AiPrefs.setActiveConversation(context, id) } }, memoryOn, { v -> setMemory(v) })
             AiTab.PROVIDERS -> ProvidersUI(context, scope, providers, defaultId, { list, def -> providers = list; defaultId = def })
         }
     }
@@ -250,7 +251,7 @@ private fun ChatUI(
                 items(active.messages, key = { it.id }) { m ->
                     Surface(
                         color = bubbleColor(m.role),
-                        shape = RoundedCornerShape(14.dp).copy(bottomStart = if (m.role == "user") RoundedCornerShape(4.dp) else RoundedCornerShape(14.dp), bottomEnd = if (m.role == "user") RoundedCornerShape(14.dp) else RoundedCornerShape(4.dp)),
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(m.content, color = bubbleText(m.role), style = MaterialTheme.typography.bodyMedium,
@@ -300,7 +301,7 @@ private fun VoiceUI(
     var listening by remember { mutableStateOf(false) }
     var recognized by remember { mutableStateOf("") }
     var spoken by remember { mutableStateOf("") }
-    val tts = remember { TextToSpeech(context) { status -> if (status == TextToSpeech.SUCCESS) tts.language = Locale.forLanguageTag(lang) } }
+    val tts = remember { TextToSpeech(context) { status -> if (status == TextToSpeech.SUCCESS) it.language = Locale.forLanguageTag(lang) } }
 
     DisposableEffect(Unit) {
         onDispose { tts.stop(); tts.shutdown() }
@@ -515,6 +516,10 @@ private fun CodingUI(
     var aiOut by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
 
+    fun refresh() {
+        files = runCatching { dir.listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList() }.getOrDefault(emptyList())
+    }
+
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
@@ -529,10 +534,6 @@ private fun CodingUI(
                 refresh()
             }.onFailure { aiOut = "Import failed: ${it.message}" }
         }
-    }
-
-    fun refresh() {
-        files = runCatching { dir.listFiles()?.filter { it.isFile }?.sortedBy { it.name } ?: emptyList() }.getOrDefault(emptyList())
     }
 
     LaunchedEffect(Unit) {
