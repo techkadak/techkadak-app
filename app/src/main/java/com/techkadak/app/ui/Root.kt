@@ -37,7 +37,8 @@ enum class TabId(val hi: String, val en: String, val on: ImageVector, val off: I
     Browser("Browser", "Browser", Icons.Rounded.Public, Icons.Outlined.Public),
     Favs("Pasand", "Saved", Icons.Rounded.Favorite, Icons.Outlined.FavoriteBorder),
     Profile("Profile", "Profile", Icons.Rounded.Person, Icons.Outlined.Person),
-    CalcX("CalcX", "CalcX", Icons.Rounded.Calculate, Icons.Outlined.Calculate);
+    CalcX("CalcX", "CalcX", Icons.Rounded.Calculate, Icons.Outlined.Calculate),
+    AI("AI", "AI", Icons.Rounded.SmartToy, Icons.Outlined.SmartToy);
 
     val label: String get() = tr(hi, en)
 }
@@ -369,6 +370,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                     )
                     TabId.Browser -> BrowserScreen(vm.browser)
                     TabId.CalcX -> CalxScreen()
+                    TabId.AI -> AiScreen()
                     else -> {}
                 }
             }

@@ -2,4 +2,5 @@
     <string name="app_name">Tech Kadak</string>
     <string name="widget_name">Aaj ka App</string>
     <string name="widget_desc">Roz ka naya kadak free app, seedha home screen pe</string>
+  <string name="accessibility_service_description">Tech Kadak AI Assistant ko phone automation ke liye UI padhne aur approved actions karne deta hai. Kuch bhi silent ya bina permission execute nahi hota.</string>
 </resources>

@@ -1,3 +1,15 @@
+## [v2.1.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.1.0) - 2026-12-08 - AI Assistant
+
+- New: TECH KADAK AI tab — chat with your own AI provider
+- New: AI Provider Manager (OpenAI-compatible / Gemini / OpenRouter), API keys encrypted via Android Keystore
+- New: connection test + automatic model discovery + default provider/model
+- New: voice mode — Hindi/English/Hinglish speech-to-text + text-to-speech with speed/pitch controls
+- New: automation engine — Accessibility service (user-enabled), quick actions (open/back/home/notifications/scroll)
+- New: coding workspace — import/edit/save files, AI explain/bugs/refactor/write-test
+- New: agent system — Main + specialized agents with enable/disable
+- New: conversation history with search/delete/clear; memory toggle
+- New: Liquid Glass capsule sub-navigation inside AI tab
+
 ## [v2.0.2](https://github.com/techkadak/techkadak-app/releases/tag/v2.0.2) - 2026-12-08 - CALCX tab
 
 - New: CalcX tab — smart calculator (basic/scientific/programmer)
