@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -347,7 +348,7 @@ private fun UiStudioPreviewDialog(
                                     }
                                 }
                                 Box(
-                                    Modifier.size(72.dp).clip(RoundedCornerShape(if (anim) 24.dp else 50)))
+                                    Modifier.size(72.dp).clip(RoundedCornerShape(if (anim) 24.dp else 50.dp))
                                         .background(accent)
                                         .graphicsLayer {
                                             scaleX = if (anim) 1.15f else 0.85f
