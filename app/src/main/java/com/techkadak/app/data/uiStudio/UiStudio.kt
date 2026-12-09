@@ -150,12 +150,25 @@ object HomeRegistry {
         HomePreset("17. Pastel Dream", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 28, spacing = 1.2f),
         HomePreset("18. Paper & Ink", CoreHome.MAGAZINE, hero = "compact", chips = false, bigType = true, corner = 14, spacing = 1.2f),
         HomePreset("19. Mint Fresh", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 24, spacing = 1.25f),
-        HomePreset("20. Lavender Cloud", CoreHome.GLASS, hero = "compact", chips = true, corner = 26, spacing = 1.15f)
+        HomePreset("20. Lavender Cloud", CoreHome.GLASS, hero = "compact", chips = true, corner = 26, spacing = 1.15f),
+        // ── Video-inspired and editorial additions ──
+        HomePreset("21. Aurora Flow", CoreHome.GLASS, hero = "full", chips = true, grid = true, corner = 26, spacing = 1.12f, glassOverlay = true, glow = true),
+        HomePreset("22. Midnight Studio", CoreHome.CYBER, hero = "compact", chips = false, grid = true, corner = 14, spacing = 1.0f, glow = true),
+        HomePreset("23. Nordic Calm", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 24, spacing = 1.25f),
+        HomePreset("24. Sunset Boulevard", CoreHome.MAGAZINE, hero = "full", chips = false, bigType = true, corner = 22, spacing = 1.18f),
+        HomePreset("25. Ocean Depths", CoreHome.GLASS, hero = "compact", chips = true, grid = true, corner = 20, spacing = 1.08f, glassOverlay = true),
+        HomePreset("26. Forest Canopy", CoreHome.MINIMAL, hero = "full", chips = true, corner = 22, spacing = 1.22f),
+        HomePreset("27. Sakura Bloom", CoreHome.MAGAZINE, hero = "compact", chips = false, bigType = true, corner = 28, spacing = 1.2f),
+        HomePreset("28. Retro Terminal", CoreHome.COMPACT, hero = "hidden", chips = true, grid = false, corner = 6, spacing = 0.88f, dense = true),
+        HomePreset("29. Warm Espresso", CoreHome.DASHBOARD, hero = "compact", chips = true, grid = true, corner = 16, spacing = 1.0f),
+        HomePreset("30. Arctic Glass", CoreHome.GLASS, hero = "full", chips = false, grid = true, corner = 24, spacing = 1.16f, glassOverlay = true),
+        HomePreset("31. Pixel Arcade", CoreHome.CYBER, hero = "compact", chips = true, grid = true, corner = 8, spacing = 0.92f, glow = true, dense = true),
+        HomePreset("32. Terracotta Paper", CoreHome.MAGAZINE, hero = "compact", chips = false, bigType = true, corner = 12, spacing = 1.12f)
     )
     fun byName(name: String): HomePreset = presets.firstOrNull { it.name == name } ?: presets.last()
 }
 
-// ── Navigation registry: 20 designs mapped to engines + params ────────────
+// ── Navigation registry: 32 designs mapped to engines + params ────────────
 data class NavPreset(
     val name: String,
     val engine: NavEngine,
@@ -186,7 +199,19 @@ object NavRegistry {
         NavPreset("17. Premium Material Navigation", NavEngine.MATERIAL, height = 76),
         NavPreset("18. Horizontal Scroll Navigation", NavEngine.SCROLL, height = 84),
         NavPreset("19. Animated Elastic Navigation", NavEngine.ELASTIC, bubble = true, height = 90),
-        NavPreset("20. TECH KADAK Signature Navigation", NavEngine.SIGNATURE_NAV, bubble = true, height = 92)
+        NavPreset("20. TECH KADAK Signature Navigation", NavEngine.SIGNATURE_NAV, bubble = true, height = 92),
+        NavPreset("21. Aurora Spectrum Dock", NavEngine.GLASS, glow = true, labels = false, height = 82),
+        NavPreset("22. Soft Spring Tabs", NavEngine.ELASTIC, bubble = true, height = 96),
+        NavPreset("23. Floating Minimal Rail", NavEngine.ICON, labels = false, height = 72),
+        NavPreset("24. Frosted Capsule", NavEngine.CAPSULE, glow = true, height = 78),
+        NavPreset("25. Neon Pulse Bar", NavEngine.NEON, glow = true, labels = false, height = 88),
+        NavPreset("26. Editorial Underline", NavEngine.SLIDE, height = 74),
+        NavPreset("27. Liquid Morph Dock", NavEngine.MORPH, bubble = true, glow = true, height = 98),
+        NavPreset("28. Compact Material Rail", NavEngine.MATERIAL, labels = false, height = 68),
+        NavPreset("29. Center Stage Bubble", NavEngine.RAISED, bubble = true, height = 100),
+        NavPreset("30. Glass Island Mini", NavEngine.ISLAND, labels = false, glow = true, height = 70),
+        NavPreset("31. Curved Wave Labels", NavEngine.WAVE, labels = true, height = 94),
+        NavPreset("32. Signature Glass Dock", NavEngine.DOCK, glow = true, height = 86)
     )
     fun byName(name: String): NavPreset = presets.firstOrNull { it.name == name } ?: presets.first()
 }

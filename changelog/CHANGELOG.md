@@ -1,3 +1,10 @@
+## [v2.13.3](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.3) - 2026-12-09 - 32 themes and navigation styles
+
+- Add: 12 new Home themes — Aurora Flow, Midnight Studio, Nordic Calm, Sunset Boulevard, Ocean Depths, Forest Canopy, Sakura Bloom, Retro Terminal, Warm Espresso, Arctic Glass, Pixel Arcade, and Terracotta Paper
+- Add: 12 new navigation styles with distinct label, indicator, glow, dock and height combinations; all 32 choices remain selectable and persisted
+- Improve: custom hue picker now has a softly animated spectrum inspired by the shader reference
+- Add: regression coverage for all 32 theme mappings and navigation presets
+
 ## [v2.13.2](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.2) - 2026-12-09 - Theme and navigation apply
 
 - Fix: remove unsupported icon resource from the cyber theme header

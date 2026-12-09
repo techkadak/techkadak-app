@@ -483,7 +483,7 @@ fun ColorPickerDialog(initial: Long, onDismiss: () -> Unit, onPick: (Long) -> Un
                 Text("#%06X".format(argb and 0xFFFFFF), color = Tk.White, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
             Spacer(Modifier.height(10.dp))
-            PickerSlider("Hue", h / 360f, Brush.horizontalGradient((0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) })) { h = it * 360f }
+            PickerSlider("Hue", h / 360f, Brush.horizontalGradient((0..6).map { Color(android.graphics.Color.HSVToColor(floatArrayOf(it * 60f, 1f, 1f))) }), animatedSpectrum = true) { h = it * 360f }
             PickerSlider(tr("Rang", "Saturation"), sat, Brush.horizontalGradient(listOf(Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 0f, v))), Color(android.graphics.Color.HSVToColor(floatArrayOf(h, 1f, v)))))) { sat = it }
             PickerSlider(tr("Roshni", "Brightness"), v, Brush.horizontalGradient(listOf(Color.Black, Color(android.graphics.Color.HSVToColor(floatArrayOf(h, sat, 1f)))))) { v = it.coerceAtLeast(0.25f) }
             Spacer(Modifier.height(16.dp))
@@ -500,10 +500,27 @@ fun ColorPickerDialog(initial: Long, onDismiss: () -> Unit, onPick: (Long) -> Un
 }
 
 @Composable
-private fun PickerSlider(label: String, value: Float, track: Brush, onChange: (Float) -> Unit) {
+private fun PickerSlider(label: String, value: Float, track: Brush, animatedSpectrum: Boolean = false, onChange: (Float) -> Unit) {
+    val spectrumShift = if (animatedSpectrum) {
+        androidx.compose.animation.core.rememberInfiniteTransition(label = "hue-spectrum")
+            .animateFloat(
+                initialValue = 0f,
+                targetValue = 360f,
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                    animation = androidx.compose.animation.core.tween(9000),
+                    repeatMode = androidx.compose.animation.core.RepeatMode.Restart,
+                ),
+                label = "hue-spectrum-shift",
+            ).value
+    } else 0f
+    val trackBrush = if (animatedSpectrum) Brush.horizontalGradient(
+        (0..6).map { stop ->
+            Color(android.graphics.Color.HSVToColor(floatArrayOf((stop * 60f + spectrumShift) % 360f, 1f, 1f)))
+        },
+    ) else track
     Text(label, color = Tk.Muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 10.dp))
     Box(contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(12.dp).clip(CircleShape).background(track))
+        Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(12.dp).clip(CircleShape).background(trackBrush))
         Slider(value, onChange, colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent))
     }
 }
