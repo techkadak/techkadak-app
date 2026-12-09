@@ -491,11 +491,13 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                         onApply = { c -> runUiStudioSave(vm, c) },
                         onReset = { runUiStudioSave(vm, UiStudioConfig()) }
                     )
-                    Route.Settings -> SettingsScreen(
-                        s, s.sectionPrefs(vm.remote.homeSectionsOrder), push, daily, Config.FIREBASE_ON,
-                        SettingsActions(
-                            onUiHome = { name -> val cur = LocalUiStudio.current; runUiStudioSave(vm, cur.copy(homePreset = name)) },
-                            onUiNav = { name -> val cur = LocalUiStudio.current; runUiStudioSave(vm, cur.copy(navPreset = name)) },
+                    Route.Settings -> {
+                        val curCfg = LocalUiStudio.current
+                        SettingsScreen(
+                            s, s.sectionPrefs(vm.remote.homeSectionsOrder), push, daily, Config.FIREBASE_ON,
+                            SettingsActions(
+                                onUiHome = { name -> runUiStudioSave(vm, curCfg.copy(homePreset = name)) },
+                                onUiNav = { name -> runUiStudioSave(vm, curCfg.copy(navPreset = name)) },
                             onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
                             onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },
@@ -504,9 +506,10 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                             onAutoUpdate = { vm.setAutoUpdate(it) }, onDownloads = { stack.add(Route.Downloads) },
                             onStats = { vm.setStats(it) }, onAdmin = { vm.clearAuthMsgs(); stack.add(Route.Admin) },
                         ),
-                        onBack = back,
-                        statsOn = vm.statsOn,
-                    )
+                            onBack = back,
+                            statsOn = vm.statsOn,
+                        )
+                    }
                     Route.Kits -> TkRefreshBox(data.refreshing, { vm.pullRefresh() }) { KitsListScreen(vm.kits, data.apps, onKit = { stack.add(Route.Kit(it.id)) }, onBack = back) }
                     is Route.Kit -> {
                         val k = vm.kits.firstOrNull { it.id == r.id }
