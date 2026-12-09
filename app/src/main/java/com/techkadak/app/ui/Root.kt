@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -42,6 +43,10 @@ import com.techkadak.app.Config
 import com.techkadak.app.data.AppItem
 import com.techkadak.app.data.Catalog
 import com.techkadak.app.data.UserSettings
+import com.techkadak.app.data.uiStudio.NavRegistry
+import com.techkadak.app.data.uiStudio.UiStudioConfig
+import com.techkadak.app.data.uiStudio.UiStudioPrefs
+import com.techkadak.app.data.uiStudio.HomeRegistry
 import com.techkadak.app.firebase.TkFirebase
 import android.net.Uri
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -70,6 +75,7 @@ sealed interface Route {
     data class Web(val url: String) : Route
     data object Search : Route
     data object Settings : Route
+    data object UiStudio : Route
     data object About : Route
     data object NewApps : Route
     data object Licenses : Route
@@ -81,6 +87,12 @@ sealed interface Route {
     data object Feedback : Route
 }
 
+val LocalUiStudio = staticCompositionLocalOf { UiStudioConfig() }
+
+
+fun runUiStudioSave(vm: MainViewModel, c: UiStudioConfig) {
+    vm.viewModelScope.launch { UiStudioPrefs.save(vm.getApplication<android.app.Application>(), c) }
+}
 private enum class Overlay { Login, Verify, Phone }
 
 @Composable
@@ -102,6 +114,9 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     val selectedLabel = if (isLight) Color(0xFF111111) else Color.White
 
     val haptics = LocalHapticFeedback.current
+    val uiNav = NavRegistry.byName(LocalUiStudio.current.navPreset)
+    val showLabels = uiNav.labels
+    val navGlow = uiNav.glow
     val itemW = 72.dp
     val dockH = 92.dp
     val bubbleRise = 20.dp
@@ -132,8 +147,8 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
         Surface(
             color = dockColor,
             shape = RoundedCornerShape(46.dp),
-            border = BorderStroke(1.dp, dockBorder),
-            shadowElevation = 14.dp,
+            border = BorderStroke(if (navGlow) 1.5.dp else 1.dp, if (navGlow) bubbleColor.copy(alpha = 0.5f) else dockBorder),
+            shadowElevation = if (navGlow) 22.dp else 14.dp,
             modifier = Modifier.fillMaxWidth().height(dockH)
         ) {
             Box {
@@ -197,16 +212,18 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                                         modifier = Modifier.size(26.dp)
                                     )
                                 }
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    t.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 11.sp,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    color = if (eased > 0.6f) selectedLabel else labelColor,
-                                    modifier = Modifier.alpha(labelAlpha)
-                                )
+                                if (showLabels) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        t.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        color = if (eased > 0.6f) selectedLabel else labelColor,
+                                        modifier = Modifier.alpha(labelAlpha)
+                                    )
+                                }
                             }
 
                             // Raised circular active bubble (54–62dp)
@@ -261,8 +278,12 @@ fun TechKadakApp(vm: MainViewModel, openSlug: String?, host: Host, showSplash: B
     var splashDone by rememberSaveable { mutableStateOf(!showSplash || !openingOn) }
     LaunchedEffect(openingOn) { if (!openingOn) splashDone = true }
     val splash = if (splashDone) null else rememberSplash { splashDone = true }
-    SplashHost(splash, onSkip = { splashDone = true }) {
-        if (Tk.isGlass) GlassBackdrop { AppContent(vm, openSlug, host, splashDone) } else AppContent(vm, openSlug, host, splashDone)
+    var uiCfg by remember { mutableStateOf(UiStudioConfig()) }
+    LaunchedEffect(Unit) { UiStudioPrefs.config(vm.getApplication<android.app.Application>())?.let { uiCfg = it } }
+    CompositionLocalProvider(LocalUiStudio provides uiCfg) {
+        SplashHost(splash, onSkip = { splashDone = true }) {
+            if (Tk.isGlass) GlassBackdrop { AppContent(vm, openSlug, host, splashDone) } else AppContent(vm, openSlug, host, splashDone)
+        }
     }
 }
 
@@ -434,9 +455,17 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                         onClearRecent = { vm.prefs.recentSearches = emptyList(); recentQ = emptyList() },
                         onOpen = open, onCategory = openCat, onBack = back, sort = s.sort, onSort = { vm.setSort(it) },
                     )
+                    Route.UiStudio -> UiStudioScreen(
+                        vm.getApplication<android.app.Application>(),
+                        LocalUiStudio.current,
+                        onBack = back,
+                        onApply = { c -> runUiStudioSave(vm, c) },
+                        onReset = { runUiStudioSave(vm, UiStudioConfig()) }
+                    )
                     Route.Settings -> SettingsScreen(
                         s, s.sectionPrefs(vm.remote.homeSectionsOrder), push, daily, Config.FIREBASE_ON,
                         SettingsActions(
+                            onOpenUiStudio = { stack.add(Route.UiStudio) },
                             onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
                             onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },

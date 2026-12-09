@@ -1,3 +1,12 @@
+## [v2.5.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.5.0) - 2026-12-09 - UI Studio
+
+- New: UI STUDIO section (replaces old theme screen) — Home designs, navigation styles, appearance, colors, cards, motion, saved designs
+- New: 35 Home UI presets (Minimal, Glass, Bento, Magazine, Cyber, Dashboard, Compact, Signature + variants)
+- New: 20 Navigation designs (pill, raised circle, glass dock, icon-only, glow, morph etc.) all backed by the animated floating dock
+- New: 15 Appearance presets, 20 color palettes, 7 card looks, 10 motion styles with speed/intensity/reduced-motion
+- New: live preview gallery + instant Apply + Reset + persistent storage + save custom designs
+- Home & navigation respond to chosen preset instantly (hero/chips/spacing/nav labels/glow)
+
 ## [v2.4.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.4.0) - 2026-12-09 - Premium curved floating dock
 
 - New: premium curved floating dock (rounded 46dp, soft shadow, subtle top-edge highlight)

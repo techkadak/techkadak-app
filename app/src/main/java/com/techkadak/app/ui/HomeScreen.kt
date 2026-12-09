@@ -47,6 +47,7 @@ import com.techkadak.app.Config
 import com.techkadak.app.R
 import com.techkadak.app.data.AppItem
 import com.techkadak.app.data.Catalog
+import com.techkadak.app.data.uiStudio.HomeRegistry
 import com.techkadak.app.data.HomeSection
 import com.techkadak.app.data.RemoteUi
 import com.techkadak.app.data.SectionPref
@@ -131,11 +132,14 @@ fun HomeScreen(
                 listOfNotNull(f) + apps.filter { it != f }.take(4)
             }
             val top = remember(apps) { Catalog.topPicks(apps) }
+            val uiHome = HomeRegistry.byName(LocalUiStudio.current.homePreset)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { Chip(tr("Sab apps", "All apps"), true) { onAll() } }
-                        items(cats, key = { it.first }) { (c, _) -> Chip(Catalog.shortName(c), false) { onCategory(c) } }
+                if (uiHome.chips) {
+                    item {
+                        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item { Chip(tr("Sab apps", "All apps"), true) { onAll() } }
+                            items(cats, key = { it.first }) { (c, _) -> Chip(Catalog.shortName(c), false) { onCategory(c) } }
+                        }
                     }
                 }
                 remote.maintenanceMessage?.let { m -> item { MaintenanceStrip(m) } }
@@ -143,7 +147,7 @@ fun HomeScreen(
                 if (remote.hasAnnouncement) item { AnnouncementStrip(remote.announcementText, remote.announcementUrl, onLink) }
                 sections.filter { it.visible }.forEach { sp ->
                     when (sp.section) {
-                        HomeSection.FEATURED -> item(key = "featured") { FeaturedPager(featured, onOpen) }
+                        HomeSection.FEATURED -> if (uiHome.hero != "hidden") item(key = "featured") { FeaturedPager(featured, onOpen) }
                         HomeSection.DISCOVERIES -> {
                             val days = Catalog.byDay(apps)
                             val today = days.firstOrNull { it.first == java.time.LocalDate.now().toString() }
