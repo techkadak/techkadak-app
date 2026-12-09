@@ -191,7 +191,7 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text("RADAR // DISCOVERY FEED", color = Tk.Lime, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Tk.Lime, modifier = Modifier.size(18.dp))
+                                Text("✦", color = Tk.Lime, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
                             }
                         }
                     }

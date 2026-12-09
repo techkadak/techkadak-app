@@ -1,3 +1,12 @@
+## [v2.13.2](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.2) - 2026-12-09 - Theme and navigation apply
+
+- Fix: remove unsupported icon resource from the cyber theme header
+- Fix: theme gallery selection applies its real app palette/background, accent, and card renderer; legacy theme picker is removed from Settings
+- Improve: Home themes apply grid/list layouts, spacing, corners, glow and distinct magazine/cyber headers
+- Fix: all 20 navigation choices apply their configured dimensions and indicator behaviors and persist
+- Add: regression coverage for theme mapping and navigation presets
+- Research: reviewed requested Compose/UI repositories; no incompatible dependency or third-party source/assets added
+
 ## [v2.13.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.1) - 2026-12-09 - Theme and navigation apply fix
 
 - Fix: compile-time icon reference in the Cyber theme header; no release was published for the failed v2.13.0 build
