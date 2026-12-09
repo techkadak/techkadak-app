@@ -44,6 +44,19 @@ object UiAuto {
 
     fun motionReduced(id: String): Boolean = id == MotionStyle.MINIMAL_MOTION.id
 
+    fun motionToDownloadAnim(id: String): String = when (id) {
+        MotionStyle.SPRING.id -> "circular_ring"
+        MotionStyle.ELASTIC.id -> "radar_sweep"
+        MotionStyle.FADE_SLIDE.id -> "gradient_bar"
+        MotionStyle.LIQUID_MORPH.id -> "liquid_wave"
+        MotionStyle.BOUNCE.id -> "battery_style"
+        MotionStyle.GLASS_TRANSITION.id -> "morph_success"
+        MotionStyle.SCALE_REVEAL.id -> "icon_fill"
+        MotionStyle.PARALLAX.id -> "particle_trail"
+        MotionStyle.FLUID.id -> "orbiting_particles"
+        else -> "tilt_3d"
+    }
+
     /** Applies appearance/colors/cards to the real app using the ViewModel's setters. */
     fun apply(vm: MainViewModel, cfg: UiStudioConfig) {
         appearanceToTheme(cfg.appearance)?.let { mode ->
@@ -54,5 +67,7 @@ object UiAuto {
         }
         val style = cardToStyle(cfg.card)
         if (vm.settings?.cardStyle != style) vm.setCardStyle(style)
+        val anim = motionToDownloadAnim(cfg.motion)
+        if (vm.settings?.downloadAnim != anim) vm.setDownloadAnim(anim)
     }
 }

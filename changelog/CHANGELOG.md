@@ -1,3 +1,10 @@
+## [v2.7.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.7.0) - 2026-12-10 - Global engine wired
+
+- New: Customize Motion now changes the REAL download progress animation (mapped via central engine)
+- New: Home structural variants — Bento big-first grid block, Dashboard metrics strip, glass strip, spacing/hero/chips per preset
+- New: Appearance→theme, Colors→global accent, Cards→card style applied across the whole app via one configuration pipeline
+- All categories stay independent and persist across restarts
+
 ## [v2.6.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.6.1) - 2026-12-10 - Customization engine repair
 
 - Fix: Apply now really changes the app — Appearance maps to the real theme, Colors to the accent, Cards to card style (central UiAuto pipeline)

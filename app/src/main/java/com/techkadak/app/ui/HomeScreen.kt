@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -136,11 +137,23 @@ fun HomeScreen(
             val uiHome = HomeRegistry.byName(LocalUiStudio.current.homePreset)
             val homeGrid = uiHome.grid
             val homeGlass = uiHome.glassOverlay
+            val homeCore = uiHome.core.id
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (homeGlass) {
                     item(key = "glassstrip") {
                         Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).height(8.dp)
                             .clip(RoundedCornerShape(999.dp)).background(Tk.White.copy(alpha = 0.08f)))
+                    }
+                }
+                if (homeCore == "dashboard") {
+                    item(key = "dash_metrics") {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("${apps.size} apps", "Free", "Verified").forEach { m0 ->
+                                Surface(color = Tk.Surface2, shape = RoundedCornerShape(14.dp), modifier = Modifier.weight(1f)) {
+                                    Text(m0, color = Tk.Lime, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black, modifier = Modifier.padding(vertical = 12.dp), textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
                     }
                 }
                 if (uiHome.chips) {
@@ -163,13 +176,13 @@ fun HomeScreen(
                             val todayApps = today?.second ?: emptyList()
                             if (todayApps.isNotEmpty()) {
                                 item(key = "h_disc") { SectionHeader(tr("Aaj ki Discoveries 🔥", "Today's Discoveries 🔥"), tr("Roz 10–15 verified apps — bot se", "10–15 verified apps daily — by bot")) }
-                                if (homeGrid) item(key = "r_disc_grid") { NewGridRow(todayApps.take(6), { true }, onOpen) }
+                                if (homeGrid) item(key = "r_disc_grid") { NewGridRow(todayApps.take(6), { true }, onOpen, bigFirst = homeCore == "bento") }
                                 else item(key = "r_disc") { AppRow(todayApps.take(12), { true }, onOpen) }
                             }
                         }
                         HomeSection.NEW -> {
                             item(key = "h_new") { SectionHeader(tr("Naye Apps 🔥", "New apps 🔥"), tr("Roz 10–15 verified apps", "10–15 verified apps daily")) { onNewList() } }
-                            if (homeGrid) item(key = "r_new_grid") { NewGridRow(apps.take(8), isNew, onOpen) }
+                            if (homeGrid) item(key = "r_new_grid") { NewGridRow(apps.take(8), isNew, onOpen, bigFirst = homeCore == "bento") }
                             else item(key = "r_new") { AppRow(apps.take(12), isNew, onOpen) }
                         }
                         HomeSection.KITS -> if (kits.isNotEmpty()) {
@@ -334,10 +347,25 @@ private fun FooterNote() {
 
 
 @Composable
-private fun NewGridRow(apps: List<AppItem>, isNew: (AppItem) -> Boolean, onOpen: (AppItem) -> Unit) {
+private fun NewGridRow(apps: List<AppItem>, isNew: (AppItem) -> Boolean, onOpen: (AppItem) -> Unit, bigFirst: Boolean = false) {
     val pairs = apps.chunked(2)
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        pairs.forEach { row ->
+        pairs.forEachIndexed { idx, row ->
+            if (bigFirst && idx == 0) {
+                row.forEach { app ->
+                    Surface(color = Tk.Surface2, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().height(96.dp).clickable { onOpen(app) }) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AppIcon(app, 56.dp, 14.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(app.name, color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(Catalog.shortName(app.categories.firstOrNull() ?: ""), color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
+                                if (isNew(app)) Text("NEW", color = Tk.Lime, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
+                }
+            } else {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { app ->
                     Surface(
