@@ -126,7 +126,7 @@ fun SettingsScreen(
                     onClick = { act.onUiHome(p0.name) },
                     color = if (sel) Tk.Lime.copy(alpha = 0.18f) else Tk.Surface2,
                     shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line, RoundedCornerShape(999.dp)),
+                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
                 ) {
                     Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                 }
@@ -141,7 +141,7 @@ fun SettingsScreen(
                     onClick = { act.onUiNav(p0.name) },
                     color = if (sel) Tk.Lime.copy(alpha = 0.18f) else Tk.Surface2,
                     shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line, RoundedCornerShape(999.dp)),
+                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
                 ) {
                     Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                 }
