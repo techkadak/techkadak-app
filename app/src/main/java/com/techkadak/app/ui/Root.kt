@@ -48,6 +48,9 @@ import com.techkadak.app.data.uiStudio.NavRegistry
 import com.techkadak.app.data.uiStudio.UiStudioConfig
 import com.techkadak.app.data.uiStudio.UiStudioPrefs
 import com.techkadak.app.data.uiStudio.HomeRegistry
+import com.techkadak.app.data.uiStudio.AppearanceKind
+import com.techkadak.app.data.uiStudio.CardLook
+import com.techkadak.app.data.uiStudio.PalettePreset
 import com.techkadak.app.firebase.TkFirebase
 import android.net.Uri
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -121,12 +124,25 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     val showLabels = uiNav.labels
     val navGlow = uiNav.glow
     val navGlass = uiNav.engine.id.contains("glass") || uiNav.engine.id.contains("island") || uiNav.engine.id.contains("dock")
-    val navLine = uiNav.engine.id.contains("slide") || uiNav.engine.id == "material"
+    val navLine = uiNav.engine.id.contains("slide") || uiNav.engine.id == "material" || uiNav.engine.id == "wave"
     val navMorph = uiNav.engine.id == "morph"
     val navElastic = uiNav.engine.id == "elastic"
+    val navBubble = uiNav.bubble
+    val navIsland = uiNav.engine.id == "island"
+    val navCapsule = uiNav.engine.id == "capsule"
+    val navWave = uiNav.engine.id == "wave"
     val itemW = 72.dp
-    val dockH = 92.dp
-    val bubbleRise = 20.dp
+    val dockH = uiNav.height.coerceIn(64, 104).dp
+    val bubbleRise = if (navBubble) 20.dp else 0.dp
+    val dockShape = when {
+        navCapsule -> CircleShape
+        navWave -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 10.dp, bottomEnd = 10.dp)
+        uiNav.engine.id == "material" -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+        navIsland -> RoundedCornerShape(28.dp)
+        else -> RoundedCornerShape(46.dp)
+    }
+    val dockModifier = if (navIsland) Modifier.fillMaxWidth(0.88f).height(dockH)
+        else Modifier.fillMaxWidth().height(dockH)
 
     LaunchedEffect(selectedOrdinal) {
         progress.animateTo(
@@ -147,17 +163,17 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (navCapsule) 0.dp else 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         val barW = maxWidth
 
         Surface(
             color = if (navGlass) dockColor.copy(alpha = 0.62f) else dockColor,
-            shape = RoundedCornerShape(46.dp),
+            shape = dockShape,
             border = BorderStroke(if (navGlow) 1.5.dp else 1.dp, if (navGlow) bubbleColor.copy(alpha = 0.5f) else dockBorder),
             shadowElevation = if (navGlow) 22.dp else 14.dp,
-            modifier = Modifier.fillMaxWidth().height(dockH)
+            modifier = dockModifier
         ) {
             Box {
                 // Subtle upper-edge highlight for the curved premium feel
@@ -244,7 +260,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                             if (navLine) {
                                 Box(
                                     modifier = Modifier
-                                        .width(30.dp).height(4.dp)
+                                        .width(if (navWave) 38.dp else 30.dp).height(if (navWave) 5.dp else 4.dp)
                                         .graphicsLayer {
                                             translationX = bubbleXPx + 14.dp.toPx()
                                             translationY = bubbleYPx + 26.dp.toPx()
@@ -252,7 +268,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                                         }
                                         .background(bubbleColor, RoundedCornerShape(99.dp))
                                 )
-                            } else {
+                            } else if (navBubble) {
                                 val bubbleShape = if (navMorph) RoundedCornerShape(14.dp) else CircleShape
                                 Box(
                                     modifier = Modifier
@@ -266,6 +282,29 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                                         }
                                         .background(bubbleColor, bubbleShape)
                                         .border(1.5.dp, borderColor, bubbleShape)
+                                )
+                            } else {
+                                val indicatorShape = when (uiNav.engine.id) {
+                                    "pill", "expand", "dock", "capsule", "sig_nav" -> RoundedCornerShape(18.dp)
+                                    else -> RoundedCornerShape(12.dp)
+                                }
+                                val indicatorWidth = if (uiNav.engine.id == "expand") 58.dp else 48.dp
+                                Box(
+                                    modifier = Modifier
+                                        .width(indicatorWidth)
+                                        .height(38.dp)
+                                        .graphicsLayer {
+                                            translationX = bubbleXPx + (58.dp.toPx() - indicatorWidth.toPx()) / 2f
+                                            translationY = bubbleYPx + 8.dp.toPx()
+                                            scaleX = 0.78f + 0.22f * eased
+                                            scaleY = 0.78f + 0.22f * eased
+                                            alpha = 0.16f + 0.84f * eased
+                                        }
+                                        .background(
+                                            if (navGlow) bubbleColor.copy(alpha = 0.18f) else bubbleColor.copy(alpha = 0.9f),
+                                            indicatorShape
+                                        )
+                                        .border(if (navGlow) 1.dp else 0.dp, borderColor.copy(alpha = 0.8f), indicatorShape)
                                 )
                             }
                         }
@@ -490,12 +529,23 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                         SettingsScreen(
                             s, s.sectionPrefs(vm.remote.homeSectionsOrder), push, daily, Config.FIREBASE_ON,
                             SettingsActions(
-                                onUiHome = { name -> runUiStudioSave(vm, curCfg.copy(homePreset = name)) },
+                                onUiHome = {
+                                    runUiStudioSave(
+                                        vm,
+                                        curCfg.copy(
+                                            homePreset = it,
+                                            appearance = AppearanceKind.SIGNATURE_APP.id,
+                                            palette = PalettePreset.NEON_LIME.id,
+                                            card = CardLook.ROUNDED.id
+                                        )
+                                    )
+                                },
                                 onUiNav = { name -> runUiStudioSave(vm, curCfg.copy(navPreset = name)) },
                             onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
                             onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },
-                            onClearCache = { cb -> vm.clearCache(cb) }, onReset = { vm.resetLook() },
+                            onClearCache = { cb -> vm.clearCache(cb) },
+                            onReset = { vm.resetLook(); runUiStudioSave(vm, UiStudioConfig()) },
                             onReplayOnboarding = { vm.viewModelScopeReplayOnboarding() }, onAbout = { stack.add(Route.About) },
                             onAutoUpdate = { vm.setAutoUpdate(it) }, onDownloads = { stack.add(Route.Downloads) },
                             onStats = { vm.setStats(it) }, onAdmin = { vm.clearAuthMsgs(); stack.add(Route.Admin) },

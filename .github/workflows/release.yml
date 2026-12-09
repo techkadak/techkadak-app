@@ -64,7 +64,9 @@ jobs:
           TK_KEY_PASSWORD: ${{ secrets.TK_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:testDebugUnitTest --tests "com.techkadak.app.DataTest" \
+          ./gradlew --no-daemon :app:testDebugUnitTest \
+            --tests "com.techkadak.app.DataTest" \
+            --tests "com.techkadak.app.UiThemeWiringTest" \
             :app:assembleRelease -PVERSION_NAME=${{ steps.ver.outputs.name }} -PVERSION_CODE=${{ steps.ver.outputs.code }}
           cp app/build/outputs/apk/release/app-release.apk "TechKadak-v${{ steps.ver.outputs.name }}.apk"
           "$ANDROID_HOME"/build-tools/*/apksigner verify "TechKadak-v${{ steps.ver.outputs.name }}.apk" || ls "$ANDROID_HOME/build-tools"

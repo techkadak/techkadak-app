@@ -61,6 +61,47 @@ object UiAuto {
         else -> null
     }
 
+    /**
+     * A Home preset is a complete theme choice, not just a layout name. Map it
+     * to a real app palette so backgrounds, surfaces, text contrast and accent
+     * all update together. These modes are kept internal; Settings exposes the
+     * curated 20-theme gallery instead of the legacy palette list.
+     */
+    fun themeMode(homePreset: String): ThemeMode = when {
+        homePreset.contains("Google Play") -> ThemeMode.OCEAN_BLUE
+        homePreset.contains("Apple App Store") -> ThemeMode.IOS_LIGHT
+        homePreset.contains("Samsung") -> ThemeMode.NOTHING_OS
+        homePreset.contains("Xiaomi") -> ThemeMode.SUNSET_GRADIENT
+        homePreset.contains("F-Droid") -> ThemeMode.FOREST_GREEN
+        homePreset.contains("Microsoft") -> ThemeMode.WINDOWS_11
+        homePreset.contains("Amazon") -> ThemeMode.GOLD_RUSH
+        homePreset.contains("Netflix") -> ThemeMode.NETFLIX_RED
+        homePreset.contains("Spotify") -> ThemeMode.SPOTIFY_GREEN
+        homePreset.contains("YouTube") -> ThemeMode.YOUTUBE_DARK
+        homePreset.contains("Liquid Glass") -> ThemeMode.LIQUID_GLASS
+        homePreset.contains("Neon") -> ThemeMode.CYBERPUNK
+        homePreset.contains("AMOLED") -> ThemeMode.AMOLED
+        homePreset.contains("Holographic") -> ThemeMode.AURORA_GRADIENT
+        homePreset.contains("Gaming") -> ThemeMode.RETRO_ARCADE
+        homePreset.contains("Light Minimal") -> ThemeMode.LIGHT
+        homePreset.contains("Pastel") -> ThemeMode.CANDY_POP
+        homePreset.contains("Paper") -> ThemeMode.PAPER_INK
+        homePreset.contains("Mint") -> ThemeMode.MINT_FRESH
+        homePreset.contains("Lavender") -> ThemeMode.LAVENDER_DREAM
+        else -> ThemeMode.AMOLED
+    }
+
+    /** Ensures list/grid/compact presets also change the real app-card renderer. */
+    fun themeCardStyle(homePreset: String): com.techkadak.app.data.CardStyle = when {
+        homePreset.contains("F-Droid") ||
+            homePreset.contains("Microsoft") ||
+            homePreset.contains("YouTube") -> com.techkadak.app.data.CardStyle.LIST
+        homePreset.contains("Google Play") ||
+            homePreset.contains("Xiaomi") ||
+            homePreset.contains("Gaming") -> com.techkadak.app.data.CardStyle.GRID
+        else -> com.techkadak.app.data.CardStyle.COMPACT
+    }
+
     fun cardToStyle(id: String): com.techkadak.app.data.CardStyle = when (id) {
         CardLook.SHARP.id -> com.techkadak.app.data.CardStyle.LIST
         CardLook.GLASS.id, CardLook.FLOATING.id, CardLook.GRADIENT.id -> com.techkadak.app.data.CardStyle.COMPACT
@@ -84,18 +125,21 @@ object UiAuto {
 
     /** Applies appearance/colors/cards to the real app using the ViewModel's setters. */
     fun apply(vm: MainViewModel, cfg: UiStudioConfig) {
-        appearanceToTheme(cfg.appearance)?.let { mode ->
-            if (vm.settings?.theme != mode) vm.setTheme(mode)
+        // Apply the selected full theme last, so a stale legacy Appearance
+        // value cannot silently override the selected gallery preset.
+        val mode = appearanceToTheme(cfg.appearance) ?: themeMode(cfg.homePreset)
+        if (vm.settings?.theme != mode) vm.setTheme(mode)
+        // A manually chosen palette/card in the optional studio remains
+        // respected; the curated gallery supplies defaults when untouched.
+        val accent = if (cfg.palette != PalettePreset.NEON_LIME.id) {
+            paletteAccent(cfg.palette)
+        } else {
+            themeAccent(cfg.homePreset) ?: paletteAccent(cfg.palette)
         }
-        paletteAccent(cfg.palette)?.let { accent ->
-            if (vm.settings?.accent != accent) vm.setAccent(accent)
-        }
-        val style = cardToStyle(cfg.card)
+        accent?.let { if (vm.settings?.accent != it) vm.setAccent(it) }
+        val style = if (cfg.card != CardLook.ROUNDED.id) cardToStyle(cfg.card) else themeCardStyle(cfg.homePreset)
         if (vm.settings?.cardStyle != style) vm.setCardStyle(style)
         val anim = motionToDownloadAnim(cfg.motion)
         if (vm.settings?.downloadAnim != anim) vm.setDownloadAnim(anim)
-        themeAccent(cfg.homePreset)?.let { accent ->
-            if (vm.settings?.accent != accent) vm.setAccent(accent)
-        }
     }
 }

@@ -90,13 +90,6 @@ fun SettingsScreen(
         ScreenTitle(tr("Customise", "Customise"), tr("App ko apne hisaab se banao", "Make the app yours"), onBack)
         PreviewCard()
 
-        Group(tr("Theme", "Theme"), Icons.Rounded.DarkMode)
-        ThemeMode.entries.chunked(2).forEach { pair ->
-            Row(Modifier.padding(horizontal = 18.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                pair.forEach { m0 -> ThemeOption(m0, m0 == s.theme, Modifier.weight(1f)) { act.onTheme(m0) } }
-            }
-        }
-
         Group(tr("Accent colour", "Accent colour"), Icons.Rounded.Palette)
         val current = s.accent
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

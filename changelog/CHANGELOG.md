@@ -1,3 +1,13 @@
+## [v2.13.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.0) - 2026-12-09 - Real theme and navigation application
+
+- Fix: selecting any of the 20 Home themes now applies its matching full app palette/background, accent, and card renderer (grid, list, or compact), not just an accent colour
+- Remove: legacy ThemeMode gallery from Settings; the curated 20 UI themes are now the app's theme gallery
+- Fix: dense F-Droid, Microsoft Store, and YouTube layouts explicitly use list cards instead of inheriting a grid preference
+- Improve: Home grid presets now apply their configured spacing, corner radius, glow/border, and large-title treatment; magazine and cyber presets get distinct headers
+- Fix: all 20 navigation choices now use their configured height and distinct dock/indicator/selection behavior; selection remains instant and persisted
+- Add: regression tests verify all 20 themes resolve to unique palettes and the 20 navigation presets remain valid
+- Research: implementation uses native Compose patterns informed by Compose Samples, Now in Android, SmoothBottomBar, AnimatedBottomBar, and Haze; no incompatible or unnecessary UI dependency added
+
 ## [v2.12.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.12.0) - 2026-12-09 - 18 naye themes (branded + dev-console)
 
 - Add: 18 naye themes — Spotify Green, Discord Dark, WhatsApp Green, Netflix Red, YouTube Dark, Matrix Green, Twitch Purple, Instagram Pop, GTA V Style, PlayStation Blue, Xbox Green, GitHub Dark, Solarized Dark/Light, Nord, Gruvbox, Dracula, Windows 11

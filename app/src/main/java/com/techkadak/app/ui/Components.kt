@@ -151,8 +151,14 @@ fun AppTile(app: AppItem, isNew: Boolean, size: Dp = 104.dp, onClick: () -> Unit
 
 /** Home ki row — Settings ke "card style" ke hisaab se: Grid (bade tiles), Compact (chhote), List (line wise). */
 @Composable
-fun AppRow(apps: List<AppItem>, isNew: (AppItem) -> Boolean, onOpen: (AppItem) -> Unit, listLimit: Int = 5) {
-    when (Tk.cardStyle) {
+fun AppRow(
+    apps: List<AppItem>,
+    isNew: (AppItem) -> Boolean,
+    onOpen: (AppItem) -> Unit,
+    listLimit: Int = 5,
+    style: CardStyle = Tk.cardStyle
+) {
+    when (style) {
         CardStyle.LIST -> Column { apps.take(listLimit).forEach { a -> AppListItem(a, isNew = isNew(a)) { onOpen(a) } } }
         CardStyle.COMPACT -> LazyRow(contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(apps, key = { it.slug }) { AppTile(it, isNew(it), 72.dp, onClick = { onOpen(it) }) }
