@@ -65,8 +65,6 @@ enum class TabId(val hi: String, val en: String, val on: ImageVector, val off: I
     Favs("Pasand", "Saved", Icons.Rounded.Favorite, Icons.Outlined.FavoriteBorder),
     Profile("Profile", "Profile", Icons.Rounded.Person, Icons.Outlined.Person),
     CalcX("CalcX", "CalcX", Icons.Rounded.Calculate, Icons.Outlined.Calculate),
-    AI("AI", "AI", Icons.Rounded.SmartToy, Icons.Outlined.SmartToy),
-    Customize("Customize", "Customize", Icons.Rounded.Tune, Icons.Outlined.Tune);
 
     val label: String get() = tr(hi, en)
 }
@@ -95,6 +93,13 @@ val LocalUiStudio = staticCompositionLocalOf { UiStudioConfig() }
 
 fun runUiStudioSave(vm: MainViewModel, c: UiStudioConfig) {
     vm.viewModelScope.launch { UiStudioPrefs.save(vm.getApplication<android.app.Application>(), c) }
+    runCatching {
+        val ctx = vm.getApplication<android.app.Application>()
+        val intent = android.content.Intent(ctx, MainActivity::class.java).apply {
+            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
+        ctx.startActivity(intent)
+    }
 }
 private enum class Overlay { Login, Verify, Phone }
 
@@ -573,14 +578,6 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                     )
                     TabId.Browser -> BrowserScreen(vm.browser)
                     TabId.CalcX -> CalxScreen()
-                    TabId.AI -> AiScreen()
-                    TabId.Customize -> CustomizeScreen(
-                        vm.getApplication<android.app.Application>(),
-                        LocalUiStudio.current,
-                        onBack = back,
-                        onApply = { c -> runUiStudioSave(vm, c) },
-                        onReset = { runUiStudioSave(vm, UiStudioConfig()) }
-                    )
                     else -> {}
                 }
             }

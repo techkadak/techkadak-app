@@ -1,3 +1,10 @@
+## [v2.9.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.9.0) - 2026-12-10 - Cleanup + restart-on-apply
+
+- Removed: Customize tab and AI tab from bottom navigation (7 tabs: Home, Categories, Search, Browser, Saved, Profile, CalcX)
+- Removed: old UI themes (Liquid Glass, Retro, BitChord, etc.) — only the 20 Full-UI themes remain
+- Navigation: 20 styles intact (Floating Pill, Raised Circular, Curved Wave, Liquid Glass, iOS Dock, Bubble, Expanding, Island, Icon, Labeled, Neon, Glass, Sliding, Morph, Capsule, Curved, Material, Scroll, Elastic, Signature)
+- Apply now saves preferences and restarts the app so the new theme/navigation takes effect cleanly
+
 ## [v2.8.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.8.0) - 2026-12-10 - 20 Full-UI themes
 
 - Replaced the old UI-galleries with 20 genuine full-UI themes:
