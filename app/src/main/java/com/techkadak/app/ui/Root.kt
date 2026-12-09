@@ -494,6 +494,8 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                     Route.Settings -> SettingsScreen(
                         s, s.sectionPrefs(vm.remote.homeSectionsOrder), push, daily, Config.FIREBASE_ON,
                         SettingsActions(
+                            onUiHome = { name -> runUiStudioSave(vm, LocalUiStudio.current.copy(homePreset = name)) },
+                            onUiNav = { name -> runUiStudioSave(vm, LocalUiStudio.current.copy(navPreset = name)) },
                             onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
                             onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },

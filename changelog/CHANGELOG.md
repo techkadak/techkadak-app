@@ -1,3 +1,10 @@
+## [v2.10.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.10.0) - 2026-12-10 - Themes back in Settings
+
+- Added "UI Themes (20)" gallery straight into Settings — all 20 full-UI themes (Play Store, App Store, Netflix, AMOLED, Pastel, etc.)
+- Added "Navigation Style (20)" gallery into Settings — all 20 nav designs
+- Tapping any theme/nav applies instantly and restarts the app to show it
+- Classic Theme + Accent sections remain
+
 ## [v2.9.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.9.0) - 2026-12-10 - Cleanup + restart-on-apply
 
 - Removed: Customize tab and AI tab from bottom navigation (7 tabs: Home, Categories, Search, Browser, Saved, Profile, CalcX)

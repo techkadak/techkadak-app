@@ -43,6 +43,8 @@ import com.techkadak.app.data.CardStyle
 import com.techkadak.app.data.SectionPref
 import com.techkadak.app.data.ThemeMode
 import com.techkadak.app.data.UserSettings
+import com.techkadak.app.data.uiStudio.HomeRegistry
+import com.techkadak.app.data.uiStudio.NavRegistry
 import kotlin.math.roundToInt
 
 /* ─────────────────────────── SETTINGS / CUSTOMISE ─────────────────────────── */
@@ -68,6 +70,8 @@ class SettingsActions(
     val onDownloads: () -> Unit = {},
     val onStats: (Boolean) -> Unit = {},
     val onAdmin: () -> Unit = {},
+    val onUiHome: (String) -> Unit = {},
+    val onUiNav: (String) -> Unit = {},
 )
 
 @Composable
@@ -110,6 +114,37 @@ fun SettingsScreen(
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.Colorize, null, tint = Color.Black, modifier = Modifier.size(20.dp)) }
                 Text(tr("Apna", "Custom"), color = Tk.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+
+        Group(tr("UI Themes (20)", "UI Themes (20)"), Icons.Rounded.AutoAwesome)
+        val uiCfg = LocalUiStudio.current
+        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            HomeRegistry.presets.forEach { p0 ->
+                val sel = uiCfg.homePreset == p0.name
+                Surface(
+                    onClick = { act.onUiHome(p0.name) },
+                    color = if (sel) Tk.Lime.copy(alpha = 0.18f) else Tk.Surface2,
+                    shape = RoundedCornerShape(999.dp),
+                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line, RoundedCornerShape(999.dp)),
+                ) {
+                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+            }
+        }
+
+        Group(tr("Navigation Style (20)", "Navigation Style (20)"), Icons.Rounded.Tune)
+        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            NavRegistry.presets.forEach { p0 ->
+                val sel = uiCfg.navPreset == p0.name
+                Surface(
+                    onClick = { act.onUiNav(p0.name) },
+                    color = if (sel) Tk.Lime.copy(alpha = 0.18f) else Tk.Surface2,
+                    shape = RoundedCornerShape(999.dp),
+                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line, RoundedCornerShape(999.dp)),
+                ) {
+                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
             }
         }
 
