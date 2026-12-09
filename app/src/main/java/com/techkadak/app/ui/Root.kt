@@ -120,6 +120,10 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     val uiNav = NavRegistry.byName(LocalUiStudio.current.navPreset)
     val showLabels = uiNav.labels
     val navGlow = uiNav.glow
+    val navGlass = uiNav.engine.id.contains("glass") || uiNav.engine.id.contains("island") || uiNav.engine.id.contains("dock")
+    val navLine = uiNav.engine.id.contains("slide") || uiNav.engine.id == "material"
+    val navMorph = uiNav.engine.id == "morph"
+    val navElastic = uiNav.engine.id == "elastic"
     val itemW = 72.dp
     val dockH = 92.dp
     val bubbleRise = 20.dp
@@ -127,7 +131,8 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     LaunchedEffect(selectedOrdinal) {
         progress.animateTo(
             selectedOrdinal.toFloat(),
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = 300f)
+            animationSpec = if (navElastic) spring(dampingRatio = 0.35f, stiffness = 220f)
+                else spring(dampingRatio = 0.55f, stiffness = 300f)
         )
         // Auto-center the selected item when it's outside the visible area
         val itemWpx = with(density) { itemW.toPx() }
@@ -148,7 +153,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
         val barW = maxWidth
 
         Surface(
-            color = dockColor,
+            color = if (navGlass) dockColor.copy(alpha = 0.62f) else dockColor,
             shape = RoundedCornerShape(46.dp),
             border = BorderStroke(if (navGlow) 1.5.dp else 1.dp, if (navGlow) bubbleColor.copy(alpha = 0.5f) else dockBorder),
             shadowElevation = if (navGlow) 22.dp else 14.dp,
@@ -236,19 +241,33 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                             val bubbleYPx = with(density) {
                                 (dockH / 2f).toPx() - 10.dp.toPx() - (risePx * eased)
                             }
-                            Box(
-                                modifier = Modifier
-                                    .size(58.dp)
-                                    .graphicsLayer {
-                                        translationX = bubbleXPx
-                                        translationY = bubbleYPx
-                                        scaleX = 0.82f + 0.18f * eased
-                                        scaleY = 0.82f + 0.18f * eased
-                                        alpha = 0.2f + 0.8f * eased
-                                    }
-                                    .background(bubbleColor, CircleShape)
-                                    .border(1.5.dp, borderColor, CircleShape)
-                            )
+                            if (navLine) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(30.dp).height(4.dp)
+                                        .graphicsLayer {
+                                            translationX = bubbleXPx + 14.dp.toPx()
+                                            translationY = bubbleYPx + 26.dp.toPx()
+                                            alpha = 0.2f + 0.8f * eased
+                                        }
+                                        .background(bubbleColor, RoundedCornerShape(99.dp))
+                                )
+                            } else {
+                                val bubbleShape = if (navMorph) RoundedCornerShape(14.dp) else CircleShape
+                                Box(
+                                    modifier = Modifier
+                                        .size(58.dp)
+                                        .graphicsLayer {
+                                            translationX = bubbleXPx
+                                            translationY = bubbleYPx
+                                            scaleX = 0.82f + 0.18f * eased
+                                            scaleY = 0.82f + 0.18f * eased
+                                            alpha = 0.2f + 0.8f * eased
+                                        }
+                                        .background(bubbleColor, bubbleShape)
+                                        .border(1.5.dp, borderColor, bubbleShape)
+                                )
+                            }
                         }
                     }
                 }
@@ -284,6 +303,7 @@ fun TechKadakApp(vm: MainViewModel, openSlug: String?, host: Host, showSplash: B
     var uiCfg by remember { mutableStateOf(UiStudioConfig()) }
     LaunchedEffect(Unit) { UiStudioPrefs.config(vm.getApplication<android.app.Application>()).collect { uiCfg = it } }
     CompositionLocalProvider(LocalUiStudio provides uiCfg) {
+        LaunchedEffect(uiCfg) { runCatching { UiAuto.apply(vm, uiCfg) } }
         SplashHost(splash, onSkip = { splashDone = true }) {
             if (Tk.isGlass) GlassBackdrop { AppContent(vm, openSlug, host, splashDone) } else AppContent(vm, openSlug, host, splashDone)
         }

@@ -1,3 +1,11 @@
+## [v2.6.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.6.1) - 2026-12-10 - Customization engine repair
+
+- Fix: Apply now really changes the app — Appearance maps to the real theme, Colors to the accent, Cards to card style (central UiAuto pipeline)
+- New: Home presets actually render differently — Bento/Dashboard use a real 2-column new-apps grid, Glass presets add a glass strip, spacing/hero/chips apply per preset
+- New: Navigation styles now have real engine variants — glass dock, underline indicator, morph bubble, elastic spring, icon-only
+- New: preview thumbnails show mini app structures (header, cards, dock, palette) instead of generic gradient boxes
+- Fix: Customize screen no longer hides its buttons behind the floating dock
+
 ## [v2.6.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.6.0) - 2026-12-09 - Customize tab
 
 - New: dedicated CUSTOMIZE bottom nav tab (9th) — all customization in one place

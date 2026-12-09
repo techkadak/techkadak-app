@@ -117,13 +117,15 @@ fun CustomizeScreen(
         }
     }
 
+        Box(Modifier.weight(1f)) {
         when (section) {
             0 -> PresetGallery(
                 count = HomeRegistry.presets.size,
                 selected = homeSel,
                 label = { HomeRegistry.presets[it].name },
                 gradient = { previewGradient(HomeRegistry.presets[it].name) },
-                onSelect = { label -> homeSel = label; UiPreviewBus.pending = "home" to label }
+                onSelect = { label -> homeSel = label; UiPreviewBus.pending = "home" to label },
+                kind = "home"
             )
             1 -> PresetGallery(
                 count = NavRegistry.presets.size,
@@ -131,14 +133,16 @@ fun CustomizeScreen(
                 label = { NavRegistry.presets[it].name },
                 gradient = { previewGradient(NavRegistry.presets[it].name) },
                 onSelect = { label -> navSel = label; UiPreviewBus.pending = "nav" to label },
-                navChip = true
+                navChip = true,
+                kind = "nav"
             )
             2 -> PresetGallery(
                 count = AppearanceKind.entries.size,
                 selected = appearanceSel,
                 label = { AppearanceKind.entries[it].label },
                 gradient = { previewGradient(AppearanceKind.entries[it].id) },
-                onSelect = { label -> appearanceSel = label; UiPreviewBus.pending = "appearance" to label }
+                onSelect = { label -> appearanceSel = label; UiPreviewBus.pending = "appearance" to label },
+                kind = "appearance"
             )
             3 -> PresetGallery(
                 count = PalettePreset.entries.size,
@@ -146,14 +150,16 @@ fun CustomizeScreen(
                 label = { PalettePreset.entries[it].label },
                 gradient = { listOf(Color(PalettePreset.entries[it].accent.toInt()), Color(0xFF12141C)) },
                 onSelect = { label -> paletteSel = label; UiPreviewBus.pending = "colors" to label },
-                swatch = true
+                swatch = true,
+                kind = "colors"
             )
             4 -> PresetGallery(
                 count = CardLook.entries.size,
                 selected = cardSel,
                 label = { CardLook.entries[it].label },
                 gradient = { previewGradient(CardLook.entries[it].id) },
-                onSelect = { label -> cardSel = label; UiPreviewBus.pending = "cards" to label }
+                onSelect = { label -> cardSel = label; UiPreviewBus.pending = "cards" to label },
+                kind = "cards"
             )
             5 -> {
                 PresetGallery(
@@ -161,7 +167,8 @@ fun CustomizeScreen(
                     selected = motionSel,
                     label = { MotionStyle.entries[it].label },
                     gradient = { previewGradient(MotionStyle.entries[it].id) },
-                    onSelect = { label -> motionSel = label; UiPreviewBus.pending = "motion" to label }
+                    onSelect = { label -> motionSel = label; UiPreviewBus.pending = "motion" to label },
+                    kind = "motion"
                 )
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Speed: ${"%.1f".format(speed)}×", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.labelMedium)
@@ -220,6 +227,7 @@ fun CustomizeScreen(
             }
         }
 
+        }
         // Bottom actions
         Row(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp),
@@ -274,7 +282,8 @@ private fun PresetGallery(
     gradient: (Int) -> List<Color>,
     onSelect: (String) -> Unit,
     navChip: Boolean = false,
-    swatch: Boolean = false
+    swatch: Boolean = false,
+    kind: String = "home"
 ) {
     LazyVerticalGrid(columns = GridCells.Fixed(2), contentPadding = PaddingValues(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(count) { i ->
@@ -288,18 +297,53 @@ private fun PresetGallery(
             ) {
                 Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
-                        Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(gradient(i))),
+                        Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(gradient(i))),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (swatch) {
-                            Box(Modifier.size(30.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFFFFFFFF)))
-                        } else if (navChip) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                repeat(3) { Box(Modifier.size(10.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xAAFFFFFF))) }
+                        when (kind) {
+                            "nav" -> {
+                                Box(Modifier.fillMaxWidth(0.9f).height(26.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xB3000000)), contentAlignment = Alignment.Center) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        repeat(4) { j ->
+                                            Box(Modifier.size(8.dp).clip(RoundedCornerShape(999.dp)).background(if (j == 2) Color(0xFFFFFFFF) else Color(0x66FFFFFF)))
+                                        }
+                                    }
+                                }
                             }
-                        } else {
-                            Box(Modifier.size(22.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xAAFFFFFF)))
-                            Box(Modifier.padding(top = 34.dp).fillMaxWidth(0.55f).height(6.dp).clip(RoundedCornerShape(99.dp)).background(Color(0x66FFFFFF)))
+                            "appearance" -> {
+                                Column(Modifier.fillMaxSize().padding(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x66FFFFFF)))
+                                        Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x33000000)))
+                                    }
+                                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(99.dp)).background(Color(0x55FFFFFF)))
+                                }
+                            }
+                            "colors" -> {
+                                Column(Modifier.fillMaxSize().padding(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Box(Modifier.fillMaxWidth().height(28.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF000000)))
+                                    Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(99.dp)).background(Color(0xAAFFFFFF)))
+                                }
+                            }
+                            "cards" -> {
+                                Box(Modifier.fillMaxWidth(0.7f).height(34.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x99FFFFFF)).border(1.dp, Color(0xCCFFFFFF), RoundedCornerShape(12.dp)))
+                            }
+                            "motion" -> {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Box(Modifier.size(22.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFFFFFFF)))
+                                    Box(Modifier.size(22.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x66FFFFFF)))
+                                }
+                            }
+                            else -> {
+                                Column(Modifier.fillMaxSize().padding(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Box(Modifier.fillMaxWidth(0.7f).height(8.dp).clip(RoundedCornerShape(99.dp)).background(Color(0xAAFFFFFF)))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x55FFFFFF)))
+                                        Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x55FFFFFF)))
+                                        Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x55FFFFFF)))
+                                    }
+                                }
+                            }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
