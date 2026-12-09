@@ -16,6 +16,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,114 +84,151 @@ private enum class Overlay { Login, Verify, Phone }
 
 @Composable
 fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Unit) {
-    // ── Premium floating nav with rising circular selection bubble ──
-    // Single Animatable drives the bubble: it slides horizontally between item
-    // centers and rises smoothly above the bar for the active item (spring).
+    // ── Premium curved floating dock: scrollable, raised circular active bubble ──
     val density = LocalDensity.current
+    val listState = rememberLazyListState()
     val progress = remember { Animatable(tab.ordinal.toFloat()) }
     val selectedOrdinal = tab.ordinal
+
+    // Theme-aware colors per spec
+    val isLight = Tk.palette.isLight
+    val dockColor = if (isLight) Color.White else Color(0xFF191919)
+    val dockBorder = if (isLight) Color(0xFFE5E5EA) else Color(0xFF303030)
+    val bubbleColor = if (isLight) Color(0xFF171717) else Color.White
+    val bubbleIcon = if (isLight) Color.White else Color(0xFF111111)
+    val inactiveIcon = if (isLight) Color(0xFF777777) else Color(0xFFA0A0A0)
+    val labelColor = if (isLight) Color(0xFF666666) else Color(0xFFB0B0B0)
+    val selectedLabel = if (isLight) Color(0xFF111111) else Color.White
+
+    val haptics = LocalHapticFeedback.current
+    val itemW = 72.dp
+    val dockH = 92.dp
+    val bubbleRise = 20.dp
 
     LaunchedEffect(selectedOrdinal) {
         progress.animateTo(
             selectedOrdinal.toFloat(),
             animationSpec = spring(dampingRatio = 0.55f, stiffness = 300f)
         )
+        // Auto-center the selected item when it's outside the visible area
+        val itemWpx = with(density) { itemW.toPx() }
+        val vp = listState.layoutInfo.viewportSize.width.toFloat()
+        if (vp > 0f) {
+            val centerOffset = -(vp / 2f - itemWpx / 2f)
+            runCatching { listState.animateScrollToItem(selectedOrdinal, centerOffset.toInt()) }
+        }
     }
-
-    val haptics = LocalHapticFeedback.current
 
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
         val barW = maxWidth
-        val itemW = barW / TabId.entries.size
-        val barH = 78.dp
 
-        // Floating pill container
         Surface(
-            color = Tk.Surface.copy(alpha = 0.96f),
-            shape = RoundedCornerShape(44.dp),
-            border = BorderStroke(1.dp, Tk.Line.copy(alpha = 0.5f)),
-            shadowElevation = 10.dp,
-            modifier = Modifier.fillMaxWidth().height(barH)
+            color = dockColor,
+            shape = RoundedCornerShape(46.dp),
+            border = BorderStroke(1.dp, dockBorder),
+            shadowElevation = 14.dp,
+            modifier = Modifier.fillMaxWidth().height(dockH)
         ) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
-                TabId.entries.forEach { t ->
-                    val i = t.ordinal.toFloat()
-                    val closeness = (1f - minOf(1f, kotlin.math.abs(progress.value - i))).coerceIn(0f, 1f)
-                    val eased = closeness * closeness * (3f - 2f * closeness) // smoothstep
-                    val risePx = with(density) { 22.dp.toPx() }
-                    val iconScale = 0.9f + 0.3f * eased
-                    val iconAlpha = 0.75f + 0.25f * eased
-                    val labelAlpha = 0.72f + 0.28f * eased
-                    val iconColor = if (eased > 0.6f) Tk.White else Tk.Muted
-                    val borderColor = if (eased > 0.6f) Tk.White.copy(alpha = 0.95f) else Tk.Line
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(barH)
-                            .clickable {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onTab(t)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier
-                                .graphicsLayer {
-                                    translationY = -risePx * eased
-                                    scaleX = iconScale
-                                    scaleY = iconScale
-                                    alpha = iconAlpha
-                                }
-                        ) {
-                            BadgedBox(badge = {
-                                if (t == TabId.Home && newCount > 0)
-                                    Badge(containerColor = Color(0xFFFA2D48), contentColor = Color.White) { Text("$newCount") }
-                            }) {
-                                Icon(
-                                    if (t == tab) t.on else t.off,
-                                    t.label,
-                                    tint = iconColor,
-                                    modifier = Modifier.size(24.dp)
+            Box {
+                // Subtle upper-edge highlight for the curved premium feel
+                Box(
+                    Modifier.fillMaxWidth().height(28.dp)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    if (isLight) Color.Black.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.06f),
+                                    Color.Transparent
                                 )
-                            }
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                t.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 9.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                color = if (eased > 0.6f) Tk.White else Tk.Muted,
-                                modifier = Modifier.alpha(labelAlpha)
                             )
-                        }
+                        )
+                )
+                LazyRow(
+                    state = listState,
+                    contentPadding = PaddingValues(horizontal = 4.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(TabId.entries.size) { idx ->
+                        val t = TabId.entries[idx]
+                        val i = idx.toFloat()
+                        val closeness = (1f - minOf(1f, kotlin.math.abs(progress.value - i))).coerceIn(0f, 1f)
+                        val eased = closeness * closeness * (3f - 2f * closeness)
+                        val risePx = with(density) { bubbleRise.toPx() }
+                        val iconScale = 0.9f + 0.28f * eased
+                        val iconAlpha = 0.72f + 0.28f * eased
+                        val labelAlpha = 0.68f + 0.32f * eased
+                        val iconColor = if (eased > 0.6f) bubbleIcon else inactiveIcon
+                        val borderColor = if (eased > 0.6f) bubbleColor.copy(alpha = 0.9f) else dockBorder
 
-                        // Circular bubble that rises out of the bar for the active item
-                        val bubbleXPx = with(density) { (itemW * (progress.value + 0.5f)).toPx() }
-                        val bubbleYPx = with(density) {
-                            (barH / 2f).toPx() - 8.dp.toPx() - (risePx * eased)
-                        }
                         Box(
                             modifier = Modifier
-                                .size(50.dp)
-                                .graphicsLayer {
-                                    translationX = bubbleXPx - size.width / 2f
-                                    translationY = bubbleYPx
-                                    scaleX = 0.8f + 0.2f * eased
-                                    scaleY = 0.8f + 0.2f * eased
-                                    alpha = 0.25f + 0.75f * eased
+                                .width(itemW)
+                                .height(dockH)
+                                .clickable {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onTab(t)
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .graphicsLayer {
+                                        translationY = -risePx * eased
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                        alpha = iconAlpha
+                                    }
+                            ) {
+                                BadgedBox(badge = {
+                                    if (t == TabId.Home && newCount > 0)
+                                        Badge(containerColor = Color(0xFFFA2D48), contentColor = Color.White) { Text("$newCount") }
+                                }) {
+                                    Icon(
+                                        if (t == tab) t.on else t.off,
+                                        t.label,
+                                        tint = iconColor,
+                                        modifier = Modifier.size(26.dp)
+                                    )
                                 }
-                                .background(Color.White, CircleShape)
-                                .border(1.5.dp, borderColor, CircleShape)
-                        )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    t.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    color = if (eased > 0.6f) selectedLabel else labelColor,
+                                    modifier = Modifier.alpha(labelAlpha)
+                                )
+                            }
+
+                            // Raised circular active bubble (54–62dp)
+                            val bubbleXPx = with(density) {
+                                (itemW * (progress.value - i + 0.5f)).toPx() - 29.dp.toPx()
+                            }
+                            val bubbleYPx = with(density) {
+                                (dockH / 2f).toPx() - 10.dp.toPx() - (risePx * eased)
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(58.dp)
+                                    .graphicsLayer {
+                                        translationX = bubbleXPx
+                                        translationY = bubbleYPx
+                                        scaleX = 0.82f + 0.18f * eased
+                                        scaleY = 0.82f + 0.18f * eased
+                                        alpha = 0.2f + 0.8f * eased
+                                    }
+                                    .background(bubbleColor, CircleShape)
+                                    .border(1.5.dp, borderColor, CircleShape)
+                            )
+                        }
                     }
                 }
             }

@@ -1,3 +1,11 @@
+## [v2.4.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.4.0) - 2026-12-09 - Premium curved floating dock
+
+- New: premium curved floating dock (rounded 46dp, soft shadow, subtle top-edge highlight)
+- New: horizontal scrollable dock — ~5 items visible, smooth swipe physics, auto-centers selected item
+- New: raised circular active bubble (58dp, 20dp rise) with spring animation + coordinated icon scale/alpha/label fade
+- New: theme-aware colors — dark: #191919 dock / white bubble / #A0A0A0 inactive; light: white dock / #171717 bubble / #777777 inactive
+- All 8 destinations work (Home, Categories, Search, Browser, Saved, Profile, CalcX, AI)
+
 ## [v2.3.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.3.0) - 2026-12-09 - Premium floating nav with rising bubble
 
 - New: premium floating navigation bar — charcoal pill, subtle outline, rounded 44dp, floating above the safe area
