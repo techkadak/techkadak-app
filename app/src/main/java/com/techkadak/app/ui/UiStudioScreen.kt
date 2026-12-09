@@ -46,6 +46,8 @@ private fun previewGradient(preset: String): List<Color> {
     )
 }
 
+private class PreviewHolder { var value: Pair<String, String>? = null }
+
 @Composable
 fun UiStudioScreen(
     context: android.content.Context,
@@ -105,7 +107,7 @@ fun UiStudioScreen(
             }
         }
 
-    var preview by remember { mutableStateOf<Pair<String, String>?>(null) } // (kind,label)
+    val previewHolder = remember { PreviewHolder() }
 
         when (section) {
             0 -> PresetGallery(
@@ -113,14 +115,14 @@ fun UiStudioScreen(
                 selected = homeSel,
                 label = { HomeRegistry.presets[it].name },
                 gradient = { previewGradient(HomeRegistry.presets[it].name) },
-                onSelect = { homeSel = it }
+                onSelect = { label -> homeSel = label; previewHolder.value = "home" to label }
             )
             1 -> PresetGallery(
                 count = NavRegistry.presets.size,
                 selected = navSel,
                 label = { NavRegistry.presets[it].name },
                 gradient = { previewGradient(NavRegistry.presets[it].name) },
-                onSelect = { label -> navSel = label; preview = "nav" to label },
+                onSelect = { label -> navSel = label; previewHolder.value = "nav" to label },
                 navChip = true
             )
             2 -> PresetGallery(
@@ -128,14 +130,14 @@ fun UiStudioScreen(
                 selected = appearanceSel,
                 label = { AppearanceKind.entries[it].label },
                 gradient = { previewGradient(AppearanceKind.entries[it].id) },
-                onSelect = { label -> appearanceSel = label; preview = "appearance" to label }
+                onSelect = { label -> appearanceSel = label; previewHolder.value = "appearance" to label }
             )
             3 -> PresetGallery(
                 count = PalettePreset.entries.size,
                 selected = paletteSel,
                 label = { PalettePreset.entries[it].label },
                 gradient = { listOf(Color(PalettePreset.entries[it].accent.toInt()), Color(0xFF12141C)) },
-                onSelect = { label -> paletteSel = label; preview = "colors" to label },
+                onSelect = { label -> paletteSel = label; previewHolder.value = "colors" to label },
                 swatch = true
             )
             4 -> PresetGallery(
@@ -143,7 +145,7 @@ fun UiStudioScreen(
                 selected = cardSel,
                 label = { CardLook.entries[it].label },
                 gradient = { previewGradient(CardLook.entries[it].id) },
-                onSelect = { label -> cardSel = label; preview = "cards" to label }
+                onSelect = { label -> cardSel = label; previewHolder.value = "cards" to label }
             )
             5 -> {
                 PresetGallery(
@@ -151,7 +153,7 @@ fun UiStudioScreen(
                     selected = motionSel,
                     label = { MotionStyle.entries[it].label },
                     gradient = { previewGradient(MotionStyle.entries[it].id) },
-                    onSelect = { label -> motionSel = label; preview = "motion" to label }
+                    onSelect = { label -> motionSel = label; previewHolder.value = "motion" to label }
                 )
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Speed: ${"%.1f".format(speed)}×", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.labelMedium)
@@ -233,7 +235,7 @@ fun UiStudioScreen(
         }
     }
 
-    preview?.let { (kind, label) ->
+    previewHolder.value?.let { (kind, label) ->
         var dialogAccent by remember { mutableStateOf(Color(0xFF00CBA5)) }
         LaunchedEffect(kind, label) {
             dialogAccent = when (kind) {
@@ -247,10 +249,10 @@ fun UiStudioScreen(
             accent = dialogAccent,
             onApply = {
                 if (kind == "colors" && paletteSel != label) paletteSel = label
-                preview = null
+                previewHolder.value = null
                 onApply(currentConfig())
             },
-            onClose = { preview = null }
+            onClose = { previewHolder.value = null }
         )
     }
 }
