@@ -12,6 +12,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +41,7 @@ import com.techkadak.app.data.UserSettings
 import com.techkadak.app.firebase.TkFirebase
 import android.net.Uri
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.hapticfeedback.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.sp
@@ -171,16 +172,16 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                         }
 
                         // Circular bubble that rises out of the bar for the active item
-                        val bubbleX = itemW * (progress.value + 0.5f)
-                        val bubbleY = with(density) {
-                            (barH / 2f - 8.dp.toPx()).minus(risePx * eased)
+                        val bubbleXPx = with(density) { (itemW * (progress.value + 0.5f)).toPx() }
+                        val bubbleYPx = with(density) {
+                            (barH / 2f).toPx() - 8.dp.toPx() - (risePx * eased)
                         }
                         Box(
                             modifier = Modifier
                                 .size(50.dp)
                                 .graphicsLayer {
-                                    translationX = bubbleX.value - size.width / 2f
-                                    translationY = bubbleY
+                                    translationX = bubbleXPx - size.width / 2f
+                                    translationY = bubbleYPx
                                     scaleX = 0.8f + 0.2f * eased
                                     scaleY = 0.8f + 0.2f * eased
                                     alpha = 0.25f + 0.75f * eased
