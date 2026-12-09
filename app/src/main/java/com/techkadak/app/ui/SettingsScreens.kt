@@ -4,6 +4,9 @@ package com.techkadak.app.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -86,33 +89,36 @@ fun SettingsScreen(
         PreviewCard()
 
         Group(tr("UI STUDIO", "UI STUDIO"), Icons.Rounded.AutoAwesome)
-        Button(
+        Surface(
             onClick = { onOpenUiStudio?.invoke() },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
             shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Tk.Surface2),
-            contentPadding = PaddingValues(16.dp),
+            color = Tk.Surface2,
+            border = BorderStroke(1.dp, Tk.Line),
         ) {
-            Icon(Icons.Rounded.Palette, contentDescription = null, tint = Tk.Lime)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                Text(tr("UI STUDIO", "UI STUDIO"), color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black)
-                Text(
-                    tr("Home designs, nav styles, colours, cards, animations — sab ek jagah.",
-                        "Home designs, navigation styles, colours, cards, animations — all in one place."),
-                    color = Tk.Muted, style = MaterialTheme.typography.bodySmall
-                )
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Palette, contentDescription = null, tint = Tk.Lime, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                    Text(tr("UI STUDIO", "UI STUDIO"), color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black)
+                    Text(
+                        tr("Home designs, nav styles, colours, cards, animations — sab ek jagah.",
+                            "Home designs, navigation styles, colours, cards, animations — all in one place."),
+                        color = Tk.Muted, style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Tk.Muted)
             }
-            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Tk.Muted)
         }
 
         Group(tr("Download animation", "Download animation"), Icons.Rounded.Animation)
+        var animPreview by remember { mutableStateOf<DownloadAnimationType?>(null) }
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DownloadAnimationType.entries.forEach { t ->
                 val sel = s.downloadAnim == t.id
                 val border by animateColorAsState(if (sel) Tk.Lime else Tk.Line, label = "dab")
                 Column(
-                    Modifier.width(104.dp).clip(RoundedCornerShape(16.dp)).border(if (sel) 2.dp else 1.dp, border, RoundedCornerShape(16.dp)).clickable { act.onDownloadAnim(t.id) }.padding(6.dp),
+                    Modifier.width(104.dp).clip(RoundedCornerShape(16.dp)).border(if (sel) 2.dp else 1.dp, border, RoundedCornerShape(16.dp)).clickable { animPreview = t }.padding(6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(10.dp)).background(Tk.Surface2)) {
@@ -122,6 +128,48 @@ fun SettingsScreen(
                     Text(t.label, color = if (sel) Tk.Lime else Tk.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+        }
+
+        animPreview?.let { t ->
+            var playing by remember { mutableStateOf(true) }
+            var tick by remember { mutableIntStateOf(0) }
+            AlertDialog(
+                onDismissRequest = { animPreview = null },
+                containerColor = Tk.Surface2,
+                title = { Text(t.label, color = Tk.White, fontWeight = FontWeight.Black) },
+                text = {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(Modifier.size(120.dp).clip(RoundedCornerShape(18.dp)).background(Tk.Surface)) {
+                            key(tick) {
+                                DownloadAnimation(t, progress = 0.6f, modifier = Modifier.fillMaxSize().padding(10.dp), preview = true, animatePreview = playing)
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(onClick = { playing = !playing }, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime)) {
+                                Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, contentDescription = null, tint = Tk.OnLime)
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (playing) tr("Pause", "Pause") else tr("Play", "Play"), color = Tk.OnLime)
+                            }
+                            OutlinedButton(onClick = { tick++ }, shape = RoundedCornerShape(12.dp)) {
+                                Icon(Icons.Rounded.Replay, contentDescription = null, tint = Tk.Lime)
+                                Spacer(Modifier.width(4.dp))
+                                Text("Replay", color = Tk.Lime)
+                            }
+                        }
+                        Text(
+                            tr("Preview chal raha hai — Apply dabao to download animation ban jayega.",
+                                "Preview is playing — tap Apply to make this your download animation."),
+                            color = Tk.Muted, style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = { act.onDownloadAnim(t.id); animPreview = null }, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime)) {
+                        Text("Apply", color = Tk.OnLime, fontWeight = FontWeight.Bold)
+                    }
+                },
+                dismissButton = { TextButton(onClick = { animPreview = null }) { Text("Close", color = Tk.Muted) } }
+            )
         }
 
         Group(tr("Font size", "Font size"), Icons.Rounded.FormatSize)

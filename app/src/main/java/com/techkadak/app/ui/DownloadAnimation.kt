@@ -56,15 +56,19 @@ fun DownloadAnimation(
     type: DownloadAnimationType,
     progress: Float,
     modifier: Modifier = Modifier,
-    preview: Boolean = false
+    preview: Boolean = false,
+    animatePreview: Boolean = true
 ) {
-    val transition = rememberInfiniteTransition(label = "dl_anim")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Restart),
-        label = "phase"
-    )
+    val phase = if (preview && animatePreview) {
+        val transition = rememberInfiniteTransition(label = "dl_anim")
+        val p by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Restart),
+            label = "phase"
+        )
+        p
+    } else progress.coerceIn(0f, 1f)
     val effectiveProgress = if (preview) phase else progress.coerceIn(0f, 1f)
 
     Canvas(modifier = modifier) {

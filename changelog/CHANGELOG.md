@@ -1,3 +1,11 @@
+## [v2.5.2](https://github.com/techkadak/techkadak-app/releases/tag/v2.5.2) - 2026-12-09 - UI Studio & animations fully interactive
+
+- Fix: UI STUDIO card is now a full Surface tap target (icon+title+desc+arrow) that opens the studio
+- Fix: Download animation cards now open a live preview dialog with Play/Pause and Replay
+- New: each animation plays for real (circular ring, radar sweep, icon fill, liquid wave, gradient bar, particle trail, orbiting, morph-to-success)
+- New: Apply button saves the chosen download animation persistently (DataStore)
+- Selected state stays highlighted and persists after app restart
+
 ## [v2.5.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.5.1) - 2026-12-09 - UI Studio tap fix + live previews
 
 - Fix: UI STUDIO now reliably opens from Settings (dedicated button)
