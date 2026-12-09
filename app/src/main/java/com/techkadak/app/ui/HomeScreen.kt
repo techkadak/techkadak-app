@@ -266,6 +266,9 @@ fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
         // lime glow
         Box(Modifier.size(260.dp).align(Alignment.TopEnd).graphicsLayer { translationX = 120f; translationY = -120f }
             .background(Brush.radialGradient(listOf(Tk.Glow, Color.Transparent))))
+        // secondary mesh blob (BitChord-ish ambient tone)
+        Box(Modifier.size(220.dp).align(Alignment.BottomStart).graphicsLayer { translationX = -90f; translationY = 70f }
+            .background(Brush.radialGradient(listOf(Tk.Muted.copy(alpha = 0.28f), Color.Transparent))))
         Text(
             "KADAK", Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 6.dp).alpha(0.08f),
             color = Tk.Lime, fontFamily = Display, fontWeight = FontWeight.Black, fontSize = 40.sp,

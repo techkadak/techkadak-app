@@ -86,7 +86,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
             shadowElevation = 6.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 TabId.entries.forEach { t ->
                     val sel = t == tab
                     val bg by animateColorAsState(
@@ -96,11 +96,11 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                     )
                     Column(
                         modifier = Modifier
+                            .weight(1f)
                             .clip(RoundedCornerShape(50))
                             .background(bg)
                             .clickable { onTab(t) }
-                            .padding(vertical = 8.dp)
-                            .width(64.dp),
+                            .padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         BadgedBox(badge = {
@@ -110,14 +110,14 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                                 if (sel) t.on else t.off,
                                 t.label,
                                 tint = if (sel) Tk.White else Tk.Muted,
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(23.dp)
                             )
                         }
-                        Spacer(Modifier.height(3.dp))
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             t.label,
                             style = MaterialTheme.typography.labelSmall,
-                            fontSize = 10.sp,
+                            fontSize = 8.5.sp,
                             maxLines = 1,
                             softWrap = false,
                             color = if (sel) Tk.White else Tk.Muted

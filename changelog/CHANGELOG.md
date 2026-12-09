@@ -1,3 +1,9 @@
+## [v2.2.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.2.1) - 2026-12-09 - All tabs & BitChord polish
+
+- Fix: floating pill nav now fits ALL 8 tabs (Home, Categories, Search, Browser, Saved, Profile, CalcX, AI) on any screen width — settings, themes and calculator are reachable again
+- New: secondary ambient "mesh" blob on featured cards (BitChord-style gradient feel)
+- Works with every theme (BitChord Black/Light included)
+
 ## [v2.2.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.2.0) - 2026-12-09 - BitChord Look
 
 - New: BitChord Black theme — pure #000 canvas, iOS greys (#0D0D0F / #1C1C1E / #2C2C2E), white primary
