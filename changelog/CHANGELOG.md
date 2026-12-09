@@ -1,3 +1,10 @@
+## [v2.12.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.12.0) - 2026-12-09 - 18 naye themes (branded + dev-console)
+
+- Add: 18 naye themes — Spotify Green, Discord Dark, WhatsApp Green, Netflix Red, YouTube Dark, Matrix Green, Twitch Purple, Instagram Pop, GTA V Style, PlayStation Blue, Xbox Green, GitHub Dark, Solarized Dark/Light, Nord, Gruvbox, Dracula, Windows 11
+- Add: har naye theme ka apna default accent (Spotify green, Discord blurple, Netflix red, etc.) — apply karte hi sahi brand feel
+- Add: dono naye light themes (Solarized Light, Windows 11) light-mode system mein fully included
+- Sab themes Settings → Theme gallery mein turant dikhte hain, live apply hota hai (no restart)
+
 ## [v2.11.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.11.0) - 2026-12-10 - Live theme apply (no restart)
 
 - Fix: theme apply no longer restarts the app — config saves and the UI updates instantly

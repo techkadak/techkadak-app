@@ -71,6 +71,25 @@ data class Palette(
             ThemeMode.Y2K_3D -> SKY
             ThemeMode.BITCHORD -> Color.White
             ThemeMode.BITCHORD_LIGHT -> Color.Black
+            // v2.12: branded + classic dev-console default accents
+            ThemeMode.SPOTIFY_GREEN -> Color(0xFF1DB954)
+            ThemeMode.DISCORD_DARK -> Color(0xFF5865F2)
+            ThemeMode.WHATSAPP_GREEN -> Color(0xFF25D366)
+            ThemeMode.NETFLIX_RED -> Color(0xFFE50914)
+            ThemeMode.YOUTUBE_DARK -> Color(0xFFFF0033)
+            ThemeMode.MATRIX_GREEN -> Color(0xFF00FF41)
+            ThemeMode.TWITCH_PURPLE -> Color(0xFF9146FF)
+            ThemeMode.INSTAGRAM_POP -> Color(0xFFE1306C)
+            ThemeMode.GTA_V_STYLE -> Color(0xFFFF8C1A)
+            ThemeMode.PLAYSTATION_BLUE -> Color(0xFF0D6EFD)
+            ThemeMode.XBOX_GREEN -> Color(0xFF107C10)
+            ThemeMode.GITHUB_DARK -> Color(0xFF58A6FF)
+            ThemeMode.SOLARIZED_DARK -> Color(0xFF268BD2)
+            ThemeMode.SOLARIZED_LIGHT -> Color(0xFF268BD2)
+            ThemeMode.NORD_DARK -> Color(0xFF88C0D0)
+            ThemeMode.GRUVBOX_DARK -> Color(0xFFB8BB26)
+            ThemeMode.DRACULA -> Color(0xFFBD93F9)
+            ThemeMode.WINDOWS_11 -> Color(0xFF005FB8)
             else -> LIME
         }
         fun of(mode: ThemeMode, accent: Color): Palette = when (mode) {
@@ -134,6 +153,25 @@ data class Palette(
             // ── v1.10 Premium themes ──
             ThemeMode.RETRO_PIXEL_ART -> lookDesign(mode, accent, DesignKind.RETRO, 0xFF080B2B, 0xFF1A1F55, 0xFF35216D, 0xFFFF7628, 0xFFF5E6C5, 0xFFB9A9D9, 0xFF8E7FC0)
             ThemeMode.Y2K_3D -> lookDesign(mode, accent, DesignKind.Y2K, 0xFF11121A, 0xFF1B1D2A, 0xFF282B3E, 0xFF884CFF, 0xFFF5F7FF, 0xFFC7B5FF, 0xFF7E84A8)
+            // ── v2.12: branded + classic dev-console looks ──
+            ThemeMode.SPOTIFY_GREEN -> look(mode, accent, 0xFF121212, 0xFF181818, 0xFF242424, 0xFF333333, 0xFFFFFFFF, 0xFFB3B3B3, 0xFF7A7A7A)
+            ThemeMode.DISCORD_DARK -> look(mode, accent, 0xFF1E1F22, 0xFF2B2D31, 0xFF313338, 0xFF404249, 0xFFF2F3F5, 0xFF949BA4, 0xFF6D7278)
+            ThemeMode.WHATSAPP_GREEN -> look(mode, accent, 0xFF111B21, 0xFF1F2C33, 0xFF2A3942, 0xFF3D4F5A, 0xFFE9EDEF, 0xFF8696A0, 0xFF667781)
+            ThemeMode.NETFLIX_RED -> look(mode, accent, 0xFF141414, 0xFF1F1F1F, 0xFF2A2A2A, 0xFF3A3A3A, 0xFFFFFFFF, 0xFFA8A8A8, 0xFF6D6D6D)
+            ThemeMode.YOUTUBE_DARK -> look(mode, accent, 0xFF0F0F0F, 0xFF181818, 0xFF272727, 0xFF3F3F3F, 0xFFF1F1F1, 0xFFAAAAAA, 0xFF717171)
+            ThemeMode.MATRIX_GREEN -> look(mode, accent, 0xFF000000, 0xFF0A120A, 0xFF122012, 0xFF1E3B1E, 0xFFD6FFE0, 0xFF2E7D32, 0xFF1B5E20)
+            ThemeMode.TWITCH_PURPLE -> look(mode, accent, 0xFF0E0E10, 0xFF18181B, 0xFF1F1F23, 0xFF2E2E35, 0xFFEFEFF1, 0xFFADADB8, 0xFF80808D)
+            ThemeMode.INSTAGRAM_POP -> look(mode, accent, 0xFF0B0B0F, 0xFF15151A, 0xFF1F1F26, 0xFF2F2F3A, 0xFFFAFAFA, 0xFFA8A8B3, 0xFF6E6E78)
+            ThemeMode.GTA_V_STYLE -> look(mode, accent, 0xFF0A0A0A, 0xFF161616, 0xFF202020, 0xFF303030, 0xFFFFFFFF, 0xFFBFBFBF, 0xFF808080)
+            ThemeMode.PLAYSTATION_BLUE -> look(mode, accent, 0xFF0A1526, 0xFF12203A, 0xFF1A2D4F, 0xFF24406E, 0xFFF0F4FF, 0xFF93A5C6, 0xFF60718F)
+            ThemeMode.XBOX_GREEN -> look(mode, accent, 0xFF0A0A0A, 0xFF141414, 0xFF1F1F1F, 0xFF2E2E2E, 0xFFE8F5E9, 0xFF90A890, 0xFF5F735F)
+            ThemeMode.GITHUB_DARK -> look(mode, accent, 0xFF0D1117, 0xFF161B22, 0xFF21262D, 0xFF30363D, 0xFFC9D1D9, 0xFF8B949E, 0xFF6E7681)
+            ThemeMode.SOLARIZED_DARK -> look(mode, accent, 0xFF002B36, 0xFF073642, 0xFF0F4A58, 0xFF27535E, 0xFF93A1A1, 0xFF657B83, 0xFF4A5C66)
+            ThemeMode.SOLARIZED_LIGHT -> look(mode, accent, 0xFFFDF6E3, 0xFFEEE8D5, 0xFFE0D9C4, 0xFFB7AC91, 0xFF073642, 0xFF657B83, 0xFF839496)
+            ThemeMode.NORD_DARK -> look(mode, accent, 0xFF2E3440, 0xFF3B4252, 0xFF434C5E, 0xFF4C566A, 0xFFECEFF4, 0xFFD8DEE9, 0xFF9AA4B8)
+            ThemeMode.GRUVBOX_DARK -> look(mode, accent, 0xFF282828, 0xFF3C3836, 0xFF504945, 0xFF665C54, 0xFFEBDBB2, 0xFFA89984, 0xFF7C6F64)
+            ThemeMode.DRACULA -> look(mode, accent, 0xFF282A36, 0xFF343746, 0xFF3E4150, 0xFF4A4D5E, 0xFFF8F8F2, 0xFF8E93A5, 0xFF6A6E80)
+            ThemeMode.WINDOWS_11 -> look(mode, accent, 0xFFF3F3F3, 0xFFFFFFFF, 0xFFE5E5E5, 0xFFCCCCCC, 0xFF1B1B1B, 0xFF707070, 0xFF9E9E9E)
         }
     }
 }
