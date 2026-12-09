@@ -1,3 +1,13 @@
+## [v2.8.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.8.0) - 2026-12-10 - 20 Full-UI themes
+
+- Replaced the old UI-galleries with 20 genuine full-UI themes:
+  Store/platform: Play Store, App Store, Samsung Galaxy Store, Xiaomi GetApps, F-Droid, Microsoft Store, Amazon Appstore, Netflix, Spotify, YouTube
+  Premium dark: Liquid Glass Pro, Neon Cyberpunk, AMOLED Pure Black, Holographic 3D, Gaming Dashboard
+  Light/minimal: Light Minimal, Pastel Dream, Paper & Ink, Mint Fresh, Lavender Cloud
+- Each theme changes the real Home layout (grid/list/hero/metrics, spacing, corners, glass/glow, chips)
+- Navigation studio keeps all 20 styles: Floating Pill, Raised Circular, Curved Wave, Liquid Glass, iOS Dock, Animated Bubble, Expanding, Island, Icon-only, Labeled, Neon Glow, Glass Dock, Sliding, Morph, Capsule, Curved Center, Material, Horizontal Scroll, Elastic, Signature
+- Apply instantly updates Home/Nav; persists after restart
+
 ## [v2.7.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.7.1) - 2026-12-10 - Classic theme restored
 
 - Restored the original Theme + Accent colour sections in Settings (grid picker + swatches + custom)
