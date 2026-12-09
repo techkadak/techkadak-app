@@ -1,3 +1,10 @@
+## [v2.3.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.3.0) - 2026-12-09 - Premium floating nav with rising bubble
+
+- New: premium floating navigation bar — charcoal pill, subtle outline, rounded 44dp, floating above the safe area
+- New: signature animation — the active tab's circular bubble smoothly rises 22dp above the bar while sliding horizontally to the selected item (spring 0.55/300), with icon scale/alpha coordination
+- New: haptic feedback on tab select; labels fade with selection
+- All 8 destinations remain (Home, Categories, Search, Browser, Saved, Profile, CalcX, AI)
+
 ## [v2.2.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.2.1) - 2026-12-09 - All tabs & BitChord polish
 
 - Fix: floating pill nav now fits ALL 8 tabs (Home, Categories, Search, Browser, Saved, Profile, CalcX, AI) on any screen width — settings, themes and calculator are reachable again

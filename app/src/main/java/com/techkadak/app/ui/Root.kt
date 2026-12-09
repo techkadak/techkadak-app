@@ -3,6 +3,7 @@ package com.techkadak.app.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,6 +14,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -21,8 +25,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -33,7 +39,10 @@ import com.techkadak.app.data.Catalog
 import com.techkadak.app.data.UserSettings
 import com.techkadak.app.firebase.TkFirebase
 import android.net.Uri
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.hapticfeedback.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.sp
 
 enum class TabId(val hi: String, val en: String, val on: ImageVector, val off: ImageVector) {
@@ -71,56 +80,113 @@ private enum class Overlay { Login, Verify, Phone }
 
 @Composable
 fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Unit) {
-    // BitChord-style floating pill navigation: frosted capsule, hairline border,
-    // selected tab rides on a spring-animated white@14% pill.
-    Box(
+    // ── Premium floating nav with rising circular selection bubble ──
+    // Single Animatable drives the bubble: it slides horizontally between item
+    // centers and rises smoothly above the bar for the active item (spring).
+    val density = LocalDensity.current
+    val progress = remember { Animatable(tab.ordinal.toFloat()) }
+    val selectedOrdinal = tab.ordinal
+
+    LaunchedEffect(selectedOrdinal) {
+        progress.animateTo(
+            selectedOrdinal.toFloat(),
+            animationSpec = spring(dampingRatio = 0.55f, stiffness = 300f)
+        )
+    }
+
+    val haptics = LocalHapticFeedback.current
+
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 19.dp, vertical = 6.dp),
+            .navigationBarsPadding()
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
+        val barW = maxWidth
+        val itemW = barW / TabId.entries.size
+        val barH = 78.dp
+
+        // Floating pill container
         Surface(
-            color = Tk.Surface2.copy(alpha = 0.92f),
-            shape = RoundedCornerShape(50),
-            border = BorderStroke(0.5.dp, Tk.Line.copy(alpha = 0.6f)),
-            shadowElevation = 6.dp,
-            modifier = Modifier.fillMaxWidth()
+            color = Tk.Surface.copy(alpha = 0.96f),
+            shape = RoundedCornerShape(44.dp),
+            border = BorderStroke(1.dp, Tk.Line.copy(alpha = 0.5f)),
+            shadowElevation = 10.dp,
+            modifier = Modifier.fillMaxWidth().height(barH)
         ) {
-            Row(Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 4.dp)) {
                 TabId.entries.forEach { t ->
-                    val sel = t == tab
-                    val bg by animateColorAsState(
-                        targetValue = if (sel) Tk.White.copy(alpha = 0.14f) else Color.Transparent,
-                        animationSpec = spring(dampingRatio = 0.7f, stiffness = 260f),
-                        label = "tabbg"
-                    )
-                    Column(
+                    val i = t.ordinal.toFloat()
+                    val closeness = (1f - minOf(1f, kotlin.math.abs(progress.value - i))).coerceIn(0f, 1f)
+                    val eased = closeness * closeness * (3f - 2f * closeness) // smoothstep
+                    val risePx = with(density) { 22.dp.toPx() }
+                    val iconScale = 0.9f + 0.3f * eased
+                    val iconAlpha = 0.75f + 0.25f * eased
+                    val labelAlpha = 0.72f + 0.28f * eased
+                    val iconColor = if (eased > 0.6f) Tk.White else Tk.Muted
+                    val borderColor = if (eased > 0.6f) Tk.White.copy(alpha = 0.95f) else Tk.Line
+
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(50))
-                            .background(bg)
-                            .clickable { onTab(t) }
-                            .padding(vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .height(barH)
+                            .clickable {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onTab(t)
+                            },
+                        contentAlignment = Alignment.Center
                     ) {
-                        BadgedBox(badge = {
-                            if (t == TabId.Home && newCount > 0) Badge(containerColor = Color(0xFFFA2D48), contentColor = Color.White) { Text("$newCount") }
-                        }) {
-                            Icon(
-                                if (sel) t.on else t.off,
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    translationY = -risePx * eased
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                    alpha = iconAlpha
+                                }
+                        ) {
+                            BadgedBox(badge = {
+                                if (t == TabId.Home && newCount > 0)
+                                    Badge(containerColor = Color(0xFFFA2D48), contentColor = Color.White) { Text("$newCount") }
+                            }) {
+                                Icon(
+                                    if (t == tab) t.on else t.off,
+                                    t.label,
+                                    tint = iconColor,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(3.dp))
+                            Text(
                                 t.label,
-                                tint = if (sel) Tk.White else Tk.Muted,
-                                modifier = Modifier.size(23.dp)
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 9.sp,
+                                maxLines = 1,
+                                softWrap = false,
+                                color = if (eased > 0.6f) Tk.White else Tk.Muted,
+                                modifier = Modifier.alpha(labelAlpha)
                             )
                         }
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            t.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 8.5.sp,
-                            maxLines = 1,
-                            softWrap = false,
-                            color = if (sel) Tk.White else Tk.Muted
+
+                        // Circular bubble that rises out of the bar for the active item
+                        val bubbleX = itemW * (progress.value + 0.5f)
+                        val bubbleY = with(density) {
+                            (barH / 2f - 8.dp.toPx()).minus(risePx * eased)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(50.dp)
+                                .graphicsLayer {
+                                    translationX = bubbleX.value - size.width / 2f
+                                    translationY = bubbleY
+                                    scaleX = 0.8f + 0.2f * eased
+                                    scaleY = 0.8f + 0.2f * eased
+                                    alpha = 0.25f + 0.75f * eased
+                                }
+                                .background(Color.White, CircleShape)
+                                .border(1.5.dp, borderColor, CircleShape)
                         )
                     }
                 }
