@@ -38,7 +38,7 @@ private fun lookDesign(mode: ThemeMode, accent: Color, design: DesignKind, bg: L
     Palette(mode, accent, Color(bg.toInt()), Color(surface.toInt()), Color(surface2.toInt()), Color(line.toInt()), Color(text.toInt()), Color(muted.toInt()), Color(dim.toInt()), design)
 
 /** v1.10: premium design languages — sirf color nahi, poora look (shapes, feel, animations). */
-enum class DesignKind { CLASSIC, RETRO, Y2K }
+enum class DesignKind { CLASSIC, RETRO, Y2K, SPOTIFY, YOUTUBE, APP_STORE, NETFLIX }
 
 /** Brand ka default: LIME + BLACK + WHITE. User Settings me theme / colour badal sakta hai. */
 data class Palette(
@@ -111,7 +111,7 @@ data class Palette(
             // Liquid Glass: background transparent (peeche animated wallpaper), surfaces = frosted white tint, rim = bright line
             ThemeMode.GLASS -> Palette(mode, accent, Color.Transparent, Color(0x1FFFFFFF), Color(0x2BFFFFFF), Color(0x3DFFFFFF), Color.White, Color(0xD9FFFFFF), Color(0x99FFFFFF))
             ThemeMode.GLOSSY_DARK -> look(mode, accent, 0xFF000000, 0xFF14181D, 0xFF1E242B, 0x66C0C0C0, 0xFFFFFFFF, 0xFFC0C6CC, 0xFF7F8790)
-            ThemeMode.IOS_LIGHT -> look(mode, accent, 0xFFFFFFFF, 0xFFF7F7F7, 0xFFD3D3D3, 0xFFD3D3D3, 0xFF000000, 0xFF3C3C43, 0xFF8E8E93)
+            ThemeMode.IOS_LIGHT -> lookDesign(mode, accent, DesignKind.APP_STORE, 0xFFFFFFFF, 0xFFF7F7F7, 0xFFD3D3D3, 0xFFD3D3D3, 0xFF000000, 0xFF3C3C43, 0xFF8E8E93)
             ThemeMode.IOS_DARK -> look(mode, accent, 0xFF1C1C1E, 0xFF2C2C2E, 0xFF2C2C2E, 0xFF2C2C2E, 0xFFFFFFFF, 0xFF8E8E93, 0xFF636366)
             ThemeMode.MATTE_BLACK -> look(mode, accent, 0xFF000000, 0xFF36454F, 0xFF36454F, 0xFF36454F, 0xFFFFFFFF, 0xFFC8C8C8, 0xFF8A8A8A)
             ThemeMode.MATTE_WHITE -> look(mode, accent, 0xFFF7F7F2, 0xFFE5E5E5, 0xFFE5E5E5, 0xFFD0D0D0, 0xFF000000, 0xFF4A4A4A, 0xFF7A7A7A)
@@ -154,11 +154,11 @@ data class Palette(
             ThemeMode.RETRO_PIXEL_ART -> lookDesign(mode, accent, DesignKind.RETRO, 0xFF080B2B, 0xFF1A1F55, 0xFF35216D, 0xFFFF7628, 0xFFF5E6C5, 0xFFB9A9D9, 0xFF8E7FC0)
             ThemeMode.Y2K_3D -> lookDesign(mode, accent, DesignKind.Y2K, 0xFF11121A, 0xFF1B1D2A, 0xFF282B3E, 0xFF884CFF, 0xFFF5F7FF, 0xFFC7B5FF, 0xFF7E84A8)
             // ── v2.12: branded + classic dev-console looks ──
-            ThemeMode.SPOTIFY_GREEN -> look(mode, accent, 0xFF121212, 0xFF181818, 0xFF242424, 0xFF333333, 0xFFFFFFFF, 0xFFB3B3B3, 0xFF7A7A7A)
+            ThemeMode.SPOTIFY_GREEN -> lookDesign(mode, accent, DesignKind.SPOTIFY, 0xFF121212, 0xFF181818, 0xFF242424, 0xFF333333, 0xFFFFFFFF, 0xFFB3B3B3, 0xFF7A7A7A)
             ThemeMode.DISCORD_DARK -> look(mode, accent, 0xFF1E1F22, 0xFF2B2D31, 0xFF313338, 0xFF404249, 0xFFF2F3F5, 0xFF949BA4, 0xFF6D7278)
             ThemeMode.WHATSAPP_GREEN -> look(mode, accent, 0xFF111B21, 0xFF1F2C33, 0xFF2A3942, 0xFF3D4F5A, 0xFFE9EDEF, 0xFF8696A0, 0xFF667781)
-            ThemeMode.NETFLIX_RED -> look(mode, accent, 0xFF141414, 0xFF1F1F1F, 0xFF2A2A2A, 0xFF3A3A3A, 0xFFFFFFFF, 0xFFA8A8A8, 0xFF6D6D6D)
-            ThemeMode.YOUTUBE_DARK -> look(mode, accent, 0xFF0F0F0F, 0xFF181818, 0xFF272727, 0xFF3F3F3F, 0xFFF1F1F1, 0xFFAAAAAA, 0xFF717171)
+            ThemeMode.NETFLIX_RED -> lookDesign(mode, accent, DesignKind.NETFLIX, 0xFF141414, 0xFF1F1F1F, 0xFF2A2A2A, 0xFF3A3A3A, 0xFFFFFFFF, 0xFFA8A8A8, 0xFF6D6D6D)
+            ThemeMode.YOUTUBE_DARK -> lookDesign(mode, accent, DesignKind.YOUTUBE, 0xFF0F0F0F, 0xFF181818, 0xFF272727, 0xFF3F3F3F, 0xFFF1F1F1, 0xFFAAAAAA, 0xFF717171)
             ThemeMode.MATRIX_GREEN -> look(mode, accent, 0xFF000000, 0xFF0A120A, 0xFF122012, 0xFF1E3B1E, 0xFFD6FFE0, 0xFF2E7D32, 0xFF1B5E20)
             ThemeMode.TWITCH_PURPLE -> look(mode, accent, 0xFF0E0E10, 0xFF18181B, 0xFF1F1F23, 0xFF2E2E35, 0xFFEFEFF1, 0xFFADADB8, 0xFF80808D)
             ThemeMode.INSTAGRAM_POP -> look(mode, accent, 0xFF0B0B0F, 0xFF15151A, 0xFF1F1F26, 0xFF2F2F3A, 0xFFFAFAFA, 0xFFA8A8B3, 0xFF6E6E78)
@@ -286,13 +286,45 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
             medium = RoundedCornerShape(22.dp), large = RoundedCornerShape(26.dp),
             extraLarge = RoundedCornerShape(30.dp),
         )
+        DesignKind.SPOTIFY -> Shapes(
+            extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
+            extraLarge = RoundedCornerShape(28.dp),
+        )
+        DesignKind.YOUTUBE, DesignKind.NETFLIX -> Shapes(
+            extraSmall = RoundedCornerShape(4.dp), small = RoundedCornerShape(8.dp),
+            medium = RoundedCornerShape(12.dp), large = RoundedCornerShape(16.dp),
+            extraLarge = RoundedCornerShape(20.dp),
+        )
+        DesignKind.APP_STORE -> Shapes(
+            extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
+            extraLarge = RoundedCornerShape(28.dp),
+        )
         else -> Shapes()
+    }
+    val themeTypography = when (p.design) {
+        DesignKind.SPOTIFY -> type.copy(
+            headlineLarge = type.headlineLarge.copy(fontSize = 32.sp, lineHeight = 38.sp),
+            headlineMedium = type.headlineMedium.copy(fontSize = 25.sp, lineHeight = 31.sp),
+        )
+        DesignKind.YOUTUBE, DesignKind.APP_STORE -> type.copy(
+            headlineLarge = type.headlineLarge.copy(fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 26.sp),
+            headlineMedium = type.headlineMedium.copy(fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 22.sp),
+            headlineSmall = type.headlineSmall.copy(fontFamily = Body, fontWeight = FontWeight.Bold),
+            titleLarge = type.titleLarge.copy(fontFamily = Body, fontWeight = FontWeight.Bold),
+        )
+        DesignKind.NETFLIX -> type.copy(
+            headlineLarge = type.headlineLarge.copy(fontSize = 34.sp, lineHeight = 39.sp),
+            headlineMedium = type.headlineMedium.copy(fontSize = 26.sp, lineHeight = 31.sp),
+        )
+        else -> type
     }
     CompositionLocalProvider(
         LocalDensity provides Density(d.density, d.fontScale * settings.fontScale),
         LocalSettings provides settings,
     ) {
-        MaterialTheme(colorScheme = scheme, shapes = shapes, typography = type, content = content)
+        MaterialTheme(colorScheme = scheme, shapes = shapes, typography = themeTypography, content = content)
     }
 }
 

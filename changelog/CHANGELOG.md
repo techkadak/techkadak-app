@@ -1,3 +1,11 @@
+## [v2.13.5](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.5) - 2026-12-09 - Brand-wide UI and navigation fix
+
+- Fix: active bottom-navigation indicator now renders behind its icon instead of obscuring it; selected brand gets its own active color
+- Improve: Spotify, YouTube, App Store and Netflix selections apply app-wide design languages (global type, Material shapes, buttons, cards and navigation), not just accent colors
+- Improve: Spotify home uses a distinct bento/grid layout; YouTube remains compact/list and App Store uses editorial styling
+- Fix: Settings gallery headings show the actual 32 theme and 32 navigation counts
+- Add: regression tests for brand-wide design mappings
+
 ## [v2.13.4](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.4) - 2026-12-09 - 32 themes and navigation styles
 
 - Fix: import the Compose infinite-animation extension used by the animated hue spectrum

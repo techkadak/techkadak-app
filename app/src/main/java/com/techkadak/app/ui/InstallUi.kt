@@ -323,6 +323,9 @@ private fun BigButton(text: String, icon: ImageVector, onClick: () -> Unit, modi
         DesignKind.RETRO -> RoundedCornerShape(4.dp)
         DesignKind.Y2K -> RoundedCornerShape(26.dp)
         DesignKind.CLASSIC -> RoundedCornerShape(16.dp)
+        DesignKind.SPOTIFY -> RoundedCornerShape(18.dp)
+        DesignKind.YOUTUBE, DesignKind.NETFLIX -> RoundedCornerShape(10.dp)
+        DesignKind.APP_STORE -> RoundedCornerShape(20.dp)
     }
     Row(
         modifier.height(54.dp)

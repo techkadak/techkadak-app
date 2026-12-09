@@ -111,7 +111,7 @@ fun SettingsScreen(
             }
         }
 
-        Group(tr("UI Themes (20)", "UI Themes (20)"), Icons.Rounded.AutoAwesome)
+        Group(tr("UI Themes (${HomeRegistry.presets.size})", "UI Themes (${HomeRegistry.presets.size})"), Icons.Rounded.AutoAwesome)
         val uiCfg = LocalUiStudio.current
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeRegistry.presets.forEach { p0 ->
@@ -127,7 +127,7 @@ fun SettingsScreen(
             }
         }
 
-        Group(tr("Navigation Style (20)", "Navigation Style (20)"), Icons.Rounded.Tune)
+        Group(tr("Navigation Style (${NavRegistry.presets.size})", "Navigation Style (${NavRegistry.presets.size})"), Icons.Rounded.Tune)
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NavRegistry.presets.forEach { p0 ->
                 val sel = uiCfg.navPreset == p0.name

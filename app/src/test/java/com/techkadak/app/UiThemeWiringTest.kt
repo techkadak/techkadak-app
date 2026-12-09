@@ -3,6 +3,10 @@ package com.techkadak.app
 import com.techkadak.app.data.uiStudio.HomeRegistry
 import com.techkadak.app.data.uiStudio.NavRegistry
 import com.techkadak.app.ui.UiAuto
+import com.techkadak.app.ui.DesignKind
+import com.techkadak.app.ui.Palette
+import com.techkadak.app.data.ThemeMode
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -29,5 +33,16 @@ class UiThemeWiringTest {
         assertTrue(styles.any { !it.labels })
         assertTrue(styles.any { it.bubble })
         assertTrue(styles.any { it.glow })
+    }
+
+    @Test
+    fun brandedSelectionsChangeTheGlobalDesignLanguageNotOnlyTheAccent() {
+        assertEquals(ThemeMode.SPOTIFY_GREEN, UiAuto.themeMode("09. Spotify-style"))
+        assertEquals(ThemeMode.YOUTUBE_DARK, UiAuto.themeMode("10. YouTube-style"))
+        assertEquals(ThemeMode.IOS_LIGHT, UiAuto.themeMode("02. Apple App Store"))
+        assertEquals(DesignKind.SPOTIFY, Palette.of(ThemeMode.SPOTIFY_GREEN, Color(0xFF1DB954)).design)
+        assertEquals(DesignKind.YOUTUBE, Palette.of(ThemeMode.YOUTUBE_DARK, Color(0xFFFF0033)).design)
+        assertEquals(DesignKind.APP_STORE, Palette.of(ThemeMode.IOS_LIGHT, Color(0xFF007AFF)).design)
+        assertEquals(DesignKind.NETFLIX, Palette.of(ThemeMode.NETFLIX_RED, Color(0xFFE50914)).design)
     }
 }

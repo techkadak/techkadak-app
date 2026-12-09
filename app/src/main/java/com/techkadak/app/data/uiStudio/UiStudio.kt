@@ -137,7 +137,7 @@ object HomeRegistry {
         HomePreset("06. Microsoft Store", CoreHome.DASHBOARD, hero = "hidden", grid = false, corner = 6, spacing = 0.9f, dense = true),
         HomePreset("07. Amazon Appstore", CoreHome.BENTO, hero = "full", grid = true, corner = 12, spacing = 1.0f, glow = true),
         HomePreset("08. Netflix-style", CoreHome.MAGAZINE, hero = "full", chips = false, bigType = true, corner = 8, spacing = 0.9f),
-        HomePreset("09. Spotify-style", CoreHome.GLASS, corner = 18, spacing = 1.0f),
+        HomePreset("09. Spotify-style", CoreHome.BENTO, hero = "compact", grid = true, corner = 20, spacing = 0.95f, glow = true),
         HomePreset("10. YouTube-style", CoreHome.COMPACT, hero = "compact", chips = true, grid = false, corner = 8, spacing = 0.9f, dense = true),
         // ── Premium dark UI themes ──
         HomePreset("11. Liquid Glass Pro", CoreHome.GLASS, glassOverlay = true, corner = 24, spacing = 1.1f),

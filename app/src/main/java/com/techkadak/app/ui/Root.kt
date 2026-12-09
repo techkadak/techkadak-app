@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import com.techkadak.app.Config
 import com.techkadak.app.data.AppItem
@@ -113,8 +114,17 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     val isLight = Tk.palette.isLight
     val dockColor = if (isLight) Color.White else Color(0xFF191919)
     val dockBorder = if (isLight) Color(0xFFE5E5EA) else Color(0xFF303030)
-    val bubbleColor = if (isLight) Color(0xFF171717) else Color.White
-    val bubbleIcon = if (isLight) Color.White else Color(0xFF111111)
+    val bubbleColor = when (Tk.palette.design) {
+        DesignKind.SPOTIFY -> Tk.Lime
+        DesignKind.YOUTUBE, DesignKind.NETFLIX -> Tk.palette.accent
+        DesignKind.APP_STORE -> Color(0xFF007AFF)
+        else -> if (isLight) Color(0xFF171717) else Color.White
+    }
+    val bubbleIcon = when (Tk.palette.design) {
+        DesignKind.SPOTIFY -> Color(0xFF071B0D)
+        DesignKind.YOUTUBE, DesignKind.NETFLIX, DesignKind.APP_STORE -> Color.White
+        else -> if (isLight) Color.White else Color(0xFF111111)
+    }
     val inactiveIcon = if (isLight) Color(0xFF777777) else Color(0xFFA0A0A0)
     val labelColor = if (isLight) Color(0xFF666666) else Color(0xFFB0B0B0)
     val selectedLabel = if (isLight) Color(0xFF111111) else Color.White
@@ -260,6 +270,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                             if (navLine) {
                                 Box(
                                     modifier = Modifier
+                                        .zIndex(-1f)
                                         .width(if (navWave) 38.dp else 30.dp).height(if (navWave) 5.dp else 4.dp)
                                         .graphicsLayer {
                                             translationX = bubbleXPx + 14.dp.toPx()
@@ -272,6 +283,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                                 val bubbleShape = if (navMorph) RoundedCornerShape(14.dp) else CircleShape
                                 Box(
                                     modifier = Modifier
+                                        .zIndex(-1f)
                                         .size(58.dp)
                                         .graphicsLayer {
                                             translationX = bubbleXPx
@@ -291,6 +303,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                                 val indicatorWidth = if (uiNav.engine.id == "expand") 58.dp else 48.dp
                                 Box(
                                     modifier = Modifier
+                                        .zIndex(-1f)
                                         .width(indicatorWidth)
                                         .height(38.dp)
                                         .graphicsLayer {

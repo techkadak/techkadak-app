@@ -58,9 +58,13 @@ import kotlin.math.absoluteValue
 
 @Composable
 fun TopBar(onSearch: () -> Unit, onToggleTheme: (() -> Unit)? = null, onDownloads: (() -> Unit)? = null, activeDownloads: Int = 0, onFeedback: (() -> Unit)? = null) {
+    val searchShape = when (Tk.palette.design) {
+        DesignKind.YOUTUBE, DesignKind.NETFLIX -> RoundedCornerShape(14.dp)
+        else -> RoundedCornerShape(50)
+    }
     Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).height(50.dp).clip(RoundedCornerShape(50)).background(Tk.Surface2).clickable(onClick = onSearch).padding(horizontal = 16.dp),
+            Modifier.weight(1f).height(50.dp).clip(searchShape).background(Tk.Surface2).clickable(onClick = onSearch).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.Search, null, tint = Tk.Muted)

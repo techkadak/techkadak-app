@@ -73,6 +73,7 @@ fun ScreenTitle(title: String, subtitle: String? = null, onBack: (() -> Unit)? =
                 }
                 // Y2K: glossy gradient heading
                 DesignKind.Y2K -> GlossyTitle(title, MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black))
+                DesignKind.NETFLIX -> Text(title.uppercase(), style = MaterialTheme.typography.headlineMedium, color = Tk.White, letterSpacing = 1.sp)
                 else -> Text(title, style = MaterialTheme.typography.headlineMedium, color = Tk.White)
             }
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Tk.Muted)
