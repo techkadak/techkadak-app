@@ -1,3 +1,9 @@
+## [v2.1.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.1.1) - 2026-12-09 - Daily Discoveries
+
+- Fix: daily app publishing root cause (site bot queue empty + AI key missing → auto-refill from F-Droid/GitHub, perDay now 12; site workflow green again)
+- New: Home "Aaj ki Discoveries" section — today's verified new apps, auto-refreshed from the site feed (no app update needed)
+- New: "Naye Apps" now shows the daily 10–15 verified apps
+
 ## [v2.1.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.1.0) - 2026-12-08 - AI Assistant
 
 - New: TECH KADAK AI tab — chat with your own AI provider

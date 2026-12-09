@@ -28,6 +28,7 @@ enum class SortMode(val hi: String, val en: String) { NEW("Naya pehle", "Newest"
 /** Home page ke sections — order + on/off Settings me, default order Remote Config se bhi aa sakta hai. */
 enum class HomeSection(val id: String, val hi: String, val en: String) {
     FEATURED("featured", "Aaj ka App (banner)", "App of the day (banner)"),
+    DISCOVERIES("discoveries", "Aaj ki Discoveries", "Today's Discoveries"),
     NEW("new", "Naye Apps", "New apps"),
     KITS("kits", "Kits 🎒", "Kits 🎒"),
     VIDEOS("videos", "Tech Kadak Videos ▶️", "Tech Kadak Videos ▶️"),
@@ -38,7 +39,7 @@ enum class HomeSection(val id: String, val hi: String, val en: String) {
     CHART("chart", "Sabse zyada kaam ke", "Most useful chart");
 
     companion object {
-        val DEFAULT = listOf(FEATURED, NEW, KITS, VIDEOS, FAVOURITES, RECENT, TOP, CATEGORIES, CHART)
+        val DEFAULT = listOf(FEATURED, DISCOVERIES, NEW, KITS, VIDEOS, FAVOURITES, RECENT, TOP, CATEGORIES, CHART)
         fun byId(id: String) = entries.firstOrNull { it.id == id.trim().lowercase() }
 
         /** "featured,new,top" -> order; jo naam nahi aaye wo baad me apne default order me. */

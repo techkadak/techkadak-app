@@ -144,8 +144,17 @@ fun HomeScreen(
                 sections.filter { it.visible }.forEach { sp ->
                     when (sp.section) {
                         HomeSection.FEATURED -> item(key = "featured") { FeaturedPager(featured, onOpen) }
+                        HomeSection.DISCOVERIES -> {
+                            val days = Catalog.byDay(apps)
+                            val today = days.firstOrNull { it.first == java.time.LocalDate.now().toString() }
+                            val todayApps = today?.second ?: emptyList()
+                            if (todayApps.isNotEmpty()) {
+                                item(key = "h_disc") { SectionHeader(tr("Aaj ki Discoveries 🔥", "Today's Discoveries 🔥"), tr("Roz 10–15 verified apps — bot se", "10–15 verified apps daily — by bot")) }
+                                item(key = "r_disc") { AppRow(todayApps.take(12), { true }, onOpen) }
+                            }
+                        }
                         HomeSection.NEW -> {
-                            item(key = "h_new") { SectionHeader(tr("Naye Apps 🔥", "New apps 🔥"), tr("Bot roz ek naya app daalta hai", "A new app every day")) { onNewList() } }
+                            item(key = "h_new") { SectionHeader(tr("Naye Apps 🔥", "New apps 🔥"), tr("Roz 10–15 verified apps", "10–15 verified apps daily")) { onNewList() } }
                             item(key = "r_new") { AppRow(apps.take(12), isNew, onOpen) }
                         }
                         HomeSection.KITS -> if (kits.isNotEmpty()) {
