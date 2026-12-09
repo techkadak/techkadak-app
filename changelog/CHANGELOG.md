@@ -1,3 +1,10 @@
+## [v2.13.4](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.4) - 2026-12-09 - 32 themes and navigation styles
+
+- Fix: import the Compose infinite-animation extension used by the animated hue spectrum
+- Add: 12 new Home themes and 12 new navigation styles (32 of each in total)
+- Improve: custom hue picker gets a softly animated spectrum inspired by the shader reference
+- Add: regression coverage for all 32 theme mappings and navigation presets
+
 ## [v2.13.3](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.3) - 2026-12-09 - 32 themes and navigation styles
 
 - Add: 12 new Home themes — Aurora Flow, Midnight Studio, Nordic Calm, Sunset Boulevard, Ocean Depths, Forest Canopy, Sakura Bloom, Retro Terminal, Warm Espresso, Arctic Glass, Pixel Arcade, and Terracotta Paper
