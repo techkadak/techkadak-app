@@ -46,6 +46,7 @@ private fun previewGradient(preset: String): List<Color> {
     )
 }
 
+private object UiPreviewBus { @Volatile var pending: Pair<String, String>? = null }
 private class PreviewHolder { var value: Pair<String, String>? = null }
 
 @Composable
@@ -107,7 +108,14 @@ fun UiStudioScreen(
             }
         }
 
-    val previewHolder = remember { PreviewHolder() }
+    var showPreview by remember { mutableStateOf<Pair<String, String>?>(null) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val p = UiPreviewBus.pending
+            if (p != null) { showPreview = p; UiPreviewBus.pending = null }
+            kotlinx.coroutines.delay(120)
+        }
+    }
 
         when (section) {
             0 -> PresetGallery(
@@ -115,14 +123,14 @@ fun UiStudioScreen(
                 selected = homeSel,
                 label = { HomeRegistry.presets[it].name },
                 gradient = { previewGradient(HomeRegistry.presets[it].name) },
-                onSelect = { label -> homeSel = label; previewHolder.value = "home" to label }
+                onSelect = { label -> homeSel = label; UiPreviewBus.pending = "home" to label }
             )
             1 -> PresetGallery(
                 count = NavRegistry.presets.size,
                 selected = navSel,
                 label = { NavRegistry.presets[it].name },
                 gradient = { previewGradient(NavRegistry.presets[it].name) },
-                onSelect = { label -> navSel = label; previewHolder.value = "nav" to label },
+                onSelect = { label -> navSel = label; UiPreviewBus.pending = "nav" to label },
                 navChip = true
             )
             2 -> PresetGallery(
@@ -130,14 +138,14 @@ fun UiStudioScreen(
                 selected = appearanceSel,
                 label = { AppearanceKind.entries[it].label },
                 gradient = { previewGradient(AppearanceKind.entries[it].id) },
-                onSelect = { label -> appearanceSel = label; previewHolder.value = "appearance" to label }
+                onSelect = { label -> appearanceSel = label; UiPreviewBus.pending = "appearance" to label }
             )
             3 -> PresetGallery(
                 count = PalettePreset.entries.size,
                 selected = paletteSel,
                 label = { PalettePreset.entries[it].label },
                 gradient = { listOf(Color(PalettePreset.entries[it].accent.toInt()), Color(0xFF12141C)) },
-                onSelect = { label -> paletteSel = label; previewHolder.value = "colors" to label },
+                onSelect = { label -> paletteSel = label; UiPreviewBus.pending = "colors" to label },
                 swatch = true
             )
             4 -> PresetGallery(
@@ -145,7 +153,7 @@ fun UiStudioScreen(
                 selected = cardSel,
                 label = { CardLook.entries[it].label },
                 gradient = { previewGradient(CardLook.entries[it].id) },
-                onSelect = { label -> cardSel = label; previewHolder.value = "cards" to label }
+                onSelect = { label -> cardSel = label; UiPreviewBus.pending = "cards" to label }
             )
             5 -> {
                 PresetGallery(
@@ -153,7 +161,7 @@ fun UiStudioScreen(
                     selected = motionSel,
                     label = { MotionStyle.entries[it].label },
                     gradient = { previewGradient(MotionStyle.entries[it].id) },
-                    onSelect = { label -> motionSel = label; previewHolder.value = "motion" to label }
+                    onSelect = { label -> motionSel = label; UiPreviewBus.pending = "motion" to label }
                 )
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Speed: ${"%.1f".format(speed)}×", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.labelMedium)
@@ -235,7 +243,7 @@ fun UiStudioScreen(
         }
     }
 
-    previewHolder.value?.let { (kind, label) ->
+    showPreview?.let { (kind, label) ->
         var dialogAccent by remember { mutableStateOf(Color(0xFF00CBA5)) }
         LaunchedEffect(kind, label) {
             dialogAccent = when (kind) {
@@ -249,10 +257,10 @@ fun UiStudioScreen(
             accent = dialogAccent,
             onApply = {
                 if (kind == "colors" && paletteSel != label) paletteSel = label
-                previewHolder.value = null
+                showPreview = null
                 onApply(currentConfig())
             },
-            onClose = { previewHolder.value = null }
+            onClose = { showPreview = null }
         )
     }
 }
