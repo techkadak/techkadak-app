@@ -69,10 +69,24 @@ data class Palette(
         fun defaultAccentFor(mode: ThemeMode): Color = when (mode) {
             ThemeMode.RETRO_PIXEL_ART -> ORANGE
             ThemeMode.Y2K_3D -> SKY
+            ThemeMode.BITCHORD -> Color.White
+            ThemeMode.BITCHORD_LIGHT -> Color.Black
             else -> LIME
         }
         fun of(mode: ThemeMode, accent: Color): Palette = when (mode) {
             ThemeMode.AMOLED -> Palette(mode, accent, Color(0xFF000000), Color(0xFF0E0E0E), Color(0xFF1A1A1A), Color(0xFF282828), Color.White, Color(0xFFA3A3A3), Color(0xFF6B6B6B))
+            // BitChord (Apple Music-style frosted dark): pure #000 canvas, iOS greys, white primary
+            ThemeMode.BITCHORD -> Palette(
+                mode, accent,
+                Color(0xFF000000), Color(0xFF0D0D0F), Color(0xFF1C1C1E),
+                Color(0xFF2C2C2E), Color.White, Color(0xFF8E8E93), Color(0xFF3A3A3C)
+            )
+            // BitChord light: crisp off-white surfaces, iOS-style muted greys
+            ThemeMode.BITCHORD_LIGHT -> Palette(
+                mode, accent,
+                Color(0xFFFFFFFF), Color(0xFFF7F7F9), Color(0xFFF2F2F7),
+                Color(0xFFE5E5EA), Color(0xFF000000), Color(0xFF6E6E73), Color(0xFFB8B8BC)
+            )
             ThemeMode.DARK -> Palette(mode, accent, Color(0xFF141614), Color(0xFF1D201D), Color(0xFF272A27), Color(0xFF353935), Color.White, Color(0xFFADB2AD), Color(0xFF7A7F7A))
             ThemeMode.LIGHT -> Palette(mode, accent, Color(0xFFF5F6F1), Color(0xFFFFFFFF), Color(0xFFEAECE4), Color(0xFFD6D9CE), Color(0xFF0A0A0A), Color(0xFF52574D), Color(0xFF878C80))
             // Liquid Glass: background transparent (peeche animated wallpaper), surfaces = frosted white tint, rim = bright line

@@ -2,11 +2,14 @@ package com.techkadak.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -64,23 +68,62 @@ sealed interface Route {
 private enum class Overlay { Login, Verify, Phone }
 
 @Composable
+@Composable
 fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Unit) {
-    NavigationBar(containerColor = Tk.Surface, tonalElevation = 0.dp) {
-        TabId.entries.forEach { t ->
-            val sel = t == tab
-            NavigationBarItem(
-                selected = sel, onClick = { onTab(t) },
-                icon = {
-                    BadgedBox(badge = {
-                        if (t == TabId.Home && newCount > 0) Badge(containerColor = Tk.Lime, contentColor = Tk.OnLime) { Text("$newCount") }
-                    }) { Icon(if (sel) t.on else t.off, t.label) }
-                },
-                label = { Text(t.label, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, maxLines = 1, softWrap = false) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Tk.OnLime, indicatorColor = Tk.Lime, selectedTextColor = Tk.Lime,
-                    unselectedIconColor = Tk.Muted, unselectedTextColor = Tk.Muted,
-                ),
-            )
+    // BitChord-style floating pill navigation: frosted capsule, hairline border,
+    // selected tab rides on a spring-animated white@14% pill.
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 19.dp, vertical = 6.dp),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        Surface(
+            color = Tk.Surface2.copy(alpha = 0.92f),
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(0.5.dp, Tk.Line.copy(alpha = 0.6f)),
+            shadowElevation = 6.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                TabId.entries.forEach { t ->
+                    val sel = t == tab
+                    val bg by animateColorAsState(
+                        targetValue = if (sel) Tk.White.copy(alpha = 0.14f) else Color.Transparent,
+                        animationSpec = spring(dampingRatio = 0.7f, stiffness = 260f),
+                        label = "tabbg"
+                    )
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(bg)
+                            .clickable { onTab(t) }
+                            .padding(vertical = 8.dp)
+                            .width(64.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        BadgedBox(badge = {
+                            if (t == TabId.Home && newCount > 0) Badge(containerColor = Color(0xFFFA2D48), contentColor = Color.White) { Text("$newCount") }
+                        }) {
+                            Icon(
+                                if (sel) t.on else t.off,
+                                t.label,
+                                tint = if (sel) Tk.White else Tk.Muted,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            t.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            color = if (sel) Tk.White else Tk.Muted
+                        )
+                    }
+                }
+            }
         }
     }
 }

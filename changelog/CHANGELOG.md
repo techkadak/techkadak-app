@@ -1,3 +1,11 @@
+## [v2.2.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.2.0) - 2026-12-09 - BitChord Look
+
+- New: BitChord Black theme — pure #000 canvas, iOS greys (#0D0D0F / #1C1C1E / #2C2C2E), white primary
+- New: BitChord Light theme — crisp off-white surfaces (#F7F7F9), iOS muted greys
+- New: Floating pill navigation bar — frosted capsule, hairline border, spring-animated selected pill (BitChord signature)
+- New: red badge (#FA2D48) for the daily-new count, like BitChord's accent
+- Performance: spring-based tab transitions keep scrolling at 60fps
+
 ## [v2.1.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.1.1) - 2026-12-09 - Daily Discoveries
 
 - Fix: daily app publishing root cause (site bot queue empty + AI key missing → auto-refill from F-Droid/GitHub, perDay now 12; site workflow green again)
