@@ -50,7 +50,7 @@ private object UiPreviewBus { @Volatile var pending: Pair<String, String>? = nul
 private class PreviewHolder { var value: Pair<String, String>? = null }
 
 @Composable
-fun UiStudioScreen(
+fun CustomizeScreen(
     context: android.content.Context,
     config: UiStudioConfig,
     onBack: () -> Unit,
@@ -85,8 +85,8 @@ fun UiStudioScreen(
         ) {
             IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = Color(0xFFF5F6FA)) }
             Column {
-                Text("UI STUDIO", color = Color(0xFF00CBA5), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                Text("Make TECH KADAK look the way you want.", color = Color(0xFF8A93A6), style = MaterialTheme.typography.labelSmall)
+                Text("Customize", color = Color(0xFF00CBA5), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                Text("Your app. Your style. Your experience.", color = Color(0xFF8A93A6), style = MaterialTheme.typography.labelSmall)
             }
         }
 

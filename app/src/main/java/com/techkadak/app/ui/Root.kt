@@ -65,7 +65,8 @@ enum class TabId(val hi: String, val en: String, val on: ImageVector, val off: I
     Favs("Pasand", "Saved", Icons.Rounded.Favorite, Icons.Outlined.FavoriteBorder),
     Profile("Profile", "Profile", Icons.Rounded.Person, Icons.Outlined.Person),
     CalcX("CalcX", "CalcX", Icons.Rounded.Calculate, Icons.Outlined.Calculate),
-    AI("AI", "AI", Icons.Rounded.SmartToy, Icons.Outlined.SmartToy);
+    AI("AI", "AI", Icons.Rounded.SmartToy, Icons.Outlined.SmartToy),
+    Customize("Customize", "Customize", Icons.Rounded.Tune, Icons.Outlined.Tune);
 
     val label: String get() = tr(hi, en)
 }
@@ -77,7 +78,7 @@ sealed interface Route {
     data class Web(val url: String) : Route
     data object Search : Route
     data object Settings : Route
-    data object UiStudio : Route
+    data object Customize : Route
     data object About : Route
     data object NewApps : Route
     data object Licenses : Route
@@ -457,7 +458,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                         onClearRecent = { vm.prefs.recentSearches = emptyList(); recentQ = emptyList() },
                         onOpen = open, onCategory = openCat, onBack = back, sort = s.sort, onSort = { vm.setSort(it) },
                     )
-                    Route.UiStudio -> UiStudioScreen(
+                    Route.Customize -> CustomizeScreen(
                         vm.getApplication<android.app.Application>(),
                         LocalUiStudio.current,
                         onBack = back,
@@ -467,7 +468,6 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                     Route.Settings -> SettingsScreen(
                         s, s.sectionPrefs(vm.remote.homeSectionsOrder), push, daily, Config.FIREBASE_ON,
                         SettingsActions(
-                            onOpenUiStudio = { stack.add(Route.UiStudio) },
                             onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
                             onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },
@@ -554,6 +554,13 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                     TabId.Browser -> BrowserScreen(vm.browser)
                     TabId.CalcX -> CalxScreen()
                     TabId.AI -> AiScreen()
+                    TabId.Customize -> CustomizeScreen(
+                        vm.getApplication<android.app.Application>(),
+                        LocalUiStudio.current,
+                        onBack = back,
+                        onApply = { c -> runUiStudioSave(vm, c) },
+                        onReset = { runUiStudioSave(vm, UiStudioConfig()) }
+                    )
                     else -> {}
                 }
             }

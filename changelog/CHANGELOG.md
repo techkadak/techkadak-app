@@ -1,3 +1,10 @@
+## [v2.6.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.6.0) - 2026-12-09 - Customize tab
+
+- New: dedicated CUSTOMIZE bottom nav tab (9th) — all customization in one place
+- Removed: old UI Studio card/section from Settings
+- New: Customize dashboard (Home designs, Navigation styles, Appearance, Colors, Cards, Motion, Saved designs) with live previews and instant apply
+- All 9 tabs stay reachable via horizontal-scroll floating dock; Customize auto-centers when selected
+
 ## [v2.5.2](https://github.com/techkadak/techkadak-app/releases/tag/v2.5.2) - 2026-12-09 - UI Studio & animations fully interactive
 
 - Fix: UI STUDIO card is now a full Surface tap target (icon+title+desc+arrow) that opens the studio

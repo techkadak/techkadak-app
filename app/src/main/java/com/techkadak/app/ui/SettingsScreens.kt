@@ -68,7 +68,6 @@ class SettingsActions(
     val onDownloads: () -> Unit = {},
     val onStats: (Boolean) -> Unit = {},
     val onAdmin: () -> Unit = {},
-    val onOpenUiStudio: (() -> Unit)? = null,
 )
 
 @Composable
@@ -79,7 +78,6 @@ fun SettingsScreen(
     act: SettingsActions,
     onBack: (() -> Unit)?,
     statsOn: Boolean = true,
-    onOpenUiStudio: (() -> Unit)? = null,
 ) {
     var stats by remember(statsOn) { mutableStateOf(statsOn) }
     var showPicker by remember { mutableStateOf(false) }
@@ -87,29 +85,6 @@ fun SettingsScreen(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle(tr("Customise", "Customise"), tr("App ko apne hisaab se banao", "Make the app yours"), onBack)
         PreviewCard()
-
-        Group(tr("UI STUDIO", "UI STUDIO"), Icons.Rounded.AutoAwesome)
-        Surface(
-            onClick = { onOpenUiStudio?.invoke() },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
-            shape = RoundedCornerShape(18.dp),
-            color = Tk.Surface2,
-            border = BorderStroke(1.dp, Tk.Line),
-        ) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Palette, contentDescription = null, tint = Tk.Lime, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                    Text(tr("UI STUDIO", "UI STUDIO"), color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black)
-                    Text(
-                        tr("Home designs, nav styles, colours, cards, animations — sab ek jagah.",
-                            "Home designs, navigation styles, colours, cards, animations — all in one place."),
-                        color = Tk.Muted, style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Tk.Muted)
-            }
-        }
 
         Group(tr("Download animation", "Download animation"), Icons.Rounded.Animation)
         var animPreview by remember { mutableStateOf<DownloadAnimationType?>(null) }
