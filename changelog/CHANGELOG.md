@@ -1,3 +1,9 @@
+## [v2.5.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.5.1) - 2026-12-09 - UI Studio tap fix + live previews
+
+- Fix: UI STUDIO now reliably opens from Settings (dedicated button)
+- New: tap any preset → live phone-style preview dialog (home, nav, colors, cards, motion, appearance) with Apply
+- Home/Nav preset changes apply instantly; palettes preview accent
+
 ## [v2.5.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.5.0) - 2026-12-09 - UI Studio
 
 - New: UI STUDIO section (replaces old theme screen) — Home designs, navigation styles, appearance, colors, cards, motion, saved designs

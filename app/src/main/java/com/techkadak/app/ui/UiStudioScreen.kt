@@ -104,6 +104,8 @@ fun UiStudioScreen(
             }
         }
 
+    var preview by remember { mutableStateOf<Pair<String, String>?>(null) } // (kind,label)
+
         when (section) {
             0 -> PresetGallery(
                 count = HomeRegistry.presets.size,
@@ -117,7 +119,7 @@ fun UiStudioScreen(
                 selected = navSel,
                 label = { NavRegistry.presets[it].name },
                 gradient = { previewGradient(NavRegistry.presets[it].name) },
-                onSelect = { navSel = it },
+                onSelect = { label -> navSel = label; preview = "nav" to label },
                 navChip = true
             )
             2 -> PresetGallery(
@@ -125,14 +127,14 @@ fun UiStudioScreen(
                 selected = appearanceSel,
                 label = { AppearanceKind.entries[it].label },
                 gradient = { previewGradient(AppearanceKind.entries[it].id) },
-                onSelect = { appearanceSel = it }
+                onSelect = { label -> appearanceSel = label; preview = "appearance" to label }
             )
             3 -> PresetGallery(
                 count = PalettePreset.entries.size,
                 selected = paletteSel,
                 label = { PalettePreset.entries[it].label },
                 gradient = { listOf(Color(PalettePreset.entries[it].accent.toInt()), Color(0xFF12141C)) },
-                onSelect = { paletteSel = it },
+                onSelect = { label -> paletteSel = label; preview = "colors" to label },
                 swatch = true
             )
             4 -> PresetGallery(
@@ -140,7 +142,7 @@ fun UiStudioScreen(
                 selected = cardSel,
                 label = { CardLook.entries[it].label },
                 gradient = { previewGradient(CardLook.entries[it].id) },
-                onSelect = { cardSel = it }
+                onSelect = { label -> cardSel = label; preview = "cards" to label }
             )
             5 -> {
                 PresetGallery(
@@ -148,7 +150,7 @@ fun UiStudioScreen(
                     selected = motionSel,
                     label = { MotionStyle.entries[it].label },
                     gradient = { previewGradient(MotionStyle.entries[it].id) },
-                    onSelect = { motionSel = it }
+                    onSelect = { label -> motionSel = label; preview = "motion" to label }
                 )
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Speed: ${"%.1f".format(speed)}×", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.labelMedium)
@@ -229,6 +231,27 @@ fun UiStudioScreen(
             ) { Text("Apply Design", color = Color.White, fontWeight = FontWeight.Bold) }
         }
     }
+
+    preview?.let { (kind, label) ->
+        var dialogAccent by remember { mutableStateOf(Color(0xFF00CBA5)) }
+        LaunchedEffect(kind, label) {
+            dialogAccent = when (kind) {
+                "colors" -> runCatching { Color(PalettePreset.entries.first { it.label == label }.accent.toInt()) }.getOrDefault(Color(0xFF00CBA5))
+                else -> Color(0xFF00CBA5)
+            }
+        }
+        UiStudioPreviewDialog(
+            kind = kind,
+            label = label,
+            accent = dialogAccent,
+            onApply = {
+                if (kind == "colors" && paletteSel != label) paletteSel = label
+                preview = null
+                onApply(currentConfig())
+            },
+            onClose = { preview = null }
+        )
+    }
 }
 
 @Composable
@@ -269,6 +292,124 @@ private fun PresetGallery(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(l, color = if (sel) Color(0xFF00CBA5) else Color(0xFFF5F6FA), style = MaterialTheme.typography.labelSmall, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 2)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UiStudioPreviewDialog(
+    kind: String,
+    label: String,
+    accent: Color,
+    onApply: () -> Unit,
+    onClose: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = Color(0xFF171B26),
+        title = { Text(label, color = Color(0xFFF5F6FA), fontWeight = FontWeight.Black) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Phone-style preview frame
+                Box(
+                    Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(22.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF1D222F), Color(0xFF0C0E15))))
+                        .border(1.dp, Color(0xFF2A2F3E), RoundedCornerShape(22.dp))
+                ) {
+                    when (kind) {
+                        "nav" -> MiniNavPreview(accent)
+                        "colors" -> {
+                            Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(label, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(14.dp)).background(accent))
+                                Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(99.dp)).background(Color(0xFF3A4152)))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    repeat(3) { Box(Modifier.weight(1f).height(70.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF232937))) }
+                                }
+                            }
+                        }
+                        "cards" -> {
+                            Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Box(Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(20.dp)).background(accent.copy(alpha = 0.25f)).border(1.dp, accent, RoundedCornerShape(20.dp)))
+                                Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF232937)))
+                                Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF232937)))
+                            }
+                        }
+                        "motion" -> {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                var anim by remember { mutableStateOf(false) }
+                                LaunchedEffect(Unit) {
+                                    while (true) {
+                                        kotlinx.coroutines.delay(600)
+                                        anim = !anim
+                                    }
+                                }
+                                Box(
+                                    Modifier.size(72.dp).clip(RoundedCornerShape(if (anim) 24.dp else 50)))
+                                        .background(accent)
+                                        .graphicsLayer {
+                                            scaleX = if (anim) 1.15f else 0.85f
+                                            scaleY = if (anim) 1.15f else 0.85f
+                                        }
+                                )
+                            }
+                        }
+                        "appearance" -> {
+                            Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF2B3142)))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    repeat(2) { Box(Modifier.weight(1f).height(90.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.18f))) }
+                                }
+                                Box(Modifier.fillMaxWidth().height(70.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF232937)))
+                            }
+                        }
+                        else -> MiniHomePreview(accent)
+                    }
+                }
+                Text("This is a live preview — Apply to see it on the real screens.", color = Color(0xFF8A93A6), style = MaterialTheme.typography.labelSmall)
+            }
+        },
+        confirmButton = {
+            Button(onClick = onApply, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)), shape = RoundedCornerShape(12.dp)) {
+                Text("Apply", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text("Close", color = Color(0xFF8A93A6)) } }
+    )
+}
+
+@Composable
+private fun MiniHomePreview(accent: Color) {
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF232937)))
+        Box(Modifier.fillMaxWidth().height(90.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha = 0.28f)).border(1.dp, accent.copy(alpha = 0.4f), RoundedCornerShape(18.dp)))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(4) { Box(Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(99.dp)).background(Color(0xFF2B3142))) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(3) { Box(Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF232937))) }
+        }
+    }
+}
+
+@Composable
+private fun MiniNavPreview(accent: Color) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(64.dp).clip(RoundedCornerShape(32.dp))
+                .background(Color(0xFF10131C)).border(1.dp, Color(0xFF2A2F3E), RoundedCornerShape(32.dp))
+        ) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+                repeat(5) { i ->
+                    Box(
+                        Modifier.size(38.dp).clip(RoundedCornerShape(999.dp))
+                            .background(if (i == 2) accent else Color(0xFF2B3142)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (i == 2) Box(Modifier.size(16.dp).clip(RoundedCornerShape(999.dp)).background(Color(0xFF10131C)))
+                    }
                 }
             }
         }

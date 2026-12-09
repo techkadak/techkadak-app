@@ -86,28 +86,24 @@ fun SettingsScreen(
         PreviewCard()
 
         Group(tr("UI STUDIO", "UI STUDIO"), Icons.Rounded.AutoAwesome)
-        Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).clip(RoundedCornerShape(18.dp))
-                .border(1.dp, Tk.Line, RoundedCornerShape(18.dp)).background(Tk.Surface2)
-                .clickable { onOpenUiStudio?.invoke() }
-                .padding(16.dp),
-            color = Tk.Surface2,
+        Button(
+            onClick = { onOpenUiStudio?.invoke() },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
             shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Tk.Surface2),
+            contentPadding = PaddingValues(16.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Palette, contentDescription = null, tint = Tk.Lime, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text(tr("UI STUDIO", "UI STUDIO"), color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.weight(1f))
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Tk.Muted)
-                }
+            Icon(Icons.Rounded.Palette, contentDescription = null, tint = Tk.Lime)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                Text(tr("UI STUDIO", "UI STUDIO"), color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Black)
                 Text(
-                    tr("Home designs, navigation styles, colors, cards, animations — sab ek jagah.",
+                    tr("Home designs, nav styles, colours, cards, animations — sab ek jagah.",
                         "Home designs, navigation styles, colours, cards, animations — all in one place."),
                     color = Tk.Muted, style = MaterialTheme.typography.bodySmall
                 )
             }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Tk.Muted)
         }
 
         Group(tr("Download animation", "Download animation"), Icons.Rounded.Animation)
