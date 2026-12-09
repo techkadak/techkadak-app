@@ -241,9 +241,8 @@ fun UiStudioScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5))
             ) { Text("Apply Design", color = Color.White, fontWeight = FontWeight.Bold) }
         }
-    }
 
-    showPreview?.let { (kind, label) ->
+        showPreview?.let { (kind, label) ->
         var dialogAccent by remember { mutableStateOf(Color(0xFF00CBA5)) }
         LaunchedEffect(kind, label) {
             dialogAccent = when (kind) {
@@ -263,7 +262,8 @@ fun UiStudioScreen(
             onClose = { showPreview = null }
         )
     }
-}
+    }
+
 
 @Composable
 private fun PresetGallery(
