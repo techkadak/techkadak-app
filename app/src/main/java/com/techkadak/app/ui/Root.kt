@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewModelScope
 
 enum class TabId(val hi: String, val en: String, val on: ImageVector, val off: ImageVector) {
     Home("Home", "Home", Icons.Rounded.Home, Icons.Outlined.Home),
@@ -279,7 +280,7 @@ fun TechKadakApp(vm: MainViewModel, openSlug: String?, host: Host, showSplash: B
     LaunchedEffect(openingOn) { if (!openingOn) splashDone = true }
     val splash = if (splashDone) null else rememberSplash { splashDone = true }
     var uiCfg by remember { mutableStateOf(UiStudioConfig()) }
-    LaunchedEffect(Unit) { UiStudioPrefs.config(vm.getApplication<android.app.Application>())?.let { uiCfg = it } }
+    LaunchedEffect(Unit) { UiStudioPrefs.config(vm.getApplication<android.app.Application>()).collect { uiCfg = it } }
     CompositionLocalProvider(LocalUiStudio provides uiCfg) {
         SplashHost(splash, onSkip = { splashDone = true }) {
             if (Tk.isGlass) GlassBackdrop { AppContent(vm, openSlug, host, splashDone) } else AppContent(vm, openSlug, host, splashDone)
