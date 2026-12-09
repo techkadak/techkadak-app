@@ -389,3 +389,4 @@ private fun NewGridRow(apps: List<AppItem>, isNew: (AppItem) -> Boolean, onOpen:
         }
     }
 }
+}
