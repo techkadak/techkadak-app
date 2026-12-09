@@ -1,3 +1,13 @@
+## [v2.13.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.1) - 2026-12-09 - Theme and navigation apply fix
+
+- Fix: compile-time icon reference in the Cyber theme header; no release was published for the failed v2.13.0 build
+- Fix: selecting a gallery preset now applies a real app palette/background, accent, and card renderer (grid, list, or compact)
+- Remove: legacy theme picker from Settings; the curated 20 UI themes are now the visible theme gallery
+- Improve: Home grid presets apply their configured spacing, corner radius, glow/border, and large-title treatment; magazine and cyber presets get distinct headers
+- Fix: all 20 navigation choices use their configured height and selection/indicator behavior and remain persisted
+- Add: regression tests cover 20 distinct theme palette mappings and navigation preset validity
+- Research: reviewed the requested Compose/UI repositories; no unnecessary or incompatible dependency was added
+
 ## [v2.13.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.0) - 2026-12-09 - Real theme and navigation application
 
 - Fix: selecting any of the 20 Home themes now applies its matching full app palette/background, accent, and card renderer (grid, list, or compact), not just an accent colour
