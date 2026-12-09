@@ -86,6 +86,33 @@ fun SettingsScreen(
         ScreenTitle(tr("Customise", "Customise"), tr("App ko apne hisaab se banao", "Make the app yours"), onBack)
         PreviewCard()
 
+        Group(tr("Theme", "Theme"), Icons.Rounded.DarkMode)
+        ThemeMode.entries.chunked(2).forEach { pair ->
+            Row(Modifier.padding(horizontal = 18.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { m0 -> ThemeOption(m0, m0 == s.theme, Modifier.weight(1f)) { act.onTheme(m0) } }
+            }
+        }
+
+        Group(tr("Accent colour", "Accent colour"), Icons.Rounded.Palette)
+        val current = s.accent
+        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AccentPresets.forEachIndexed { i, (name, argb) ->
+                val sel = if (current == null) i == 0 else current == argb
+                Swatch(Color(argb), sel, name) { act.onAccent(if (i == 0) null else argb) }
+            }
+            val custom = current != null && AccentPresets.none { it.second == current }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape)
+                        .background(if (custom) Brush.linearGradient(listOf(Color(current!!), Color(current))) else Brush.sweepGradient(listOf(Color(0xFFFF4D4D), Color(0xFFFFD60A), Color(0xFF9BFF2E), Color(0xFF2EFFB0), Color(0xFFFF8A1F), Color(0xFFFF4D4D))))
+                        .border(if (custom) 3.dp else 1.dp, if (custom) Tk.White else Tk.Line, CircleShape)
+                        .clickable { showPicker = true },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.Colorize, null, tint = Color.Black, modifier = Modifier.size(20.dp)) }
+                Text(tr("Apna", "Custom"), color = Tk.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+
         Group(tr("Download animation", "Download animation"), Icons.Rounded.Animation)
         var animPreview by remember { mutableStateOf<DownloadAnimationType?>(null) }
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

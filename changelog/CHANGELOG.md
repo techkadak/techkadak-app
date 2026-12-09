@@ -1,3 +1,8 @@
+## [v2.7.1](https://github.com/techkadak/techkadak-app/releases/tag/v2.7.1) - 2026-12-10 - Classic theme restored
+
+- Restored the original Theme + Accent colour sections in Settings (grid picker + swatches + custom)
+- Removed the UI Studio card from Settings (customization lives in the Customize tab now)
+
 ## [v2.7.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.7.0) - 2026-12-10 - Global engine wired
 
 - New: Customize Motion now changes the REAL download progress animation (mapped via central engine)
