@@ -43,6 +43,7 @@ import com.techkadak.app.Config
 import com.techkadak.app.data.AppItem
 import com.techkadak.app.data.Catalog
 import com.techkadak.app.data.UserSettings
+import com.techkadak.app.MainActivity
 import com.techkadak.app.data.uiStudio.NavRegistry
 import com.techkadak.app.data.uiStudio.UiStudioConfig
 import com.techkadak.app.data.uiStudio.UiStudioPrefs
@@ -64,7 +65,7 @@ enum class TabId(val hi: String, val en: String, val on: ImageVector, val off: I
     Browser("Browser", "Browser", Icons.Rounded.Public, Icons.Outlined.Public),
     Favs("Pasand", "Saved", Icons.Rounded.Favorite, Icons.Outlined.FavoriteBorder),
     Profile("Profile", "Profile", Icons.Rounded.Person, Icons.Outlined.Person),
-    CalcX("CalcX", "CalcX", Icons.Rounded.Calculate, Icons.Outlined.Calculate),
+    CalcX("CalcX", "CalcX", Icons.Rounded.Calculate, Icons.Outlined.Calculate);
 
     val label: String get() = tr(hi, en)
 }
