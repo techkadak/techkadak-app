@@ -1,3 +1,11 @@
+## [v2.11.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.11.0) - 2026-12-10 - Live theme apply (no restart)
+
+- Fix: theme apply no longer restarts the app — config saves and the UI updates instantly
+- Fix: each of the 20 full-UI themes now brings its own accent color (Play blue, Netflix red, Spotify green, Mint green, Lavender purple, etc.) so applying is visibly different
+- Fix: F-Droid / Microsoft / YouTube themes now render real list rows (icon+name+version) instead of grid
+- Fix: default config now points to the new theme names (Google Play Store + Floating Pill)
+- Add: list-layout variant for dense non-grid themes
+
 ## [v2.10.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.10.0) - 2026-12-10 - Themes back in Settings
 
 - Added "UI Themes (20)" gallery straight into Settings — all 20 full-UI themes (Play Store, App Store, Netflix, AMOLED, Pastel, etc.)

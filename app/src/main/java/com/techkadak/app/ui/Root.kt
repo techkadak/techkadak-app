@@ -93,14 +93,8 @@ val LocalUiStudio = staticCompositionLocalOf { UiStudioConfig() }
 
 
 fun runUiStudioSave(vm: MainViewModel, c: UiStudioConfig) {
+    // Save only — config flow updates LocalUiStudio provider and the UI recomposes live.
     vm.viewModelScope.launch { UiStudioPrefs.save(vm.getApplication<android.app.Application>(), c) }
-    runCatching {
-        val ctx = vm.getApplication<android.app.Application>()
-        val intent = android.content.Intent(ctx, MainActivity::class.java).apply {
-            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        }
-        ctx.startActivity(intent)
-    }
 }
 private enum class Overlay { Login, Verify, Phone }
 

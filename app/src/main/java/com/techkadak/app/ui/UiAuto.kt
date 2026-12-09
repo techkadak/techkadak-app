@@ -36,6 +36,31 @@ object UiAuto {
     fun paletteAccent(id: String): Long? =
         PalettePreset.entries.firstOrNull { it.id == id }?.accent
 
+    /** Each full-UI theme brings its own accent so applying is visibly different. */
+    fun themeAccent(homePreset: String): Long? = when {
+        homePreset.contains("Play Store") -> 0xFF1A73E8L
+        homePreset.contains("App Store") -> 0xFF0A84FFL
+        homePreset.contains("Samsung") -> 0xFF2D6CDFL
+        homePreset.contains("Xiaomi") -> 0xFFFF6D00L
+        homePreset.contains("F-Droid") -> 0xFF3D9C3D
+        homePreset.contains("Microsoft") -> 0xFF0078D4L
+        homePreset.contains("Amazon") -> 0xFFFF9900L
+        homePreset.contains("Netflix") -> 0xFFE50914L
+        homePreset.contains("Spotify") -> 0xFF1DB954L
+        homePreset.contains("YouTube") -> 0xFFFF0033L
+        homePreset.contains("Liquid Glass") -> 0xFF00CBA5L
+        homePreset.contains("Neon") -> 0xFFFF2BD6L
+        homePreset.contains("AMOLED") -> 0xFFA3A3A3L
+        homePreset.contains("Holographic") -> 0xFFA66BFFL
+        homePreset.contains("Gaming") -> 0xFFFFD400L
+        homePreset.contains("Light Minimal") -> 0xFF111111L
+        homePreset.contains("Pastel") -> 0xFFFFB7C5L
+        homePreset.contains("Paper") -> 0xFF8B4513L
+        homePreset.contains("Mint") -> 0xFF2E9E7BL
+        homePreset.contains("Lavender") -> 0xFFB8A6FFL
+        else -> null
+    }
+
     fun cardToStyle(id: String): com.techkadak.app.data.CardStyle = when (id) {
         CardLook.SHARP.id -> com.techkadak.app.data.CardStyle.LIST
         CardLook.GLASS.id, CardLook.FLOATING.id, CardLook.GRADIENT.id -> com.techkadak.app.data.CardStyle.COMPACT
@@ -69,5 +94,8 @@ object UiAuto {
         if (vm.settings?.cardStyle != style) vm.setCardStyle(style)
         val anim = motionToDownloadAnim(cfg.motion)
         if (vm.settings?.downloadAnim != anim) vm.setDownloadAnim(anim)
+        themeAccent(cfg.homePreset)?.let { accent ->
+            if (vm.settings?.accent != accent) vm.setAccent(accent)
+        }
     }
 }

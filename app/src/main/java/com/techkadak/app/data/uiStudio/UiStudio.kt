@@ -133,12 +133,12 @@ object HomeRegistry {
         HomePreset("02. Apple App Store", CoreHome.MAGAZINE, hero = "full", chips = false, bigType = true, corner = 22, spacing = 1.2f),
         HomePreset("03. Samsung Galaxy Store", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 16, spacing = 1.05f),
         HomePreset("04. Xiaomi GetApps", CoreHome.DASHBOARD, hero = "full", grid = true, corner = 12, spacing = 0.95f, dense = true, glow = true),
-        HomePreset("05. F-Droid", CoreHome.COMPACT, hero = "hidden", chips = false, grid = true, corner = 10, spacing = 0.9f, dense = true),
-        HomePreset("06. Microsoft Store", CoreHome.DASHBOARD, hero = "hidden", grid = true, corner = 6, spacing = 0.9f, dense = true),
+        HomePreset("05. F-Droid", CoreHome.COMPACT, hero = "hidden", chips = false, grid = false, corner = 10, spacing = 0.9f, dense = true),
+        HomePreset("06. Microsoft Store", CoreHome.DASHBOARD, hero = "hidden", grid = false, corner = 6, spacing = 0.9f, dense = true),
         HomePreset("07. Amazon Appstore", CoreHome.MAGAZINE, hero = "full", grid = true, corner = 12, spacing = 1.0f, glow = true),
         HomePreset("08. Netflix-style", CoreHome.MAGAZINE, hero = "full", chips = false, bigType = true, corner = 8, spacing = 0.9f),
         HomePreset("09. Spotify-style", CoreHome.GLASS, corner = 18, spacing = 1.0f),
-        HomePreset("10. YouTube-style", CoreHome.COMPACT, hero = "compact", chips = true, corner = 8, spacing = 0.9f, dense = true),
+        HomePreset("10. YouTube-style", CoreHome.COMPACT, hero = "compact", chips = true, grid = false, corner = 8, spacing = 0.9f, dense = true),
         // ── Premium dark UI themes ──
         HomePreset("11. Liquid Glass Pro", CoreHome.GLASS, glassOverlay = true, corner = 24, spacing = 1.1f),
         HomePreset("12. Neon Cyberpunk", CoreHome.CYBER, glow = true, corner = 12, spacing = 1.0f),
@@ -193,8 +193,8 @@ object NavRegistry {
 
 // ── UI Studio config ─────────────────────────────────────────────────────
 data class UiStudioConfig(
-    val homePreset: String = "30. TECH KADAK Signature",
-    val navPreset: String = "2. Raised Circular Navigation",
+    val homePreset: String = "01. Google Play Store",
+    val navPreset: String = "1. Floating Pill Navigation",
     val appearance: String = AppearanceKind.SIGNATURE_APP.id,
     val palette: String = PalettePreset.NEON_LIME.id,
     val card: String = CardLook.ROUNDED.id,
@@ -222,8 +222,8 @@ object UiStudioPrefs {
 
     fun config(context: Context): Flow<UiStudioConfig> = context.uiStudioDataStore.data.map { p ->
         UiStudioConfig(
-            homePreset = p[K.HOME] ?: "30. TECH KADAK Signature",
-            navPreset = p[K.NAV] ?: "2. Raised Circular Navigation",
+            homePreset = p[K.HOME] ?: "01. Google Play Store",
+            navPreset = p[K.NAV] ?: "1. Floating Pill Navigation",
             appearance = p[K.APPEARANCE] ?: AppearanceKind.SIGNATURE_APP.id,
             palette = p[K.PALETTE] ?: PalettePreset.NEON_LIME.id,
             card = p[K.CARD] ?: CardLook.ROUNDED.id,

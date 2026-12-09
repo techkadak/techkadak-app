@@ -138,6 +138,7 @@ fun HomeScreen(
             val homeGrid = uiHome.grid
             val homeGlass = uiHome.glassOverlay
             val homeCore = uiHome.core.id
+            val homeList = !uiHome.grid && uiHome.dense
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (homeGlass) {
                     item(key = "glassstrip") {
@@ -177,12 +178,14 @@ fun HomeScreen(
                             if (todayApps.isNotEmpty()) {
                                 item(key = "h_disc") { SectionHeader(tr("Aaj ki Discoveries 🔥", "Today's Discoveries 🔥"), tr("Roz 10–15 verified apps — bot se", "10–15 verified apps daily — by bot")) }
                                 if (homeGrid) item(key = "r_disc_grid") { NewGridRow(todayApps.take(6), { true }, onOpen, bigFirst = homeCore == "bento") }
+                                else if (homeList) item(key = "r_disc_list") { AppRow(todayApps.take(14), { true }, onOpen) }
                                 else item(key = "r_disc") { AppRow(todayApps.take(12), { true }, onOpen) }
                             }
                         }
                         HomeSection.NEW -> {
                             item(key = "h_new") { SectionHeader(tr("Naye Apps 🔥", "New apps 🔥"), tr("Roz 10–15 verified apps", "10–15 verified apps daily")) { onNewList() } }
                             if (homeGrid) item(key = "r_new_grid") { NewGridRow(apps.take(8), isNew, onOpen, bigFirst = homeCore == "bento") }
+                            else if (homeList) item(key = "r_new_list") { AppRow(apps.take(14), isNew, onOpen) }
                             else item(key = "r_new") { AppRow(apps.take(12), isNew, onOpen) }
                         }
                         HomeSection.KITS -> if (kits.isNotEmpty()) {
