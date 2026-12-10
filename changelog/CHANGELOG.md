@@ -1,3 +1,10 @@
+## [v2.13.7](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.7) - 2026-12-10 - Complete storefront detail flow
+
+- Improve: storefront app details now use a mint product-style hero with app icon, developer, category and price
+- Improve: sticky bottom action adapts to download, pause/resume, install, update, open, Play Store and website states
+- Fix: storefront detail page keeps its install action visible while the content scrolls and moves favourites beside the primary action
+- Preserve: official-source download behavior and existing detail/review/screenshots sections
+
 ## [v2.13.6](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.6) - 2026-12-10 - Mint storefront default UI
 
 - Change: new installs and legacy default choices open with the Mint Fresh storefront and raised circular bottom navigation

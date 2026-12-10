@@ -34,6 +34,8 @@ import com.techkadak.app.Config
 import com.techkadak.app.data.AppItem
 import com.techkadak.app.data.Catalog
 import com.techkadak.app.data.Dates
+import com.techkadak.app.install.ApkSource
+import com.techkadak.app.install.DlStatus
 
 @Composable
 fun DetailScreen(
@@ -60,6 +62,7 @@ fun DetailScreen(
     LaunchedEffect(app.slug) { shown = true }
     val links = app.downloadLinks
     val primary = links.firstOrNull()
+    val storefront = Tk.palette.design == DesignKind.STOREFRONT
     val similar = remember(app.slug, all) {
         all.filter { it.slug != app.slug && it.categories.any { c -> c in app.categories } }.take(12)
     }
@@ -67,21 +70,25 @@ fun DetailScreen(
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Wapas", "Back"), tint = Tk.White) }
             Spacer(Modifier.weight(1f))
-            FavButton(isFav, onToggle = onFav)
+            if (!storefront) FavButton(isFav, onToggle = onFav)
             IconButton(onClick = { onShare(app) }) { Icon(Icons.Rounded.Share, "Share", tint = Tk.White) }
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             AnimatedVisibility(shown, enter = fadeIn() + slideInVertically { it / 8 }) {
                 Column {
                     // Header
-                    Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        AppIcon(app, 92.dp, 22.dp)
-                        Spacer(Modifier.width(18.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(app.name, style = MaterialTheme.typography.headlineMedium, color = Tk.White)
-                            Spacer(Modifier.height(4.dp))
-                            Text(Catalog.developer(app), color = Tk.Lime, style = MaterialTheme.typography.titleSmall)
-                            Text(app.categories.joinToString(" • ") { Catalog.shortName(it) }, color = Tk.Muted, style = MaterialTheme.typography.bodySmall)
+                    if (storefront) {
+                        StorefrontAppHero(app)
+                    } else {
+                        Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AppIcon(app, 92.dp, 22.dp)
+                            Spacer(Modifier.width(18.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(app.name, style = MaterialTheme.typography.headlineMedium, color = Tk.White)
+                                Spacer(Modifier.height(4.dp))
+                                Text(Catalog.developer(app), color = Tk.Lime, style = MaterialTheme.typography.titleSmall)
+                                Text(app.categories.joinToString(" • ") { Catalog.shortName(it) }, color = Tk.Muted, style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                     // Stats row (Play jaisa)
@@ -94,9 +101,9 @@ fun DetailScreen(
                         StatDivider()
                         Stat(Dates.pretty(app.added).substringBeforeLast(' ').ifEmpty { "—" }, tr("Add hua", "Added"), Modifier.weight(1f))
                     }
-                    if (install != null) {
+                    if (install != null && !storefront) {
                         InstallCard(install, installActions, Modifier.padding(horizontal = 20.dp), botClock)
-                    } else if (primary != null) {
+                    } else if (install == null && primary != null && !storefront) {
                         LimeButton("DOWNLOAD", Modifier.padding(horizontal = 20.dp).fillMaxWidth(), Icons.Rounded.Download) { onLink(primary.url) }
                         Text(
                             "${Catalog.downloadLabel(primary)} • " + tr("official link", "official link"),
@@ -178,6 +185,133 @@ fun DetailScreen(
                 Modifier.padding(horizontal = 24.dp, vertical = 24.dp), color = Tk.Dim, style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.height(24.dp))
+        }
+        if (storefront && (install != null || primary != null)) {
+            StorefrontDetailAction(install, primary?.url, installActions, onLink, isFav, onFav)
+        }
+    }
+}
+
+@Composable
+private fun StorefrontAppHero(app: AppItem) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFFE8F7EF), Color(0xFFD4F0E2))))
+            .padding(18.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(104.dp).clip(RoundedCornerShape(24.dp))
+                    .background(Color.White).border(1.dp, Color(0xFFC6E5D3), RoundedCornerShape(24.dp)),
+                contentAlignment = Alignment.Center,
+            ) { AppIcon(app, 84.dp, 18.dp) }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(app.name, style = MaterialTheme.typography.headlineMedium, color = Color(0xFF102B22), maxLines = 3)
+                Spacer(Modifier.height(6.dp))
+                Text(Catalog.developer(app), color = Color(0xFF267453), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                Text(app.categories.joinToString(" • ") { Catalog.shortName(it) }, color = Color(0xFF547365), style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("PRICE", "PRICE"), color = Color(0xFF547365), style = MaterialTheme.typography.labelSmall)
+            Spacer(Modifier.width(8.dp))
+            PriceBadge(app.pricing)
+            Spacer(Modifier.weight(1f))
+            Text(Catalog.shortName(app.categories.firstOrNull().orEmpty()), color = Color(0xFF267453), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+@Composable
+private fun StorefrontDetailAction(
+    install: InstallUiState?,
+    fallbackUrl: String?,
+    actions: InstallActions,
+    onLink: (String) -> Unit,
+    isFav: Boolean,
+    onFav: () -> Unit,
+) {
+    val dl = install?.dl
+    val action: () -> Unit
+    val label: String
+    val icon: ImageVector
+    when {
+        install == null -> {
+            label = tr("OFFICIAL DOWNLOAD", "OFFICIAL DOWNLOAD")
+            icon = Icons.Rounded.Download
+            action = { fallbackUrl?.let(onLink) }
+        }
+        install.source.kind == ApkSource.Kind.PLAY -> {
+            label = if (install.installed) tr("OPEN APP", "OPEN APP") else tr("PLAY STORE PAR KHOLO", "OPEN PLAY STORE")
+            icon = if (install.installed) Icons.AutoMirrored.Rounded.OpenInNew else Icons.Rounded.Shop
+            action = if (install.installed) actions.onOpen else actions.onPlay
+        }
+        install.source.kind == ApkSource.Kind.WEB -> {
+            label = tr("OFFICIAL WEBSITE", "OFFICIAL WEBSITE")
+            icon = Icons.Rounded.Language
+            action = { install.source.link?.let(onLink) }
+        }
+        dl?.status == DlStatus.RUNNING || dl?.status == DlStatus.QUEUED || dl?.status == DlStatus.WAITING_NET -> {
+            label = tr("DOWNLOAD CHAL RAHA HAI", "DOWNLOADING")
+            icon = Icons.Rounded.Download
+            action = actions.onDownloads
+        }
+        dl?.status == DlStatus.PAUSED -> {
+            label = tr("DOWNLOAD JAARI RAKHO", "RESUME DOWNLOAD")
+            icon = Icons.Rounded.PlayArrow
+            action = actions.onResume
+        }
+        dl?.status == DlStatus.FAILED -> {
+            label = tr("DOBARA KOSHISH", "TRY AGAIN")
+            icon = Icons.Rounded.Refresh
+            action = actions.onResume
+        }
+        dl?.status == DlStatus.DONE && (!install.installed || install.hasUpdate) -> {
+            label = tr("INSTALL KARO", "INSTALL")
+            icon = Icons.Rounded.InstallMobile
+            action = actions.onInstall
+        }
+        install.installed && install.hasUpdate -> {
+            label = tr("UPDATE DOWNLOAD", "DOWNLOAD UPDATE")
+            icon = Icons.Rounded.SystemUpdate
+            action = actions.onDownload
+        }
+        install.installed -> {
+            label = tr("APP KHOLO", "OPEN APP")
+            icon = Icons.AutoMirrored.Rounded.OpenInNew
+            action = actions.onOpen
+        }
+        else -> {
+            label = tr("INSTALL KARO", "INSTALL")
+            icon = Icons.Rounded.Download
+            action = actions.onDownload
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().navigationBarsPadding()
+            .background(Tk.Surface).border(width = 1.dp, color = Tk.Line)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(50.dp).clip(RoundedCornerShape(16.dp)).background(Color.White)
+                .border(1.dp, Tk.Line, RoundedCornerShape(16.dp)),
+            contentAlignment = Alignment.Center,
+        ) { FavButton(isFav, onToggle = onFav) }
+        Spacer(Modifier.width(12.dp))
+        Row(
+            Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFF104B38)).clickable(onClick = action)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
 }
