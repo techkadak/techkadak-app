@@ -38,7 +38,7 @@ private fun lookDesign(mode: ThemeMode, accent: Color, design: DesignKind, bg: L
     Palette(mode, accent, Color(bg.toInt()), Color(surface.toInt()), Color(surface2.toInt()), Color(line.toInt()), Color(text.toInt()), Color(muted.toInt()), Color(dim.toInt()), design)
 
 /** v1.10: premium design languages — sirf color nahi, poora look (shapes, feel, animations). */
-enum class DesignKind { CLASSIC, RETRO, Y2K, SPOTIFY, YOUTUBE, APP_STORE, NETFLIX, STOREFRONT }
+enum class DesignKind { CLASSIC, RETRO, Y2K, SPOTIFY, YOUTUBE, APP_STORE, NETFLIX, STOREFRONT, EDITORIAL }
 
 /** Brand ka default: LIME + BLACK + WHITE. User Settings me theme / colour badal sakta hai. */
 data class Palette(
@@ -73,6 +73,12 @@ data class Palette(
             ThemeMode.BITCHORD_LIGHT -> Color.Black
             // v2.12: branded + classic dev-console default accents
             ThemeMode.SPOTIFY_GREEN -> Color(0xFF1DB954)
+            ThemeMode.BLOOM_PAPER -> Color(0xFFE98BB0)
+            ThemeMode.BOTANICAL_JOURNAL -> Color(0xFF78977F)
+            ThemeMode.ROSE_EDITORIAL -> Color(0xFFE65B91)
+            ThemeMode.MINIMAL_IVORY -> Color(0xFFA69F91)
+            ThemeMode.VINTAGE_NOTEBOOK -> Color(0xFF9A715B)
+            ThemeMode.FOREST_JOURNAL -> Color(0xFF405F4C)
             ThemeMode.MINT_FRESH -> Color(0xFF2E9E7B)
             ThemeMode.DISCORD_DARK -> Color(0xFF5865F2)
             ThemeMode.WHATSAPP_GREEN -> Color(0xFF25D366)
@@ -173,6 +179,12 @@ data class Palette(
             ThemeMode.GRUVBOX_DARK -> look(mode, accent, 0xFF282828, 0xFF3C3836, 0xFF504945, 0xFF665C54, 0xFFEBDBB2, 0xFFA89984, 0xFF7C6F64)
             ThemeMode.DRACULA -> look(mode, accent, 0xFF282A36, 0xFF343746, 0xFF3E4150, 0xFF4A4D5E, 0xFFF8F8F2, 0xFF8E93A5, 0xFF6A6E80)
             ThemeMode.WINDOWS_11 -> look(mode, accent, 0xFFF3F3F3, 0xFFFFFFFF, 0xFFE5E5E5, 0xFFCCCCCC, 0xFF1B1B1B, 0xFF707070, 0xFF9E9E9E)
+            ThemeMode.BLOOM_PAPER -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF5F0E6, 0xFFFAF7EF, 0xFFFFFDF7, 0xFFDED6C8, 0xFF242323, 0xFF756F64, 0xFFA69F91)
+            ThemeMode.BOTANICAL_JOURNAL -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF3F0E6, 0xFFFAF7EF, 0xFFE9EEE4, 0xFFD8D9C9, 0xFF242323, 0xFF657465, 0xFF9B9A88)
+            ThemeMode.ROSE_EDITORIAL -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF7EFE9, 0xFFFCF7F0, 0xFFF8E4E8, 0xFFE5D5CE, 0xFF242323, 0xFF786F69, 0xFFA69F91)
+            ThemeMode.MINIMAL_IVORY -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFFAF7EF, 0xFFFFFDF7, 0xFFF1EEE5, 0xFFE4DED2, 0xFF242323, 0xFF77736B, 0xFFA69F91)
+            ThemeMode.VINTAGE_NOTEBOOK -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF0E8D8, 0xFFF8F1E3, 0xFFEAE0CE, 0xFFD5C8B4, 0xFF302923, 0xFF766B5E, 0xFFA69A88)
+            ThemeMode.FOREST_JOURNAL -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFEBF0E8, 0xFFF5F3E8, 0xFFE0E8DC, 0xFFCED8C9, 0xFF242923, 0xFF647367, 0xFF8F9A8C)
         }
     }
 }
@@ -307,6 +319,11 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
             medium = RoundedCornerShape(18.dp), large = RoundedCornerShape(24.dp),
             extraLarge = RoundedCornerShape(30.dp),
         )
+        DesignKind.EDITORIAL -> Shapes(
+            extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp),
+            medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
+            extraLarge = RoundedCornerShape(28.dp),
+        )
         else -> Shapes()
     }
     val themeTypography = when (p.design) {
@@ -328,6 +345,13 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
             headlineLarge = type.headlineLarge.copy(fontFamily = Body, fontSize = 28.sp),
             headlineMedium = type.headlineMedium.copy(fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 23.sp),
         )
+        DesignKind.EDITORIAL -> type.copy(
+            headlineLarge = type.headlineLarge.copy(fontFamily = FontFamily.Serif, fontSize = 30.sp, lineHeight = 35.sp),
+            headlineMedium = type.headlineMedium.copy(fontFamily = FontFamily.Serif, fontSize = 24.sp, lineHeight = 29.sp),
+            headlineSmall = type.headlineSmall.copy(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 25.sp),
+            titleLarge = type.titleLarge.copy(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold),
+            labelSmall = type.labelSmall.copy(letterSpacing = 1.2.sp),
+        )
         else -> type
     }
     CompositionLocalProvider(
@@ -338,8 +362,8 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
     }
 }
 
-/** Accent presets (Settings me). Pehla = brand lime. */
+/** Accent presets in the same six-colour editorial family as the theme gallery. */
 val AccentPresets: List<Pair<String, Long>> = listOf(
-    "Lime" to 0xFF9BFF2E, "Neon" to 0xFFC6FF00, "Mint" to 0xFF2EFFB0, "Orange" to 0xFFFF8A1F,
-    "Yellow" to 0xFFFFD60A, "Red" to 0xFFFF4D4D, "Gold" to 0xFFE8B931, "White" to 0xFFF2F2F2,
+    "Bloom pink" to 0xFFE98BB0, "Botanical sage" to 0xFF78977F, "Rose" to 0xFFE65B91,
+    "Ivory grey" to 0xFFA69F91, "Notebook umber" to 0xFF9A715B, "Forest" to 0xFF405F4C,
 )

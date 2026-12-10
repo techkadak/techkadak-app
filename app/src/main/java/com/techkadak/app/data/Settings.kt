@@ -22,12 +22,16 @@ enum class ThemeMode(val hi: String, val en: String) { AMOLED("AMOLED Black", "A
     TWITCH_PURPLE("Twitch Purple", "Twitch Purple"), INSTAGRAM_POP("Instagram Pop", "Instagram Pop"), GTA_V_STYLE("GTA V Style", "GTA V Style"),
     PLAYSTATION_BLUE("PlayStation Blue", "PlayStation Blue"), XBOX_GREEN("Xbox Green", "Xbox Green"), GITHUB_DARK("GitHub Dark", "GitHub Dark"),
     SOLARIZED_DARK("Solarized Dark", "Solarized Dark"), SOLARIZED_LIGHT("Solarized Light", "Solarized Light"), NORD_DARK("Nord", "Nord"),
-    GRUVBOX_DARK("Gruvbox", "Gruvbox"), DRACULA("Dracula", "Dracula"), WINDOWS_11("Windows 11", "Windows 11");
+    GRUVBOX_DARK("Gruvbox", "Gruvbox"), DRACULA("Dracula", "Dracula"), WINDOWS_11("Windows 11", "Windows 11"),
+    BLOOM_PAPER("Bloom Paper", "Bloom Paper"), BOTANICAL_JOURNAL("Botanical Journal", "Botanical Journal"),
+    ROSE_EDITORIAL("Rose Editorial", "Rose Editorial"), MINIMAL_IVORY("Minimal Ivory", "Minimal Ivory"),
+    VINTAGE_NOTEBOOK("Vintage Notebook", "Vintage Notebook"), FOREST_JOURNAL("Forest Journal", "Forest Journal");
 
     /** Light background wali looks: text/ink dark side se, Palette.isLight yahin se padhta hai. */
     val isLightLook: Boolean get() = this == LIGHT || this in LIGHT_LOOKS
     companion object {
-        private val LIGHT_LOOKS = setOf(IOS_LIGHT, MATTE_WHITE, ROSE_PASTEL, MINT_FRESH, PEACH_SOFT, PAPER_INK, EARTHY_NATURE, LAVENDER_DREAM, SAKURA_PINK, ARCTIC_FROST, RAINBOW, PAPER_CUT, GLOSSY_LIGHT, CANDY_POP, BITCHORD_LIGHT, SOLARIZED_LIGHT, WINDOWS_11)
+        val JOURNAL_THEMES = setOf(BLOOM_PAPER, BOTANICAL_JOURNAL, ROSE_EDITORIAL, MINIMAL_IVORY, VINTAGE_NOTEBOOK, FOREST_JOURNAL)
+        private val LIGHT_LOOKS = setOf(IOS_LIGHT, MATTE_WHITE, ROSE_PASTEL, MINT_FRESH, PEACH_SOFT, PAPER_INK, EARTHY_NATURE, LAVENDER_DREAM, SAKURA_PINK, ARCTIC_FROST, RAINBOW, PAPER_CUT, GLOSSY_LIGHT, CANDY_POP, BITCHORD_LIGHT, SOLARIZED_LIGHT, WINDOWS_11, BLOOM_PAPER, BOTANICAL_JOURNAL, ROSE_EDITORIAL, MINIMAL_IVORY, VINTAGE_NOTEBOOK, FOREST_JOURNAL)
     }
 }
 enum class CardStyle(val hi: String, val en: String) { GRID("Grid", "Grid"), LIST("List", "List"), COMPACT("Compact", "Compact") }
@@ -63,7 +67,7 @@ data class SectionPref(val section: HomeSection, val visible: Boolean)
 enum class AutoUpdateMode { OFF, WIFI, ALWAYS }
 
 data class UserSettings(
-    val theme: ThemeMode = ThemeMode.MINT_FRESH,
+    val theme: ThemeMode = ThemeMode.BLOOM_PAPER,
     /** null = default (Remote Config ka default_accent, warna lime). ARGB. */
     val accent: Long? = null,
     val fontScale: Float = 1f,
@@ -127,9 +131,11 @@ class SettingsStore(context: Context) {
     }
 
     val settings: Flow<UserSettings> = ds.data.map { p ->
+        val savedTheme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
+        val theme = savedTheme?.takeIf { it in ThemeMode.JOURNAL_THEMES } ?: ThemeMode.BLOOM_PAPER
         UserSettings(
-            theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.MINT_FRESH,
-            accent = p[K.accent],
+            theme = theme,
+            accent = p[K.accent]?.takeIf { savedTheme?.let { it in ThemeMode.JOURNAL_THEMES } == true },
             fontScale = (p[K.font] ?: 1f).coerceIn(0.8f, 1.4f),
             cardStyle = p[K.card]?.let { runCatching { CardStyle.valueOf(it) }.getOrNull() } ?: CardStyle.GRID,
             sections = UserSettings.decodeSections(p[K.sections]),

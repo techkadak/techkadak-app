@@ -23,7 +23,9 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -59,6 +62,10 @@ import kotlin.math.absoluteValue
 
 @Composable
 fun TopBar(onSearch: () -> Unit, onToggleTheme: (() -> Unit)? = null, onDownloads: (() -> Unit)? = null, activeDownloads: Int = 0, onFeedback: (() -> Unit)? = null) {
+    if (Tk.palette.design == DesignKind.EDITORIAL) {
+        EditorialTopBar(onSearch, onToggleTheme, onDownloads, activeDownloads, onFeedback)
+        return
+    }
     val searchShape = when (Tk.palette.design) {
         DesignKind.YOUTUBE, DesignKind.NETFLIX -> RoundedCornerShape(14.dp)
         else -> RoundedCornerShape(50)
@@ -95,6 +102,53 @@ fun TopBar(onSearch: () -> Unit, onToggleTheme: (() -> Unit)? = null, onDownload
         }
         Spacer(Modifier.width(6.dp))
         Image(painterResource(R.drawable.tk_logo), "Tech Kadak", Modifier.size(44.dp).clip(CircleShape).border(2.dp, Tk.Lime, CircleShape), contentScale = ContentScale.Crop)
+    }
+}
+
+@Composable
+private fun EditorialTopBar(
+    onSearch: () -> Unit,
+    onToggleTheme: (() -> Unit)?,
+    onDownloads: (() -> Unit)?,
+    activeDownloads: Int,
+    onFeedback: (() -> Unit)?,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painterResource(R.drawable.tk_logo),
+            contentDescription = null,
+            modifier = Modifier.size(40.dp).clip(CircleShape).border(1.dp, Tk.Line, CircleShape),
+            contentScale = ContentScale.Crop,
+        )
+        Spacer(Modifier.width(9.dp))
+        Column(Modifier.weight(1f)) {
+            Text("TECH KADAK", color = Tk.White, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1)
+            Text("THE APP JOURNAL", color = Tk.Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, maxLines = 1)
+        }
+        IconButton(onClick = onSearch, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Rounded.Search, tr("Search", "Search"), tint = Tk.White)
+        }
+        if (onDownloads != null) {
+            Box(contentAlignment = Alignment.Center) {
+                IconButton(onClick = onDownloads, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Rounded.Download, tr("Downloads", "Downloads"), tint = Tk.White)
+                }
+                if (activeDownloads > 0) Badge(Modifier.align(Alignment.TopEnd), containerColor = Tk.Lime) { Text("$activeDownloads") }
+            }
+        }
+        if (onFeedback != null) {
+            IconButton(onClick = onFeedback, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Rounded.EmojiObjects, tr("Suggestion", "Suggestion"), tint = Tk.Lime)
+            }
+        }
+        if (onToggleTheme != null) {
+            IconButton(onClick = onToggleTheme, modifier = Modifier.size(40.dp)) {
+                Icon(if (Tk.isLight) Icons.Rounded.DarkMode else Icons.Rounded.LightMode, tr("Light / Dark", "Light / Dark"), tint = Tk.White)
+            }
+        }
     }
 }
 
@@ -167,18 +221,20 @@ fun HomeScreen(
                     item(key = "magazine_masthead") {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
                             Text(
-                                "TODAY • TECH KADAK",
+                                "TECH KADAK  /  APP JOURNAL",
                                 color = Tk.Lime,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Black,
                                 letterSpacing = 1.4.sp
                             )
                             Text(
-                                tr("Aaj ke khaas apps", "Apps worth discovering"),
+                                tr("Technology, thoughtfully picked.", "Technology, thoughtfully picked."),
                                 color = Tk.White,
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Black
                             )
+                            Spacer(Modifier.height(7.dp))
+                            Text(tr("Naye apps aur digital tools ki curated guide", "A curated guide to new apps and digital tools"), color = Tk.Muted, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -273,7 +329,7 @@ fun HomeScreen(
                         HomeSection.TOP -> {
                             item(key = "h_top") { SectionHeader(tr("Top picks", "Top picks"), tr("Tech Kadak ki pasand", "Tech Kadak's picks")) }
                             item(key = "r_top") {
-                                if (Tk.palette.design == DesignKind.STOREFRONT) StoreTopPicks(top.take(8), isNew, onOpen)
+                                if (Tk.palette.design == DesignKind.STOREFRONT || Tk.palette.design == DesignKind.EDITORIAL) StoreTopPicks(top.take(8), isNew, onOpen)
                                 else TopPicksGrid(top.take(6), isNew, onOpen)
                             }
                         }
@@ -420,23 +476,23 @@ fun FeaturedPager(items: List<AppItem>, onOpen: (AppItem) -> Unit) {
 fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
     val retro = Tk.palette.isRetro
     val storefront = Tk.palette.design == DesignKind.STOREFRONT
+    val editorial = Tk.palette.design == DesignKind.EDITORIAL
     val shape = if (retro) RoundedCornerShape(4.dp) else RoundedCornerShape(26.dp)
     val tagShape = if (retro) RoundedCornerShape(2.dp) else RoundedCornerShape(50)
     Box(
         Modifier.fillMaxWidth().height(214.dp).clip(shape)
             .then(
                 if (storefront) Modifier.background(Brush.linearGradient(listOf(Color(0xFF0B6248), Color(0xFF12392F)), start = Offset(0f, 0f), end = Offset(900f, 700f)))
-                else if (retro) Modifier.background(Tk.Surface)
+                else if (editorial || retro) Modifier.background(Tk.Surface)
                 else Modifier.background(Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f)))
             )
-            .border(if (retro) 2.dp else 1.dp, Tk.LimeBorder, shape)
+            .border(if (retro) 2.dp else 1.dp, Tk.Line, shape)
             .pressable(onClick),
     ) {
-        // lime glow
-        Box(Modifier.size(260.dp).align(Alignment.TopEnd).graphicsLayer { translationX = 120f; translationY = -120f }
+        if (!editorial) Box(Modifier.size(260.dp).align(Alignment.TopEnd).graphicsLayer { translationX = 120f; translationY = -120f }
             .background(Brush.radialGradient(listOf(Tk.Glow, Color.Transparent))))
         // secondary mesh blob (BitChord-ish ambient tone)
-        Box(Modifier.size(220.dp).align(Alignment.BottomStart).graphicsLayer { translationX = -90f; translationY = 70f }
+        if (!editorial) Box(Modifier.size(220.dp).align(Alignment.BottomStart).graphicsLayer { translationX = -90f; translationY = 70f }
             .background(Brush.radialGradient(listOf(Tk.Muted.copy(alpha = 0.28f), Color.Transparent))))
         Text(
             "KADAK", Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 6.dp).alpha(0.08f),
@@ -444,8 +500,8 @@ fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
         )
         Column(Modifier.fillMaxSize().padding(18.dp)) {
             Text(
-                tag, Modifier.clip(tagShape).background(if (storefront) Color.White else Tk.Lime).padding(horizontal = 10.dp, vertical = 4.dp),
-                color = if (storefront) Color(0xFF0B6248) else Tk.OnLime, fontFamily = Display, fontWeight = FontWeight.Black, fontSize = 10.sp, letterSpacing = 1.sp,
+                tag, Modifier.clip(tagShape).background(if (storefront) Color.White else if (editorial) Tk.Surface2 else Tk.Lime).padding(horizontal = 10.dp, vertical = 4.dp),
+                color = if (storefront) Color(0xFF0B6248) else if (editorial) Tk.Lime else Tk.OnLime, fontFamily = if (editorial) FontFamily.Serif else Display, fontWeight = FontWeight.Black, fontSize = 10.sp, letterSpacing = 1.sp,
             )
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

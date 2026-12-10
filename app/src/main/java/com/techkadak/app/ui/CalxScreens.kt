@@ -61,11 +61,11 @@ fun CalxScreen() {
     var theme by remember { mutableStateOf(CalxThemePrefs()) }
     LaunchedEffect(Unit) { CalxPrefs.theme(context).collect { theme = it } }
 
-    val bg = Color(if (theme.useDark) theme.backgroundHex else 0xFFF2F4F7)
-    val card = Color(if (theme.useDark) 0xFF20232E else 0xFFFFFFFF)
+    val bg = if (theme.useDark) Color(theme.backgroundHex) else Tk.Black
+    val card = if (theme.useDark) Color(0xFF20232E) else Tk.Surface
     val accent = Color(theme.accentHex)
-    val t1 = Color(if (theme.useDark) 0xFFF5F6FA else 0xFF16181D)
-    val t2 = Color(if (theme.useDark) 0xFFA4AAB8 else 0xFF5F6673)
+    val t1 = if (theme.useDark) Color(0xFFF5F6FA) else Tk.White
+    val t2 = if (theme.useDark) Color(0xFFA4AAB8) else Tk.Muted
     fun saveTheme(t: CalxThemePrefs) { scope.launch { CalxPrefs.saveTheme(context, t) } }
 
     Column(Modifier.fillMaxSize().background(bg)) {
@@ -573,8 +573,8 @@ private fun XTheme(theme: CalxThemePrefs, accent: Color, card: Color, t1: Color,
     var dark by remember { mutableStateOf(theme.useDark) }
     var acc by remember { mutableLongStateOf(theme.accentHex) }
     var bg by remember { mutableLongStateOf(theme.backgroundHex) }
-    val accents = listOf(0xFF00CBA5L, 0xFFB7FF2AL, 0xFFFF3D71L, 0xFFA66BFFL, 0xFF35DDF2L, 0xFFFFC24DL)
-    val bgs = listOf(0xFF191B25L, 0xFF000000L, 0xFF20232EL, 0xFF1A1A2EL)
+    val accents = listOf(0xFFE98BB0L, 0xFF78977FL, 0xFFE65B91L, 0xFFA69F91L, 0xFF9A715BL, 0xFF405F4CL)
+    val bgs = listOf(0xFFFAF7EFL, 0xFFF0E8D8L, 0xFFE9EEE4L, 0xFFF8E4E8L)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Theme Studio", color = t1, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
         Row(verticalAlignment = Alignment.CenterVertically) {

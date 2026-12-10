@@ -43,6 +43,7 @@ import com.techkadak.app.R
 import com.techkadak.app.data.CardStyle
 import com.techkadak.app.data.SectionPref
 import com.techkadak.app.data.ThemeMode
+import com.techkadak.app.ui.DesignKind
 import com.techkadak.app.data.UserSettings
 import com.techkadak.app.data.uiStudio.HomeRegistry
 import com.techkadak.app.data.uiStudio.NavRegistry
@@ -111,18 +112,18 @@ fun SettingsScreen(
             }
         }
 
-        Group(tr("UI Themes (${HomeRegistry.presets.size})", "UI Themes (${HomeRegistry.presets.size})"), Icons.Rounded.AutoAwesome)
+        Group(tr("Journal themes · ${HomeRegistry.presets.size}", "Journal themes · ${HomeRegistry.presets.size}"), Icons.Rounded.AutoAwesome)
         val uiCfg = LocalUiStudio.current
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeRegistry.presets.forEach { p0 ->
                 val sel = uiCfg.homePreset == p0.name
                 Surface(
                     onClick = { act.onUiHome(p0.name) },
-                    color = if (sel) Tk.Lime.copy(alpha = 0.18f) else Tk.Surface2,
-                    shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
+                    color = if (sel) Tk.Lime.copy(alpha = 0.13f) else Tk.Surface,
+                    shape = RoundedCornerShape(if (Tk.palette.design == DesignKind.EDITORIAL) 14.dp else 999.dp),
+                    border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
                 ) {
-                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
                 }
             }
         }
@@ -133,11 +134,11 @@ fun SettingsScreen(
                 val sel = uiCfg.navPreset == p0.name
                 Surface(
                     onClick = { act.onUiNav(p0.name) },
-                    color = if (sel) Tk.Lime.copy(alpha = 0.18f) else Tk.Surface2,
+                    color = if (sel) Tk.Lime.copy(alpha = 0.16f) else Tk.Surface2,
                     shape = RoundedCornerShape(999.dp),
                     border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
                 ) {
-                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Black else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                 }
             }
         }

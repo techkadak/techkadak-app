@@ -114,43 +114,48 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     val isLight = Tk.palette.isLight
     val dockColor = when (Tk.palette.design) {
         DesignKind.STOREFRONT -> Color(0xFF10251E)
+        DesignKind.EDITORIAL -> Color(0xFFFAF7EF)
         else -> if (isLight) Color.White else Color(0xFF191919)
     }
-    val dockBorder = if (isLight) Color(0xFFE5E5EA) else Color(0xFF303030)
+    val dockBorder = if (Tk.palette.design == DesignKind.EDITORIAL) Color(0xFFDED6C8) else if (isLight) Color(0xFFE5E5EA) else Color(0xFF303030)
     val bubbleColor = when (Tk.palette.design) {
         DesignKind.SPOTIFY -> Tk.Lime
         DesignKind.YOUTUBE, DesignKind.NETFLIX -> Tk.palette.accent
         DesignKind.APP_STORE -> Color(0xFF007AFF)
         DesignKind.STOREFRONT -> Tk.Lime
+        DesignKind.EDITORIAL -> Tk.Lime
         else -> if (isLight) Color(0xFF171717) else Color.White
     }
     val bubbleIcon = when (Tk.palette.design) {
         DesignKind.SPOTIFY -> Color(0xFF071B0D)
         DesignKind.YOUTUBE, DesignKind.NETFLIX, DesignKind.APP_STORE -> Color.White
         DesignKind.STOREFRONT -> Color(0xFF10251E)
+        DesignKind.EDITORIAL -> Tk.OnLime
         else -> if (isLight) Color.White else Color(0xFF111111)
     }
-    val inactiveIcon = if (isLight) Color(0xFF777777) else Color(0xFFA0A0A0)
-    val labelColor = if (isLight) Color(0xFF666666) else Color(0xFFB0B0B0)
-    val selectedLabel = if (isLight) Color(0xFF111111) else Color.White
+    val inactiveIcon = if (Tk.palette.design == DesignKind.EDITORIAL) Color(0xFF5E5A52) else if (isLight) Color(0xFF777777) else Color(0xFFA0A0A0)
+    val labelColor = if (Tk.palette.design == DesignKind.EDITORIAL) Color(0xFF756F64) else if (isLight) Color(0xFF666666) else Color(0xFFB0B0B0)
+    val selectedLabel = if (Tk.palette.design == DesignKind.EDITORIAL) Tk.Lime else if (isLight) Color(0xFF111111) else Color.White
 
     val haptics = LocalHapticFeedback.current
     val uiNav = NavRegistry.byName(LocalUiStudio.current.navPreset)
     val showLabels = uiNav.labels
-    val navGlow = uiNav.glow
+    val editorial = Tk.palette.design == DesignKind.EDITORIAL
+    val navGlow = uiNav.glow && !editorial
     val navGlass = uiNav.engine.id.contains("glass") || uiNav.engine.id.contains("island") || uiNav.engine.id.contains("dock")
-    val navLine = uiNav.engine.id.contains("slide") || uiNav.engine.id == "material" || uiNav.engine.id == "wave"
+    val navLine = uiNav.engine.id.contains("slide") || uiNav.engine.id == "material" || uiNav.engine.id == "wave" || Tk.palette.design == DesignKind.EDITORIAL
     val navMorph = uiNav.engine.id == "morph"
     val navElastic = uiNav.engine.id == "elastic"
     val navBubble = uiNav.bubble
     val navIsland = uiNav.engine.id == "island"
     val navCapsule = uiNav.engine.id == "capsule"
     val navWave = uiNav.engine.id == "wave"
-    val compactDock = Tk.palette.design == DesignKind.STOREFRONT
+    val compactDock = Tk.palette.design == DesignKind.STOREFRONT || editorial
     val itemW = 72.dp
     val dockH = uiNav.height.coerceIn(64, 104).dp
     val bubbleRise = if (navBubble) 20.dp else 0.dp
     val dockShape = when {
+        Tk.palette.design == DesignKind.EDITORIAL -> RoundedCornerShape(22.dp)
         navCapsule -> CircleShape
         navWave -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 10.dp, bottomEnd = 10.dp)
         uiNav.engine.id == "material" -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
@@ -194,7 +199,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
             color = if (navGlass) dockColor.copy(alpha = 0.62f) else dockColor,
             shape = dockShape,
             border = BorderStroke(if (navGlow) 1.5.dp else 1.dp, if (navGlow) bubbleColor.copy(alpha = 0.5f) else dockBorder),
-            shadowElevation = if (navGlow) 22.dp else 14.dp,
+            shadowElevation = if (editorial) 1.dp else if (navGlow) 22.dp else 14.dp,
             modifier = dockModifier
         ) {
             Box {

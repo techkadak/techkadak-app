@@ -129,41 +129,12 @@ data class HomePreset(
 object HomeRegistry {
     val presets: List<HomePreset> = listOf(
         // ── Store / platform UI themes ──
-        HomePreset("01. Google Play Store", CoreHome.DASHBOARD, hero = "compact", grid = true, corner = 14, spacing = 1.0f),
-        HomePreset("02. Apple App Store", CoreHome.MAGAZINE, hero = "full", chips = false, bigType = true, corner = 22, spacing = 1.2f),
-        HomePreset("03. Samsung Galaxy Store", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 16, spacing = 1.05f),
-        HomePreset("04. Xiaomi GetApps", CoreHome.DASHBOARD, hero = "full", grid = true, corner = 12, spacing = 0.95f, dense = true, glow = true),
-        HomePreset("05. F-Droid", CoreHome.COMPACT, hero = "hidden", chips = false, grid = false, corner = 10, spacing = 0.9f, dense = true),
-        HomePreset("06. Microsoft Store", CoreHome.DASHBOARD, hero = "hidden", grid = false, corner = 6, spacing = 0.9f, dense = true),
-        HomePreset("07. Amazon Appstore", CoreHome.BENTO, hero = "full", grid = true, corner = 12, spacing = 1.0f, glow = true),
-        HomePreset("08. Netflix-style", CoreHome.MAGAZINE, hero = "full", chips = false, bigType = true, corner = 8, spacing = 0.9f),
-        HomePreset("09. Spotify-style", CoreHome.BENTO, hero = "compact", grid = true, corner = 20, spacing = 0.95f, glow = true),
-        HomePreset("10. YouTube-style", CoreHome.COMPACT, hero = "compact", chips = true, grid = false, corner = 8, spacing = 0.9f, dense = true),
-        // ── Premium dark UI themes ──
-        HomePreset("11. Liquid Glass Pro", CoreHome.GLASS, glassOverlay = true, corner = 24, spacing = 1.1f),
-        HomePreset("12. Neon Cyberpunk", CoreHome.CYBER, grid = true, glow = true, corner = 12, spacing = 1.0f),
-        HomePreset("13. AMOLED Pure Black", CoreHome.MINIMAL, hero = "compact", chips = false, corner = 16, spacing = 1.3f),
-        HomePreset("14. Holographic 3D", CoreHome.CYBER, grid = true, glassOverlay = true, glow = true, corner = 20, spacing = 1.05f),
-        HomePreset("15. Gaming Dashboard", CoreHome.DASHBOARD, grid = true, bigType = true, corner = 10, spacing = 0.95f, dense = true),
-        // ── Light / minimal / pastel UI themes ──
-        HomePreset("16. Light Minimal", CoreHome.MINIMAL, hero = "hidden", chips = false, corner = 20, spacing = 1.4f),
-        HomePreset("17. Pastel Dream", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 28, spacing = 1.2f),
-        HomePreset("18. Paper & Ink", CoreHome.MAGAZINE, hero = "compact", chips = false, bigType = true, corner = 14, spacing = 1.2f),
-        HomePreset("19. Mint Fresh", CoreHome.MINIMAL, hero = "full", chips = true, corner = 24, spacing = 1.25f),
-        HomePreset("20. Lavender Cloud", CoreHome.GLASS, hero = "compact", chips = true, corner = 26, spacing = 1.15f),
-        // ── Video-inspired and editorial additions ──
-        HomePreset("21. Aurora Flow", CoreHome.GLASS, hero = "full", chips = true, grid = true, corner = 26, spacing = 1.12f, glassOverlay = true, glow = true),
-        HomePreset("22. Midnight Studio", CoreHome.CYBER, hero = "compact", chips = false, grid = true, corner = 14, spacing = 1.0f, glow = true),
-        HomePreset("23. Nordic Calm", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 24, spacing = 1.25f),
-        HomePreset("24. Sunset Boulevard", CoreHome.MAGAZINE, hero = "full", chips = false, bigType = true, corner = 22, spacing = 1.18f),
-        HomePreset("25. Ocean Depths", CoreHome.GLASS, hero = "compact", chips = true, grid = true, corner = 20, spacing = 1.08f, glassOverlay = true),
-        HomePreset("26. Forest Canopy", CoreHome.MINIMAL, hero = "full", chips = true, corner = 22, spacing = 1.22f),
-        HomePreset("27. Sakura Bloom", CoreHome.MAGAZINE, hero = "compact", chips = false, bigType = true, corner = 28, spacing = 1.2f),
-        HomePreset("28. Retro Terminal", CoreHome.COMPACT, hero = "hidden", chips = true, grid = false, corner = 6, spacing = 0.88f, dense = true),
-        HomePreset("29. Warm Espresso", CoreHome.DASHBOARD, hero = "compact", chips = true, grid = true, corner = 16, spacing = 1.0f),
-        HomePreset("30. Arctic Glass", CoreHome.GLASS, hero = "full", chips = false, grid = true, corner = 24, spacing = 1.16f, glassOverlay = true),
-        HomePreset("31. Pixel Arcade", CoreHome.CYBER, hero = "compact", chips = true, grid = true, corner = 8, spacing = 0.92f, glow = true, dense = true),
-        HomePreset("32. Terracotta Paper", CoreHome.MAGAZINE, hero = "compact", chips = false, bigType = true, corner = 12, spacing = 1.12f)
+        HomePreset("Bloom Paper", CoreHome.MAGAZINE, hero = "full", chips = true, corner = 24, spacing = 1.1f),
+        HomePreset("Botanical Journal", CoreHome.MINIMAL, hero = "full", chips = true, corner = 26, spacing = 1.15f, glassOverlay = true),
+        HomePreset("Rose Editorial", CoreHome.MAGAZINE, hero = "full", chips = false, corner = 20, spacing = 1.1f, bigType = true),
+        HomePreset("Minimal Ivory", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 18, spacing = 1.0f, dense = true),
+        HomePreset("Vintage Notebook", CoreHome.COMPACT, hero = "compact", chips = false, corner = 12, spacing = 1.0f, dense = true),
+        HomePreset("Forest Journal", CoreHome.BENTO, hero = "full", chips = true, grid = true, corner = 22, spacing = 1.08f)
     )
     fun byName(name: String): HomePreset = presets.firstOrNull { it.name == name } ?: presets.last()
 }
@@ -218,8 +189,8 @@ object NavRegistry {
 
 // ── UI Studio config ─────────────────────────────────────────────────────
 data class UiStudioConfig(
-    val homePreset: String = "19. Mint Fresh",
-    val navPreset: String = "2. Raised Circular Navigation",
+    val homePreset: String = "Bloom Paper",
+    val navPreset: String = "13. Dynamic Sliding Indicator",
     val appearance: String = AppearanceKind.SIGNATURE_APP.id,
     val palette: String = PalettePreset.NEON_LIME.id,
     val card: String = CardLook.ROUNDED.id,
@@ -246,17 +217,16 @@ object UiStudioPrefs {
     }
 
     fun config(context: Context): Flow<UiStudioConfig> = context.uiStudioDataStore.data.map { p ->
+        val storedHome = p[K.HOME]
+        val validHome = HomeRegistry.presets.any { it.name == storedHome }
         UiStudioConfig(
-            homePreset = when (p[K.HOME]) {
-                null, "01. Google Play Store" -> "19. Mint Fresh"
-                else -> p[K.HOME]!!
-            },
+            homePreset = storedHome?.takeIf { validHome } ?: "Bloom Paper",
             navPreset = when (p[K.NAV]) {
-                null, "1. Floating Pill Navigation" -> "2. Raised Circular Navigation"
+                null, "1. Floating Pill Navigation", "2. Raised Circular Navigation" -> "13. Dynamic Sliding Indicator"
                 else -> p[K.NAV]!!
             },
-            appearance = p[K.APPEARANCE] ?: AppearanceKind.SIGNATURE_APP.id,
-            palette = p[K.PALETTE] ?: PalettePreset.NEON_LIME.id,
+            appearance = if (validHome) p[K.APPEARANCE] ?: AppearanceKind.SIGNATURE_APP.id else AppearanceKind.SIGNATURE_APP.id,
+            palette = if (validHome) p[K.PALETTE] ?: PalettePreset.NEON_LIME.id else PalettePreset.NEON_LIME.id,
             card = p[K.CARD] ?: CardLook.ROUNDED.id,
             motion = p[K.MOTION] ?: MotionStyle.SPRING.id,
             speed = p[K.SPEED] ?: 1f,

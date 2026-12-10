@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,7 +63,7 @@ fun DetailScreen(
     LaunchedEffect(app.slug) { shown = true }
     val links = app.downloadLinks
     val primary = links.firstOrNull()
-    val storefront = Tk.palette.design == DesignKind.STOREFRONT
+    val storefront = Tk.palette.design == DesignKind.STOREFRONT || Tk.palette.design == DesignKind.EDITORIAL
     val similar = remember(app.slug, all) {
         all.filter { it.slug != app.slug && it.categories.any { c -> c in app.categories } }.take(12)
     }
@@ -194,33 +195,39 @@ fun DetailScreen(
 
 @Composable
 private fun StorefrontAppHero(app: AppItem) {
+    val editorial = Tk.palette.design == DesignKind.EDITORIAL
+    val heroStart = if (editorial) Tk.HeroStart else Color(0xFFE8F7EF)
+    val heroEnd = if (editorial) Tk.Surface2 else Color(0xFFD4F0E2)
+    val iconSurface = if (editorial) Tk.Surface else Color.White
+    val iconLine = if (editorial) Tk.Line else Color(0xFFC6E5D3)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(28.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFFE8F7EF), Color(0xFFD4F0E2))))
+            .background(Brush.linearGradient(listOf(heroStart, heroEnd)))
+            .border(1.dp, Tk.Line, RoundedCornerShape(28.dp))
             .padding(18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(104.dp).clip(RoundedCornerShape(24.dp))
-                    .background(Color.White).border(1.dp, Color(0xFFC6E5D3), RoundedCornerShape(24.dp)),
+                    .background(iconSurface).border(1.dp, iconLine, RoundedCornerShape(24.dp)),
                 contentAlignment = Alignment.Center,
             ) { AppIcon(app, 84.dp, 18.dp) }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(app.name, style = MaterialTheme.typography.headlineMedium, color = Color(0xFF102B22), maxLines = 3)
+                Text(app.name, style = MaterialTheme.typography.headlineMedium, color = if (editorial) Tk.White else Color(0xFF102B22), maxLines = 3)
                 Spacer(Modifier.height(6.dp))
-                Text(Catalog.developer(app), color = Color(0xFF267453), style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                Text(app.categories.joinToString(" • ") { Catalog.shortName(it) }, color = Color(0xFF547365), style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                Text(Catalog.developer(app), color = if (editorial) Tk.Lime else Color(0xFF267453), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                Text(app.categories.joinToString(" • ") { Catalog.shortName(it) }, color = if (editorial) Tk.Muted else Color(0xFF547365), style = MaterialTheme.typography.bodySmall, maxLines = 2)
             }
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("PRICE", "PRICE"), color = Color(0xFF547365), style = MaterialTheme.typography.labelSmall)
+            Text(tr("PRICE", "PRICE"), color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
             Spacer(Modifier.width(8.dp))
             PriceBadge(app.pricing)
             Spacer(Modifier.weight(1f))
-            Text(Catalog.shortName(app.categories.firstOrNull().orEmpty()), color = Color(0xFF267453), style = MaterialTheme.typography.labelMedium)
+            Text(Catalog.shortName(app.categories.firstOrNull().orEmpty()), color = Tk.Lime, style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -304,14 +311,14 @@ private fun StorefrontDetailAction(
         Spacer(Modifier.width(12.dp))
         Row(
             Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF104B38)).clickable(onClick = action)
+                .background(Tk.Lime).clickable(onClick = action)
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = Tk.OnLime, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(label, color = Tk.OnLime, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
 }

@@ -99,16 +99,16 @@ fun AiScreen() {
         scope.launch { AiPrefs.setMemoryEnabled(context, v) }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF191B25))) {
+    Column(Modifier.fillMaxSize().background(Tk.Black)) {
         // Header
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("TECH KADAK AI", color = Color(0xFF00CBA5), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+            Text("TECH KADAK AI", color = Tk.Lime, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
             Spacer(Modifier.weight(1f))
             if (defaultProvider != null) {
-                Surface(color = Color(0xFF20232E), shape = RoundedCornerShape(999.dp)) {
+                Surface(color = Tk.Surface2, shape = RoundedCornerShape(999.dp)) {
                     Text(
                         defaultProvider.name + " • " + defaultProvider.model.ifBlank { "no model" },
-                        color = Color(0xFFA4AAB8), style = MaterialTheme.typography.labelSmall,
+                        color = Tk.Muted, style = MaterialTheme.typography.labelSmall,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -123,8 +123,8 @@ fun AiScreen() {
             AiTab.entries.forEach { t ->
                 val sel = tab == t
                 Surface(
-                    color = if (sel) Color(0xFF00CBA5) else Color(0x22FFFFFF),
-                    contentColor = if (sel) Color.White else Color(0xFFA4AAB8),
+                    color = if (sel) Tk.Lime else Color(0x22FFFFFF),
+                    contentColor = if (sel) Color.White else Tk.Muted,
                     shape = RoundedCornerShape(999.dp),
                     modifier = Modifier.clickable { tab = t }
                 ) {
@@ -149,8 +149,8 @@ fun AiScreen() {
     }
 }
 
-private fun bubbleColor(role: String) = if (role == "user") Color(0xFF00CBA5) else Color(0xFF20232E)
-private fun bubbleText(role: String) = if (role == "user") Color.White else Color(0xFFF5F6FA)
+private fun bubbleColor(role: String) = if (role == "user") Tk.Lime else Tk.Surface2
+private fun bubbleText(role: String) = if (role == "user") Tk.OnLime else Tk.White
 
 @Composable
 private fun ChatUI(
@@ -217,13 +217,13 @@ private fun ChatUI(
             LazyColumn(Modifier.weight(1f).fillMaxHeight()) {
                 items(convos.take(8), key = { it.id }) { c ->
                     Surface(
-                        color = if (c.id == activeId) Color(0xFF00CBA5).copy(alpha = 0.18f) else Color.Transparent,
+                        color = if (c.id == activeId) Tk.Lime.copy(alpha = 0.18f) else Color.Transparent,
                         shape = RoundedCornerShape(999.dp),
                         modifier = Modifier.padding(end = 6.dp).clickable {
                             scope.launch { AiPrefs.setActiveConversation(context, c.id) }
                         }
                     ) {
-                        Text(c.title, color = if (c.id == activeId) Color(0xFF00CBA5) else Color(0xFFA4AAB8),
+                        Text(c.title, color = if (c.id == activeId) Tk.Lime else Tk.Muted,
                             style = MaterialTheme.typography.labelSmall, maxLines = 1,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                     }
@@ -234,7 +234,7 @@ private fun ChatUI(
                 persist(listOf(fresh) + convos)
                 scope.launch { AiPrefs.setActiveConversation(context, fresh.id) }
             }) {
-                Icon(Icons.Rounded.AddComment, contentDescription = "New chat", tint = Color(0xFF00CBA5))
+                Icon(Icons.Rounded.AddComment, contentDescription = "New chat", tint = Tk.Lime)
             }
         }
 
@@ -243,8 +243,8 @@ private fun ChatUI(
             if (active == null) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Sawal poochho", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("Jaise: \"Kotlin mein calculator app ka code likho\" ya \"Best privacy apps batao\"", color = Color(0xFF707888), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                        Text("Sawal poochho", color = Tk.Muted, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Jaise: \"Kotlin mein calculator app ka code likho\" ya \"Best privacy apps batao\"", color = Tk.Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     }
                 }
             } else {
@@ -264,7 +264,7 @@ private fun ChatUI(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text("AI soch raha hai…", color = Color(0xFF707888), style = MaterialTheme.typography.bodySmall)
+                        Text("AI soch raha hai…", color = Tk.Muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -278,7 +278,7 @@ private fun ChatUI(
                 maxLines = 4, shape = RoundedCornerShape(16.dp)
             )
             Button(onClick = { send(input) }, enabled = !streaming && input.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)),
+                colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime),
                 shape = RoundedCornerShape(14.dp), modifier = Modifier.height(52.dp)) {
                 Icon(Icons.Rounded.Send, contentDescription = "Send")
             }
@@ -379,54 +379,54 @@ private fun VoiceUI(
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(20.dp))
         Surface(
-            color = if (listening) Color(0xFF00CBA5).copy(alpha = 0.25f) else Color(0xFF20232E),
+            color = if (listening) Tk.Lime.copy(alpha = 0.25f) else Tk.Surface2,
             shape = RoundedCornerShape(60.dp),
             modifier = Modifier.size(120.dp).clickable { if (listening) recognizer.cancel() else startListening() }
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     if (listening) Icons.Rounded.GraphicEq else Icons.Rounded.Mic,
-                    contentDescription = "Voice", tint = Color(0xFF00CBA5), modifier = Modifier.size(48.dp)
+                    contentDescription = "Voice", tint = Tk.Lime, modifier = Modifier.size(48.dp)
                 )
             }
         }
-        Text(if (listening) "Sun raha hoon…" else "Tap karke bolo", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.titleMedium)
+        Text(if (listening) "Sun raha hoon…" else "Tap karke bolo", color = Tk.Muted, style = MaterialTheme.typography.titleMedium)
         if (recognized.isNotBlank()) {
-            Surface(color = Color(0xFF20232E), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(recognized, color = Color(0xFFF5F6FA), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
+            Surface(color = Tk.Surface2, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                Text(recognized, color = Tk.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
             }
         }
         if (spoken.isNotBlank()) {
-            Surface(color = Color(0xFF101A1D), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = Tk.Surface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp)) {
-                    Text("Assistant bol raha hai:", color = Color(0xFF707888), style = MaterialTheme.typography.labelSmall)
-                    Text(spoken, color = Color(0xFFA4AAB8), style = MaterialTheme.typography.bodySmall)
+                    Text("Assistant bol raha hai:", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
+                    Text(spoken, color = Tk.Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF20232E)), modifier = Modifier.fillMaxWidth()) {
+        Card(colors = CardDefaults.cardColors(containerColor = Tk.Surface2), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Voice settings", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("Voice settings", color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 var rateS by remember { mutableIntStateOf(rate) }
                 var pitchS by remember { mutableIntStateOf(pitch) }
                 var langS by remember { mutableStateOf(lang) }
                 var ttsS by remember { mutableStateOf(ttsOn) }
-                Text("Speech rate: $rateS", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.labelSmall)
+                Text("Speech rate: $rateS", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
                 Slider(value = rateS.toFloat(), onValueChange = { rateS = it.toInt() }, valueRange = 50f..200f)
-                Text("Pitch: $pitchS", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.labelSmall)
+                Text("Pitch: $pitchS", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
                 Slider(value = pitchS.toFloat(), onValueChange = { pitchS = it.toInt() }, valueRange = 50f..200f)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Language", color = Color(0xFFA4AAB8), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    Text("Language", color = Tk.Muted, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     listOf("en-IN" to "English", "hi-IN" to "हिन्दी", "en-IN" to "Hinglish").distinctBy { it.first }.forEach { (code, label) ->
                         FilterChip(selected = langS == code, onClick = { langS = code }, label = { Text(label) })
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Text-to-speech replies", color = Color(0xFFA4AAB8), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    Text("Text-to-speech replies", color = Tk.Muted, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Switch(checked = ttsS, onCheckedChange = { ttsS = it })
                 }
-                Button(onClick = { saveVoice(rateS, pitchS, langS, ttsS) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { saveVoice(rateS, pitchS, langS, ttsS) }, colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Text("Save voice settings")
                 }
             }
@@ -452,27 +452,27 @@ private fun AutomationUI(context: android.content.Context) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF20232E))) {
+        Card(colors = CardDefaults.cardColors(containerColor = Tk.Surface2)) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Automation Engine", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                    Surface(color = if (running) Color(0xFF00CBA5) else Color(0xFFFF5B65), shape = RoundedCornerShape(999.dp)) {
+                    Text("Automation Engine", color = Tk.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                    Surface(color = if (running) Tk.Lime else Color(0xFFFF5B65), shape = RoundedCornerShape(999.dp)) {
                         Text(if (running) "ACTIVE" else "OFF", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                     }
                 }
                 Text(
                     "Koi bhi action user-visible hota hai. Sensitive cheezein (finance, login) kabhi automate nahi hote. 'Stop' se turant sab rukta hai.",
-                    color = Color(0xFFA4AAB8), style = MaterialTheme.typography.bodySmall
+                    color = Tk.Muted, style = MaterialTheme.typography.bodySmall
                 )
-                Button(onClick = { TkAccessibilityService.openSettings(context) }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = { TkAccessibilityService.openSettings(context) }, colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Text(if (running) "Accessibility enabled ✓" else "Enable Accessibility (system settings)")
                 }
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF20232E)), modifier = Modifier.fillMaxWidth()) {
+        Card(colors = CardDefaults.cardColors(containerColor = Tk.Surface2), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Quick actions", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("Quick actions", color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 listOf(
                     "Open Settings" to { runAction("home") },
                     "Home" to { runAction("home") },
@@ -483,7 +483,7 @@ private fun AutomationUI(context: android.content.Context) {
                     "Open Settings app" to { context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 ).forEach { (label, fn) ->
                     OutlinedButton(onClick = fn, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text(label, color = Color(0xFF00CBA5))
+                        Text(label, color = Tk.Lime)
                     }
                 }
                 OutlinedTextField(
@@ -493,11 +493,11 @@ private fun AutomationUI(context: android.content.Context) {
                 )
                 Text(
                     "Natural-language parsing (\"open Chrome\", \"type …\", \"tap …\") next release me — abhi safe manual actions ready hain.",
-                    color = Color(0xFF707888), style = MaterialTheme.typography.labelSmall
+                    color = Tk.Muted, style = MaterialTheme.typography.labelSmall
                 )
                 if (outcome.isNotBlank()) {
-                    Surface(color = Color(0xFF101A1D), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text(outcome, color = Color(0xFFA4AAB8), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
+                    Surface(color = Tk.Surface, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Text(outcome, color = Tk.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
                     }
                 }
             }
@@ -560,20 +560,20 @@ private fun CodingUI(
 
     Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Coding Workspace", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-            TextButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Import", color = Color(0xFF00CBA5)) }
+            Text("Coding Workspace", color = Tk.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            TextButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("Import", color = Tk.Lime) }
             TextButton(onClick = {
                 val n = File(dir, "new_file.txt")
                 if (!n.exists()) { n.writeText(""); current = n; content = ""; refresh() }
-            }) { Text("New", color = Color(0xFF00CBA5)) }
+            }) { Text("New", color = Tk.Lime) }
         }
 
         Row(Modifier.fillMaxWidth().height(120.dp)) {
             // File list
-            LazyColumn(Modifier.weight(1f).fillMaxHeight().background(Color(0xFF20232E), RoundedCornerShape(10.dp)), contentPadding = PaddingValues(6.dp)) {
+            LazyColumn(Modifier.weight(1f).fillMaxHeight().background(Tk.Surface2, RoundedCornerShape(10.dp)), contentPadding = PaddingValues(6.dp)) {
                 items(files, key = { it.absolutePath }) { f ->
                     Text(
-                        f.name, color = if (f == current) Color(0xFF00CBA5) else Color(0xFFA4AAB8),
+                        f.name, color = if (f == current) Tk.Lime else Tk.Muted,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.fillMaxWidth().clickable { current = f; content = runCatching { f.readText() }.getOrDefault("") }.padding(8.dp)
                     )
@@ -591,16 +591,16 @@ private fun CodingUI(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { current?.let { f -> scope.launch { runCatching { f.writeText(content) }; aiOut = "Saved ${f.name}" } } }, shape = RoundedCornerShape(10.dp)) {
-                Text("Save", color = Color(0xFF00CBA5))
+                Text("Save", color = Tk.Lime)
             }
             OutlinedButton(onClick = { current?.let { f -> f.delete(); current = null; content = ""; refresh() } }, shape = RoundedCornerShape(10.dp)) {
                 Text("Delete", color = Color(0xFFFF5B65))
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF20232E)), modifier = Modifier.fillMaxWidth()) {
+        Card(colors = CardDefaults.cardColors(containerColor = Tk.Surface2), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("AI Coding Assistant", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("AI Coding Assistant", color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(
                         "Explain" to { askAi("Explain this code:\n${content.take(2000)}") },
@@ -611,10 +611,10 @@ private fun CodingUI(
                         FilterChip(onClick = fn, selected = false, label = { Text(label) })
                     }
                 }
-                if (busy) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp); Spacer(Modifier.width(6.dp)); Text("working…", color = Color(0xFF707888), style = MaterialTheme.typography.labelSmall) }
+                if (busy) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp); Spacer(Modifier.width(6.dp)); Text("working…", color = Tk.Muted, style = MaterialTheme.typography.labelSmall) }
                 if (aiOut.isNotBlank()) {
-                    Surface(color = Color(0xFF101A1D), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text(aiOut, color = Color(0xFFA4AAB8), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
+                    Surface(color = Tk.Surface, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Text(aiOut, color = Tk.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
                     }
                 }
             }
@@ -630,19 +630,19 @@ private fun AgentsUI(
 ) {
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Specialized Agents", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+        Text("Specialized Agents", color = Tk.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
         Text(
             "Main Agent user ka kaam samajhkar specialized agents ko delegate karta hai. Har agent ka apna role hai; approval rules Main Agent ke paas hain.",
-            color = Color(0xFFA4AAB8), style = MaterialTheme.typography.bodySmall
+            color = Tk.Muted, style = MaterialTheme.typography.bodySmall
         )
         AiPrefs.agentIds.forEach { (id, label) ->
             val enabled = id in on
-            Surface(color = Color(0xFF20232E), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = Tk.Surface2, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (enabled) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = null,
-                        tint = if (enabled) Color(0xFF00CBA5) else Color(0xFF707888))
+                        tint = if (enabled) Tk.Lime else Tk.Muted)
                     Spacer(Modifier.width(10.dp))
-                    Text(label, color = Color(0xFFF5F6FA), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(label, color = Tk.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Switch(checked = enabled, onCheckedChange = { v ->
                         val next = if (v) on + id else on - id
                         setOn(next)
@@ -653,7 +653,7 @@ private fun AgentsUI(
         }
         Text(
             "Note: abhi agents prompt-routing architecture ke saath setup hain; actual task delegation chat engine ke through hoti hai.",
-            color = Color(0xFF707888), style = MaterialTheme.typography.labelSmall
+            color = Tk.Muted, style = MaterialTheme.typography.labelSmall
         )
     }
 }
@@ -673,9 +673,9 @@ private fun HistoryUI(
 
     Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("History & Memory", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            Text("History & Memory", color = Tk.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
             Switch(checked = memoryOn, onCheckedChange = { v -> setMemory(v); scope.launch { AiPrefs.setMemoryEnabled(context, v) } })
-            Text("Memory", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.labelSmall)
+            Text("Memory", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
         }
         OutlinedTextField(query, { query = it }, placeholder = { Text("Search conversations…") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
@@ -683,11 +683,11 @@ private fun HistoryUI(
 
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(filtered, key = { it.id }) { c ->
-                Surface(color = if (c.id == activeId) Color(0xFF00CBA5).copy(alpha = 0.12f) else Color(0xFF20232E), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Surface(color = if (c.id == activeId) Tk.Lime.copy(alpha = 0.12f) else Tk.Surface2, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).clickable { setActive(c.id) }) {
-                            Text(c.title, color = Color(0xFFF5F6FA), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text("${c.messages.size} messages • ${java.text.SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).format(c.updatedAt)}", color = Color(0xFF707888), style = MaterialTheme.typography.labelSmall)
+                            Text(c.title, color = Tk.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text("${c.messages.size} messages • ${java.text.SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).format(c.updatedAt)}", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
                         }
                         IconButton(onClick = {
                             setConvos(convos.filterNot { it.id == c.id })
@@ -733,17 +733,17 @@ private fun ProvidersUI(
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("AI Providers", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+        Text("AI Providers", color = Tk.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
         Text(
             "API keys Android Keystore mein encrypted hokar save hote hain. Kabhi logs mein nahi aate. Provider request format alag hota hai — adapter har type ke hisaab se bhejta hai.",
-            color = Color(0xFFA4AAB8), style = MaterialTheme.typography.bodySmall
+            color = Tk.Muted, style = MaterialTheme.typography.bodySmall
         )
 
         if (providers.isEmpty()) {
-            Surface(color = Color(0xFF20232E), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = Tk.Surface2, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(
                     "Koi provider nahi. 'Add Provider' dabao aur OpenAI-compatible / Gemini / OpenRouter endpoint daalo.",
-                    color = Color(0xFF707888), style = MaterialTheme.typography.bodyMedium,
+                    color = Tk.Muted, style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(14.dp)
                 )
             }
@@ -751,19 +751,19 @@ private fun ProvidersUI(
 
         providers.forEach { p ->
             val isDefault = p.id == defaultId
-            Surface(color = if (isDefault) Color(0xFF00CBA5).copy(alpha = 0.10f) else Color(0xFF20232E), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = if (isDefault) Tk.Lime.copy(alpha = 0.10f) else Tk.Surface2, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(p.name, color = Color(0xFFF5F6FA), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                            Text("${p.type} • ${p.model.ifBlank { "model not set" }}", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.labelSmall)
+                            Text(p.name, color = Tk.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                            Text("${p.type} • ${p.model.ifBlank { "model not set" }}", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
                         }
                         if (isDefault) {
-                            Surface(color = Color(0xFF00CBA5), shape = RoundedCornerShape(999.dp)) {
+                            Surface(color = Tk.Lime, shape = RoundedCornerShape(999.dp)) {
                                 Text("DEFAULT", color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                             }
                         }
-                        IconButton(onClick = { editing = p }) { Icon(Icons.Rounded.Edit, contentDescription = "Edit", tint = Color(0xFF00CBA5), modifier = Modifier.size(18.dp)) }
+                        IconButton(onClick = { editing = p }) { Icon(Icons.Rounded.Edit, contentDescription = "Edit", tint = Tk.Lime, modifier = Modifier.size(18.dp)) }
                         IconButton(onClick = { persist(providers.filterNot { it.id == p.id }, if (defaultId == p.id) "" else defaultId) }) {
                             Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = Color(0xFFFF5B65), modifier = Modifier.size(18.dp))
                         }
@@ -776,7 +776,7 @@ private fun ProvidersUI(
                                 busy = false
                             }
                         }, shape = RoundedCornerShape(10.dp), enabled = !busy) {
-                            Text("Test", color = Color(0xFF00CBA5))
+                            Text("Test", color = Tk.Lime)
                         }
                         OutlinedButton(onClick = {
                             busy = true; modelsList = emptyList()
@@ -785,19 +785,19 @@ private fun ProvidersUI(
                                 busy = false
                             }
                         }, shape = RoundedCornerShape(10.dp), enabled = !busy) {
-                            Text("Fetch models", color = Color(0xFF00CBA5))
+                            Text("Fetch models", color = Tk.Lime)
                         }
                         if (!isDefault) {
-                            TextButton(onClick = { persist(providers, p.id) }) { Text("Set default", color = Color(0xFF00CBA5)) }
+                            TextButton(onClick = { persist(providers, p.id) }) { Text("Set default", color = Tk.Lime) }
                         }
                     }
                     if (modelsList.isNotEmpty()) {
-                        Text("Models: ${modelsList.take(8).joinToString(", ")}", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.labelSmall)
+                        Text("Models: ${modelsList.take(8).joinToString(", ")}", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
                     }
                     testResult?.let { r ->
                         Text(
                             if (r.ok) "✔ ${r.message}" else "✘ ${r.message}",
-                            color = if (r.ok) Color(0xFF00CBA5) else Color(0xFFFF5B65),
+                            color = if (r.ok) Tk.Lime else Color(0xFFFF5B65),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -805,7 +805,7 @@ private fun ProvidersUI(
             }
         }
 
-        Button(onClick = { adding = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { adding = true }, colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text("Add Provider")
@@ -845,8 +845,8 @@ private fun ProviderFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF20232E),
-        title = { Text(if (initial == null) "Add AI Provider" else "Edit Provider", color = Color(0xFFF5F6FA), fontWeight = FontWeight.Black) },
+        containerColor = Tk.Surface2,
+        title = { Text(if (initial == null) "Add AI Provider" else "Edit Provider", color = Tk.White, fontWeight = FontWeight.Black) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
@@ -858,7 +858,7 @@ private fun ProviderFormDialog(
                 OutlinedTextField(baseUrl, { baseUrl = it }, label = { Text("Base URL (e.g. https://api.openai.com/v1)") }, singleLine = true)
                 OutlinedTextField(model, { model = it }, label = { Text("Model") }, singleLine = true)
                 OutlinedTextField(apiKey, { apiKey = it }, label = { Text(if (initial == null) "API Key" else "New API key (blank = rahegi)") }, singleLine = true)
-                Text("Temperature: ${"%.2f".format(temp)}", color = Color(0xFFA4AAB8), style = MaterialTheme.typography.labelMedium)
+                Text("Temperature: ${"%.2f".format(temp)}", color = Tk.Muted, style = MaterialTheme.typography.labelMedium)
                 Slider(value = temp, onValueChange = { temp = it }, valueRange = 0f..1.5f)
                 OutlinedTextField(maxT, { maxT = it }, label = { Text("Max tokens") }, singleLine = true)
             }
@@ -874,10 +874,10 @@ private fun ProviderFormDialog(
                     ),
                     apiKey
                 )
-            }, enabled = name.isNotBlank() && baseUrl.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)), shape = RoundedCornerShape(10.dp)) {
+            }, enabled = name.isNotBlank() && baseUrl.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime), shape = RoundedCornerShape(10.dp)) {
                 Text("Save")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Color(0xFFA4AAB8)) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Tk.Muted) } }
     )
 }

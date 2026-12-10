@@ -1,3 +1,11 @@
+## [v2.13.8](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.8) - 2026-12-10 - Bloom-inspired editorial redesign
+
+- Change: make Bloom Paper the default app-wide look and replace the Home theme gallery with six persistent journal themes
+- Add: Bloom Paper, Botanical Journal, Rose Editorial, Minimal Ivory, Vintage Notebook and Forest Journal, each with its own palette and accent
+- Improve: editorial typography, warm paper surfaces, restrained borders and the compact themed navigation dock across Home and app details
+- Improve: apply the shared palette to Customize, AI and CalcX screens while keeping their existing controls and app actions
+- Fix: restore the missing DetailScreen clickable import and cover all six theme mappings in regression tests
+
 ## [v2.13.7](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.7) - 2026-12-10 - Complete storefront detail flow
 
 - Improve: storefront app details now use a mint product-style hero with app icon, developer, category and price

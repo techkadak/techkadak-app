@@ -90,8 +90,9 @@ class V12LogicTest {
         assertTrue(s.isNotBlank() && s.length <= 130)
     }
 
-    @Test fun versionIs150() {
-        assertEquals(10501, BuildConfig.VERSION_CODE)
-        assertEquals("1.5.1", BuildConfig.VERSION_NAME)
+    @Test fun versionCodeMatchesSemanticVersion() {
+        val parts = BuildConfig.VERSION_NAME.split(".").map { it.toInt() }
+        assertEquals(3, parts.size)
+        assertEquals(parts[0] * 10_000 + parts[1] * 100 + parts[2], BuildConfig.VERSION_CODE)
     }
 }

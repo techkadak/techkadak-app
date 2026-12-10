@@ -36,14 +36,16 @@ import com.techkadak.app.data.uiStudio.UiStudioPrefs
 import kotlinx.coroutines.launch
 
 private fun previewGradient(preset: String): List<Color> {
-    val scaled = preset.length % 6
-    return listOf(
-        Color(0xFF1E2A3A),
-        when (scaled) {
-            0 -> Color(0xFF00CBA5); 1 -> Color(0xFF9BFF2E); 2 -> Color(0xFFA66BFF)
-            3 -> Color(0xFFFF3D71); 4 -> Color(0xFF35BDF5); else -> Color(0xFFFFC24D)
-        }
-    )
+    val accent = when (preset) {
+        "Bloom Paper" -> Color(0xFFE98BB0)
+        "Botanical Journal" -> Color(0xFF78977F)
+        "Rose Editorial" -> Color(0xFFE65B91)
+        "Minimal Ivory" -> Color(0xFF9C968B)
+        "Vintage Notebook" -> Color(0xFF9A715B)
+        "Forest Journal" -> Color(0xFF405F4C)
+        else -> Tk.Lime
+    }
+    return listOf(Tk.Surface, accent)
 }
 
 private object UiPreviewBus { @Volatile var pending: Pair<String, String>? = null }
@@ -77,16 +79,16 @@ fun CustomizeScreen(
 
     fun currentConfig() = UiStudioConfig(homeSel, navSel, appearanceSel, paletteSel, cardSel, motionSel, speed, intensity, reduced)
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF12141C))) {
+    Column(Modifier.fillMaxSize().background(Tk.Black)) {
         // Header
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = Color(0xFFF5F6FA)) }
+            IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = Tk.White) }
             Column {
-                Text("Customize", color = Color(0xFF00CBA5), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                Text("Your app. Your style. Your experience.", color = Color(0xFF8A93A6), style = MaterialTheme.typography.labelSmall)
+                Text("Customize", color = Tk.Lime, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                Text("Your app. Your style. Your experience.", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
 
@@ -98,8 +100,8 @@ fun CustomizeScreen(
             sections.forEachIndexed { i, s ->
                 val sel = section == i
                 Surface(
-                    color = if (sel) Color(0xFF00CBA5) else Color(0xFF1D212E),
-                    contentColor = if (sel) Color.White else Color(0xFF8A93A6),
+                    color = if (sel) Tk.Lime else Tk.Surface,
+                    contentColor = if (sel) Tk.OnLime else Tk.Muted,
                     shape = RoundedCornerShape(999.dp),
                     modifier = Modifier.clickable { section = i }
                 ) {
@@ -148,7 +150,7 @@ fun CustomizeScreen(
                 count = PalettePreset.entries.size,
                 selected = paletteSel,
                 label = { PalettePreset.entries[it].label },
-                gradient = { listOf(Color(PalettePreset.entries[it].accent.toInt()), Color(0xFF12141C)) },
+                gradient = { listOf(Color(PalettePreset.entries[it].accent.toInt()), Tk.Black) },
                 onSelect = { label -> paletteSel = label; UiPreviewBus.pending = "colors" to label },
                 swatch = true,
                 kind = "colors"
@@ -171,12 +173,12 @@ fun CustomizeScreen(
                     kind = "motion"
                 )
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Speed: ${"%.1f".format(speed)}×", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.labelMedium)
+                    Text("Speed: ${"%.1f".format(speed)}×", color = Tk.White, style = MaterialTheme.typography.labelMedium)
                     Slider(value = speed, onValueChange = { speed = it }, valueRange = 0.5f..2f)
-                    Text("Motion intensity: ${"%.1f".format(intensity)}", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.labelMedium)
+                    Text("Motion intensity: ${"%.1f".format(intensity)}", color = Tk.White, style = MaterialTheme.typography.labelMedium)
                     Slider(value = intensity, onValueChange = { intensity = it }, valueRange = 0.5f..2f)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Reduced motion", color = Color(0xFFF5F6FA), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text("Reduced motion", color = Tk.White, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = reduced, onCheckedChange = { reduced = it })
                     }
                 }
@@ -184,18 +186,18 @@ fun CustomizeScreen(
             else -> {
                 LazyVerticalGrid(columns = GridCells.Fixed(1), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(saved, key = { it.name }) { d ->
-                        Surface(color = Color(0xFF1D212E), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = Tk.Surface, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
-                                    Text(d.name, color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                    Text("Home: ${d.config.homePreset.take(30)} • Nav: ${d.config.navPreset.take(30)}", color = Color(0xFF8A93A6), style = MaterialTheme.typography.labelSmall)
+                                    Text(d.name, color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text("Home: ${d.config.homePreset.take(30)} • Nav: ${d.config.navPreset.take(30)}", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
                                 }
                                 TextButton(onClick = {
                                     homeSel = d.config.homePreset; navSel = d.config.navPreset
                                     appearanceSel = d.config.appearance; paletteSel = d.config.palette
                                     cardSel = d.config.card; motionSel = d.config.motion
                                     speed = d.config.speed; intensity = d.config.intensity; reduced = d.config.reducedMotion
-                                }) { Text("Apply", color = Color(0xFF00CBA5)) }
+                                }) { Text("Apply", color = Tk.Lime) }
                                 IconButton(onClick = {
                                     saved = saved.filterNot { it.name == d.name }
                                     scope.launch { UiStudioPrefs.saveDesigns(context, saved.filterNot { it.name == d.name }) }
@@ -204,9 +206,9 @@ fun CustomizeScreen(
                         }
                     }
                     item {
-                        Surface(color = Color(0xFF1D212E), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = Tk.Surface, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Save current setup as a design", color = Color(0xFFF5F6FA), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Save current setup as a design", color = Tk.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 var name by remember { mutableStateOf("") }
                                 OutlinedTextField(name, { name = it }, placeholder = { Text("e.g. My Neon Setup") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                                 Button(
@@ -216,7 +218,7 @@ fun CustomizeScreen(
                                         scope.launch { UiStudioPrefs.saveDesigns(context, saved) }
                                         name = ""
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime),
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) { Text("Save") }
@@ -241,21 +243,21 @@ fun CustomizeScreen(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.dp, Color(0xFF343B49))
-            ) { Text("Reset", color = Color(0xFF8A93A6)) }
+            ) { Text("Reset", color = Tk.Muted) }
             Button(
                 onClick = { onApply(currentConfig()) },
                 modifier = Modifier.weight(2f),
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5))
+                colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime)
             ) { Text("Apply Design", color = Color.White, fontWeight = FontWeight.Bold) }
         }
 
         showPreview?.let { (kind, label) ->
-        var dialogAccent by remember { mutableStateOf(Color(0xFF00CBA5)) }
+        var dialogAccent by remember { mutableStateOf(Tk.Lime) }
         LaunchedEffect(kind, label) {
             dialogAccent = when (kind) {
-                "colors" -> runCatching { Color(PalettePreset.entries.first { it.label == label }.accent.toInt()) }.getOrDefault(Color(0xFF00CBA5))
-                else -> Color(0xFF00CBA5)
+                "colors" -> runCatching { Color(PalettePreset.entries.first { it.label == label }.accent.toInt()) }.getOrDefault(Tk.Lime)
+                else -> Tk.Lime
             }
         }
         UiStudioPreviewDialog(
@@ -290,9 +292,9 @@ private fun PresetGallery(
             val l = label(i)
             val sel = l == selected
             Surface(
-                color = if (sel) Color(0xFF00CBA5).copy(alpha = 0.12f) else Color(0xFF1D212E),
+                color = if (sel) Tk.Lime.copy(alpha = 0.12f) else Tk.Surface,
                 shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Color(0xFF00CBA5) else Color(0xFF2A2F3E)),
+                border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
                 modifier = Modifier.fillMaxWidth().clickable { onSelect(l) }
             ) {
                 Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -347,7 +349,7 @@ private fun PresetGallery(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text(l, color = if (sel) Color(0xFF00CBA5) else Color(0xFFF5F6FA), style = MaterialTheme.typography.labelSmall, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 2)
+                    Text(l, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelSmall, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 2)
                 }
             }
         }
@@ -365,14 +367,14 @@ private fun UiStudioPreviewDialog(
     AlertDialog(
         onDismissRequest = onClose,
         containerColor = Color(0xFF171B26),
-        title = { Text(label, color = Color(0xFFF5F6FA), fontWeight = FontWeight.Black) },
+        title = { Text(label, color = Tk.White, fontWeight = FontWeight.Black) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Phone-style preview frame
                 Box(
                     Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(22.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF1D222F), Color(0xFF0C0E15))))
-                        .border(1.dp, Color(0xFF2A2F3E), RoundedCornerShape(22.dp))
+                        .border(1.dp, Tk.Line, RoundedCornerShape(22.dp))
                 ) {
                     when (kind) {
                         "nav" -> MiniNavPreview(accent)
@@ -424,15 +426,15 @@ private fun UiStudioPreviewDialog(
                         else -> MiniHomePreview(accent)
                     }
                 }
-                Text("This is a live preview — Apply to see it on the real screens.", color = Color(0xFF8A93A6), style = MaterialTheme.typography.labelSmall)
+                Text("This is a live preview — Apply to see it on the real screens.", color = Tk.Muted, style = MaterialTheme.typography.labelSmall)
             }
         },
         confirmButton = {
-            Button(onClick = onApply, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00CBA5)), shape = RoundedCornerShape(12.dp)) {
+            Button(onClick = onApply, colors = ButtonDefaults.buttonColors(containerColor = Tk.Lime), shape = RoundedCornerShape(12.dp)) {
                 Text("Apply", color = Color.White, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text("Close", color = Color(0xFF8A93A6)) } }
+        dismissButton = { TextButton(onClick = onClose) { Text("Close", color = Tk.Muted) } }
     )
 }
 
@@ -455,7 +457,7 @@ private fun MiniNavPreview(accent: Color) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(64.dp).clip(RoundedCornerShape(32.dp))
-                .background(Color(0xFF10131C)).border(1.dp, Color(0xFF2A2F3E), RoundedCornerShape(32.dp))
+                .background(Color(0xFF10131C)).border(1.dp, Tk.Line, RoundedCornerShape(32.dp))
         ) {
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
                 repeat(5) { i ->

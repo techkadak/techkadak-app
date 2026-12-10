@@ -26,9 +26,9 @@ data class CalxHistoryEntry(
 )
 
 data class CalxThemePrefs(
-    val useDark: Boolean = true,
-    val accentHex: Long = 0xFF00CBA5,
-    val backgroundHex: Long = 0xFF191B25
+    val useDark: Boolean = false,
+    val accentHex: Long = 0xFFE98BB0,
+    val backgroundHex: Long = 0xFFFAF7EF
 )
 
 data class VaultMeta(
@@ -125,9 +125,9 @@ object CalxPrefs {
 
     fun theme(context: Context): Flow<CalxThemePrefs> = context.calxDataStore.data.map { p ->
         CalxThemePrefs(
-            useDark = p[Keys.THEME_DARK] ?: true,
-            accentHex = p[Keys.THEME_ACCENT] ?: 0xFF00CBA5,
-            backgroundHex = p[Keys.THEME_BG] ?: 0xFF191B25
+            useDark = p[Keys.THEME_DARK] ?: false,
+            accentHex = p[Keys.THEME_ACCENT] ?: 0xFFE98BB0,
+            backgroundHex = p[Keys.THEME_BG] ?: 0xFFFAF7EF
         )
     }
 
