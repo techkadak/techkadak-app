@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -202,9 +203,13 @@ fun HomeScreen(
                 }
                 if (uiHome.chips) {
                     item {
-                        LazyRow(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            item { Chip(tr("Sab apps", "All apps"), true) { onAll() } }
-                            items(cats, key = { it.first }) { (c, _) -> Chip(Catalog.shortName(c), false) { onCategory(c) } }
+                        if (Tk.palette.design == DesignKind.STOREFRONT) {
+                            StoreCategoryRail(cats, onAll, onCategory)
+                        } else {
+                            LazyRow(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item { Chip(tr("Sab apps", "All apps"), true) { onAll() } }
+                                items(cats, key = { it.first }) { (c, _) -> Chip(Catalog.shortName(c), false) { onCategory(c) } }
+                            }
                         }
                     }
                 }
@@ -267,7 +272,10 @@ fun HomeScreen(
                         }
                         HomeSection.TOP -> {
                             item(key = "h_top") { SectionHeader(tr("Top picks", "Top picks"), tr("Tech Kadak ki pasand", "Tech Kadak's picks")) }
-                            item(key = "r_top") { TopPicksGrid(top.take(6), isNew, onOpen) }
+                            item(key = "r_top") {
+                                if (Tk.palette.design == DesignKind.STOREFRONT) StoreTopPicks(top.take(8), isNew, onOpen)
+                                else TopPicksGrid(top.take(6), isNew, onOpen)
+                            }
                         }
                         HomeSection.CATEGORIES -> cats.forEach { (c, n) ->
                             item(key = "h_$c") { SectionHeader(Catalog.shortName(c), "${Catalog.tagline(c)} • $n apps") { onCategory(c) } }
@@ -282,6 +290,70 @@ fun HomeScreen(
                     }
                 }
                 item { FooterNote() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoreCategoryRail(
+    categories: List<Pair<String, Int>>,
+    onAll: () -> Unit,
+    onCategory: (String) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item {
+            Column(
+                Modifier.width(68.dp).clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFF123D30)).clickable(onClick = onAll)
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(Icons.Rounded.Apps, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.height(5.dp))
+                Text(tr("Sab apps", "All apps"), color = Color.White, fontSize = 10.sp, maxLines = 1, softWrap = false)
+            }
+        }
+        items(categories, key = { it.first }) { (category, _) ->
+            Column(
+                Modifier.width(68.dp).clip(RoundedCornerShape(18.dp))
+                    .clickable { onCategory(category) }
+                    .padding(horizontal = 6.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(categoryIcon(category), null, tint = Color(0xFF173B2E), modifier = Modifier.size(24.dp))
+                Spacer(Modifier.height(5.dp))
+                Text(Catalog.shortName(category), color = Tk.Muted, fontSize = 10.sp, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoreTopPicks(apps: List<AppItem>, isNew: (AppItem) -> Boolean, onOpen: (AppItem) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(apps, key = { it.slug }) { app ->
+            Column(
+                Modifier.width(176.dp).clip(RoundedCornerShape(24.dp))
+                    .background(Tk.Surface).clickable { onOpen(app) }
+                    .padding(12.dp),
+            ) {
+                AppIcon(app, 112.dp, 22.dp)
+                Spacer(Modifier.height(10.dp))
+                Text(app.name, color = Tk.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(Catalog.shortName(app.categories.firstOrNull().orEmpty()), color = Tk.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PriceBadge(app.pricing)
+                    Spacer(Modifier.weight(1f))
+                    Text(if (isNew(app)) tr("NAYA", "NEW") else "↗", color = Tk.Lime, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
+                }
             }
         }
     }
@@ -347,11 +419,16 @@ fun FeaturedPager(items: List<AppItem>, onOpen: (AppItem) -> Unit) {
 @Composable
 fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
     val retro = Tk.palette.isRetro
+    val storefront = Tk.palette.design == DesignKind.STOREFRONT
     val shape = if (retro) RoundedCornerShape(4.dp) else RoundedCornerShape(26.dp)
     val tagShape = if (retro) RoundedCornerShape(2.dp) else RoundedCornerShape(50)
     Box(
         Modifier.fillMaxWidth().height(214.dp).clip(shape)
-            .then(if (retro) Modifier.background(Tk.Surface) else Modifier.background(Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f))))
+            .then(
+                if (storefront) Modifier.background(Brush.linearGradient(listOf(Color(0xFF0B6248), Color(0xFF12392F)), start = Offset(0f, 0f), end = Offset(900f, 700f)))
+                else if (retro) Modifier.background(Tk.Surface)
+                else Modifier.background(Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f)))
+            )
             .border(if (retro) 2.dp else 1.dp, Tk.LimeBorder, shape)
             .pressable(onClick),
     ) {
@@ -367,25 +444,25 @@ fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
         )
         Column(Modifier.fillMaxSize().padding(18.dp)) {
             Text(
-                tag, Modifier.clip(tagShape).background(Tk.Lime).padding(horizontal = 10.dp, vertical = 4.dp),
-                color = Tk.OnLime, fontFamily = Display, fontWeight = FontWeight.Black, fontSize = 10.sp, letterSpacing = 1.sp,
+                tag, Modifier.clip(tagShape).background(if (storefront) Color.White else Tk.Lime).padding(horizontal = 10.dp, vertical = 4.dp),
+                color = if (storefront) Color(0xFF0B6248) else Tk.OnLime, fontFamily = Display, fontWeight = FontWeight.Black, fontSize = 10.sp, letterSpacing = 1.sp,
             )
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(app, 76.dp, 20.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(app.name, color = Tk.White, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(app.name, color = if (storefront) Color.White else Tk.White, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PriceBadge(app.pricing)
                         Spacer(Modifier.width(8.dp))
-                        Text(Catalog.shortName(app.categories.firstOrNull() ?: ""), color = Tk.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                        Text(Catalog.shortName(app.categories.firstOrNull() ?: ""), color = if (storefront) Color.White.copy(alpha = 0.78f) else Tk.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text(app.what, color = Tk.TextSoft, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(app.what, color = if (storefront) Color.White.copy(alpha = 0.88f) else Tk.TextSoft, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

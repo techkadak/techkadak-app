@@ -112,17 +112,22 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
 
     // Theme-aware colors per spec
     val isLight = Tk.palette.isLight
-    val dockColor = if (isLight) Color.White else Color(0xFF191919)
+    val dockColor = when (Tk.palette.design) {
+        DesignKind.STOREFRONT -> Color(0xFF10251E)
+        else -> if (isLight) Color.White else Color(0xFF191919)
+    }
     val dockBorder = if (isLight) Color(0xFFE5E5EA) else Color(0xFF303030)
     val bubbleColor = when (Tk.palette.design) {
         DesignKind.SPOTIFY -> Tk.Lime
         DesignKind.YOUTUBE, DesignKind.NETFLIX -> Tk.palette.accent
         DesignKind.APP_STORE -> Color(0xFF007AFF)
+        DesignKind.STOREFRONT -> Tk.Lime
         else -> if (isLight) Color(0xFF171717) else Color.White
     }
     val bubbleIcon = when (Tk.palette.design) {
         DesignKind.SPOTIFY -> Color(0xFF071B0D)
         DesignKind.YOUTUBE, DesignKind.NETFLIX, DesignKind.APP_STORE -> Color.White
+        DesignKind.STOREFRONT -> Color(0xFF10251E)
         else -> if (isLight) Color.White else Color(0xFF111111)
     }
     val inactiveIcon = if (isLight) Color(0xFF777777) else Color(0xFFA0A0A0)
@@ -141,6 +146,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     val navIsland = uiNav.engine.id == "island"
     val navCapsule = uiNav.engine.id == "capsule"
     val navWave = uiNav.engine.id == "wave"
+    val compactDock = Tk.palette.design == DesignKind.STOREFRONT
     val itemW = 72.dp
     val dockH = uiNav.height.coerceIn(64, 104).dp
     val bubbleRise = if (navBubble) 20.dp else 0.dp
@@ -154,18 +160,22 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
     val dockModifier = if (navIsland) Modifier.fillMaxWidth(0.88f).height(dockH)
         else Modifier.fillMaxWidth().height(dockH)
 
-    LaunchedEffect(selectedOrdinal) {
+    LaunchedEffect(selectedOrdinal, uiNav.name, compactDock) {
         progress.animateTo(
             selectedOrdinal.toFloat(),
             animationSpec = if (navElastic) spring(dampingRatio = 0.35f, stiffness = 220f)
                 else spring(dampingRatio = 0.55f, stiffness = 300f)
         )
-        // Auto-center the selected item when it's outside the visible area
-        val itemWpx = with(density) { itemW.toPx() }
-        val vp = listState.layoutInfo.viewportSize.width.toFloat()
-        if (vp > 0f) {
-            val centerOffset = -(vp / 2f - itemWpx / 2f)
-            runCatching { listState.animateScrollToItem(selectedOrdinal, centerOffset.toInt()) }
+        if (compactDock) {
+            runCatching { listState.scrollToItem(0) }
+        } else {
+            // Auto-center the selected item when it's outside the visible area
+            val itemWpx = with(density) { itemW.toPx() }
+            val vp = listState.layoutInfo.viewportSize.width.toFloat()
+            if (vp > 0f) {
+                val centerOffset = -(vp / 2f - itemWpx / 2f)
+                runCatching { listState.animateScrollToItem(selectedOrdinal, centerOffset.toInt()) }
+            }
         }
     }
 
@@ -177,6 +187,8 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
         contentAlignment = Alignment.BottomCenter
     ) {
         val barW = maxWidth
+        val dockInset = if (compactDock) 30.dp else 4.dp
+        val renderedItemW = if (compactDock) (maxWidth - dockInset * 2f) / TabId.entries.size.toFloat() else itemW
 
         Surface(
             color = if (navGlass) dockColor.copy(alpha = 0.62f) else dockColor,
@@ -200,7 +212,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                 )
                 LazyRow(
                     state = listState,
-                    contentPadding = PaddingValues(horizontal = 4.dp),
+                    contentPadding = PaddingValues(horizontal = dockInset),
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(TabId.entries.size) { idx ->
@@ -212,12 +224,13 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                         val iconScale = 0.9f + 0.28f * eased
                         val iconAlpha = 0.72f + 0.28f * eased
                         val labelAlpha = 0.68f + 0.32f * eased
+                        val showItemLabel = if (compactDock) eased > 0.6f else showLabels
                         val iconColor = if (eased > 0.6f) bubbleIcon else inactiveIcon
                         val borderColor = if (eased > 0.6f) bubbleColor.copy(alpha = 0.9f) else dockBorder
 
                         Box(
                             modifier = Modifier
-                                .width(itemW)
+                                .width(renderedItemW)
                                 .height(dockH)
                                 .clickable {
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -243,17 +256,18 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
                                         if (t == tab) t.on else t.off,
                                         t.label,
                                         tint = iconColor,
-                                        modifier = Modifier.size(26.dp)
+                                        modifier = Modifier.size(if (compactDock) 23.dp else 26.dp)
                                     )
                                 }
-                                if (showLabels) {
+                                if (showItemLabel) {
                                     Spacer(Modifier.height(4.dp))
                                     Text(
                                         t.label,
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 11.sp,
+                                        fontSize = if (compactDock) 9.sp else 11.sp,
                                         maxLines = 1,
                                         softWrap = false,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
                                         color = if (eased > 0.6f) selectedLabel else labelColor,
                                         modifier = Modifier.alpha(labelAlpha)
                                     )
@@ -262,7 +276,7 @@ fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Un
 
                             // Raised circular active bubble (54–62dp)
                             val bubbleXPx = with(density) {
-                                (itemW * (progress.value - i + 0.5f)).toPx() - 29.dp.toPx()
+                                (renderedItemW * (progress.value - i + 0.5f)).toPx() - 29.dp.toPx()
                             }
                             val bubbleYPx = with(density) {
                                 (dockH / 2f).toPx() - 10.dp.toPx() - (risePx * eased)

@@ -6,6 +6,8 @@ import com.techkadak.app.ui.UiAuto
 import com.techkadak.app.ui.DesignKind
 import com.techkadak.app.ui.Palette
 import com.techkadak.app.data.ThemeMode
+import com.techkadak.app.data.UserSettings
+import com.techkadak.app.data.uiStudio.UiStudioConfig
 import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -44,5 +46,14 @@ class UiThemeWiringTest {
         assertEquals(DesignKind.YOUTUBE, Palette.of(ThemeMode.YOUTUBE_DARK, Color(0xFFFF0033)).design)
         assertEquals(DesignKind.APP_STORE, Palette.of(ThemeMode.IOS_LIGHT, Color(0xFF007AFF)).design)
         assertEquals(DesignKind.NETFLIX, Palette.of(ThemeMode.NETFLIX_RED, Color(0xFFE50914)).design)
+    }
+
+    @Test
+    fun newInstallAndLegacyDefaultUseTheMintStorefrontAndRaisedDock() {
+        val defaults = UiStudioConfig()
+        assertEquals("19. Mint Fresh", defaults.homePreset)
+        assertEquals("2. Raised Circular Navigation", defaults.navPreset)
+        assertEquals(ThemeMode.MINT_FRESH, UserSettings().theme)
+        assertEquals(DesignKind.STOREFRONT, Palette.of(ThemeMode.MINT_FRESH, Color(0xFF2E9E7B)).design)
     }
 }

@@ -149,7 +149,7 @@ object HomeRegistry {
         HomePreset("16. Light Minimal", CoreHome.MINIMAL, hero = "hidden", chips = false, corner = 20, spacing = 1.4f),
         HomePreset("17. Pastel Dream", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 28, spacing = 1.2f),
         HomePreset("18. Paper & Ink", CoreHome.MAGAZINE, hero = "compact", chips = false, bigType = true, corner = 14, spacing = 1.2f),
-        HomePreset("19. Mint Fresh", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 24, spacing = 1.25f),
+        HomePreset("19. Mint Fresh", CoreHome.MINIMAL, hero = "full", chips = true, corner = 24, spacing = 1.25f),
         HomePreset("20. Lavender Cloud", CoreHome.GLASS, hero = "compact", chips = true, corner = 26, spacing = 1.15f),
         // ── Video-inspired and editorial additions ──
         HomePreset("21. Aurora Flow", CoreHome.GLASS, hero = "full", chips = true, grid = true, corner = 26, spacing = 1.12f, glassOverlay = true, glow = true),
@@ -218,8 +218,8 @@ object NavRegistry {
 
 // ── UI Studio config ─────────────────────────────────────────────────────
 data class UiStudioConfig(
-    val homePreset: String = "01. Google Play Store",
-    val navPreset: String = "1. Floating Pill Navigation",
+    val homePreset: String = "19. Mint Fresh",
+    val navPreset: String = "2. Raised Circular Navigation",
     val appearance: String = AppearanceKind.SIGNATURE_APP.id,
     val palette: String = PalettePreset.NEON_LIME.id,
     val card: String = CardLook.ROUNDED.id,
@@ -247,8 +247,14 @@ object UiStudioPrefs {
 
     fun config(context: Context): Flow<UiStudioConfig> = context.uiStudioDataStore.data.map { p ->
         UiStudioConfig(
-            homePreset = p[K.HOME] ?: "01. Google Play Store",
-            navPreset = p[K.NAV] ?: "1. Floating Pill Navigation",
+            homePreset = when (p[K.HOME]) {
+                null, "01. Google Play Store" -> "19. Mint Fresh"
+                else -> p[K.HOME]!!
+            },
+            navPreset = when (p[K.NAV]) {
+                null, "1. Floating Pill Navigation" -> "2. Raised Circular Navigation"
+                else -> p[K.NAV]!!
+            },
             appearance = p[K.APPEARANCE] ?: AppearanceKind.SIGNATURE_APP.id,
             palette = p[K.PALETTE] ?: PalettePreset.NEON_LIME.id,
             card = p[K.CARD] ?: CardLook.ROUNDED.id,

@@ -50,6 +50,7 @@ val premiumSurfaceShape: Shape
         DesignKind.SPOTIFY -> RoundedCornerShape(20.dp)
         DesignKind.YOUTUBE, DesignKind.NETFLIX -> RoundedCornerShape(10.dp)
         DesignKind.APP_STORE -> RoundedCornerShape(22.dp)
+        DesignKind.STOREFRONT -> RoundedCornerShape(24.dp)
     }
 
 /** v1.10: Retro CRT scanline + pixel flicker overlay (sirf RETRO_PIXEL_ART). */

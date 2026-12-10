@@ -1,3 +1,11 @@
+## [v2.13.6](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.6) - 2026-12-10 - Mint storefront default UI
+
+- Change: new installs and legacy default choices open with the Mint Fresh storefront and raised circular bottom navigation
+- Improve: storefront home adds category icon rail, dark green featured hero and compact horizontal app cards inspired by the supplied reference
+- Improve: mint storefront applies app-wide pale mint surfaces, rounded controls and a dark floating dock with a raised green active item
+- Fix: storefront bottom navigation fits all seven destinations on screen and re-runs its indicator animation when a style is selected
+- Add: regression coverage for the new default home/navigation and storefront design mapping
+
 ## [v2.13.5](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.5) - 2026-12-09 - Brand-wide UI and navigation fix
 
 - Fix: active bottom-navigation indicator now renders behind its icon instead of obscuring it; selected brand gets its own active color

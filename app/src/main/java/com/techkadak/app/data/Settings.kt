@@ -63,7 +63,7 @@ data class SectionPref(val section: HomeSection, val visible: Boolean)
 enum class AutoUpdateMode { OFF, WIFI, ALWAYS }
 
 data class UserSettings(
-    val theme: ThemeMode = ThemeMode.AMOLED,
+    val theme: ThemeMode = ThemeMode.MINT_FRESH,
     /** null = default (Remote Config ka default_accent, warna lime). ARGB. */
     val accent: Long? = null,
     val fontScale: Float = 1f,
@@ -128,7 +128,7 @@ class SettingsStore(context: Context) {
 
     val settings: Flow<UserSettings> = ds.data.map { p ->
         UserSettings(
-            theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.AMOLED,
+            theme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.MINT_FRESH,
             accent = p[K.accent],
             fontScale = (p[K.font] ?: 1f).coerceIn(0.8f, 1.4f),
             cardStyle = p[K.card]?.let { runCatching { CardStyle.valueOf(it) }.getOrNull() } ?: CardStyle.GRID,

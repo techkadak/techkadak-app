@@ -38,7 +38,7 @@ private fun lookDesign(mode: ThemeMode, accent: Color, design: DesignKind, bg: L
     Palette(mode, accent, Color(bg.toInt()), Color(surface.toInt()), Color(surface2.toInt()), Color(line.toInt()), Color(text.toInt()), Color(muted.toInt()), Color(dim.toInt()), design)
 
 /** v1.10: premium design languages — sirf color nahi, poora look (shapes, feel, animations). */
-enum class DesignKind { CLASSIC, RETRO, Y2K, SPOTIFY, YOUTUBE, APP_STORE, NETFLIX }
+enum class DesignKind { CLASSIC, RETRO, Y2K, SPOTIFY, YOUTUBE, APP_STORE, NETFLIX, STOREFRONT }
 
 /** Brand ka default: LIME + BLACK + WHITE. User Settings me theme / colour badal sakta hai. */
 data class Palette(
@@ -73,6 +73,7 @@ data class Palette(
             ThemeMode.BITCHORD_LIGHT -> Color.Black
             // v2.12: branded + classic dev-console default accents
             ThemeMode.SPOTIFY_GREEN -> Color(0xFF1DB954)
+            ThemeMode.MINT_FRESH -> Color(0xFF2E9E7B)
             ThemeMode.DISCORD_DARK -> Color(0xFF5865F2)
             ThemeMode.WHATSAPP_GREEN -> Color(0xFF25D366)
             ThemeMode.NETFLIX_RED -> Color(0xFFE50914)
@@ -124,7 +125,7 @@ data class Palette(
             ThemeMode.FOREST_GREEN -> look(mode, accent, 0xFF013220, 0xFF0C4A2E, 0xFF1F6B45, 0x9998FF98, 0xFFF5F5DC, 0xFFF5F5DC, 0xFF98FF98)
             ThemeMode.ROYAL_GOLD -> look(mode, accent, 0xFF000000, 0xFF1A1608, 0xFF2A2410, 0xFFD4AF37, 0xFFFFFDD0, 0xFFD4AF37, 0xFF9C8145)
             ThemeMode.ROSE_PASTEL -> look(mode, accent, 0xFFFFFFFF, 0xFFFFF0F5, 0xFFE6E6FA, 0xFFC8B6E2, 0xFF000000, 0xFF5B4B63, 0xFF8E7D96)
-            ThemeMode.MINT_FRESH -> look(mode, accent, 0xFFFFFFFF, 0xFFF0FFF8, 0xFF98FF98, 0x66008080, 0xFF0B2E2A, 0xFF2F5E58, 0xFF6B8F8A)
+            ThemeMode.MINT_FRESH -> lookDesign(mode, accent, DesignKind.STOREFRONT, 0xFFF3FBF7, 0xFFFFFFFF, 0xFFE3F3EB, 0xFFD0E8DC, 0xFF102B22, 0xFF49665B, 0xFF789187)
             ThemeMode.PEACH_SOFT -> look(mode, accent, 0xFFFFF5EE, 0xFFFFDAB9, 0xFFFFDAB9, 0x66FF7F50, 0xFF3A1F14, 0xFF7A4A3A, 0xFFB08070)
             ThemeMode.CYBERPUNK -> look(mode, accent, 0xFF000000, 0xFF0A0A14, 0xFF1A0A1F, 0x8800F0FF, 0xFFFFFFFF, 0xFF00F0FF, 0xFFFF10F0)
             ThemeMode.RETRO_TERMINAL -> look(mode, accent, 0xFF000000, 0xFF0A120A, 0xFF0F1F0F, 0x6639FF14, 0xFF39FF14, 0xFF2BB30F, 0xFF1E7A0C)
@@ -301,6 +302,11 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
             medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
             extraLarge = RoundedCornerShape(28.dp),
         )
+        DesignKind.STOREFRONT -> Shapes(
+            extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp),
+            medium = RoundedCornerShape(18.dp), large = RoundedCornerShape(24.dp),
+            extraLarge = RoundedCornerShape(30.dp),
+        )
         else -> Shapes()
     }
     val themeTypography = when (p.design) {
@@ -317,6 +323,10 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
         DesignKind.NETFLIX -> type.copy(
             headlineLarge = type.headlineLarge.copy(fontSize = 34.sp, lineHeight = 39.sp),
             headlineMedium = type.headlineMedium.copy(fontSize = 26.sp, lineHeight = 31.sp),
+        )
+        DesignKind.STOREFRONT -> type.copy(
+            headlineLarge = type.headlineLarge.copy(fontFamily = Body, fontSize = 28.sp),
+            headlineMedium = type.headlineMedium.copy(fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 23.sp),
         )
         else -> type
     }
