@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Tech Kadak</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.admin-wrap{max-width:880px;margin:0 auto;padding:34px 16px 80px}
+.admin-card{background:var(--panel);border:1.5px solid var(--line-soft);border-radius:26px;padding:30px 24px;margin-bottom:20px}
+.admin-logo{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--lime);box-shadow:var(--glow);display:block;margin:0 auto 16px}
+.admin-card h1{text-align:center;font-size:28px;font-weight:900}
+.admin-card .sub{text-align:center;color:var(--muted);margin:6px 0 22px;font-weight:600}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:800;margin-bottom:7px;font-size:14px}
+.field input{width:100%;background:var(--bg2);border:1.5px solid var(--line);border-radius:14px;color:var(--text);
+  padding:14px 16px;font-size:16px;outline:none;font-family:inherit}
+.field input:focus{border-color:var(--lime);box-shadow:var(--glow)}
+.admin-card .btn{width:100%;justify-content:center}
+.err{color:#ff5b7f;font-weight:800;text-align:center;margin-top:12px;min-height:22px}
+.note{background:var(--bg2);border:1.5px solid var(--lime-dark);border-radius:16px;padding:15px 18px;color:var(--muted);margin-top:18px;font-size:14px}
+.note b{color:var(--lime)}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.dash-tile{background:var(--card);border:1.5px solid var(--line-soft);border-radius:20px;padding:20px;display:block;transition:.2s}
+.dash-tile:hover{border-color:var(--lime);transform:translateY(-3px);box-shadow:var(--glow)}
+.dash-tile .t-ic{font-size:34px}
+.dash-tile b{display:block;font-size:18px;margin:8px 0 4px}
+.dash-tile small{color:var(--faint);font-weight:600}
+.stat-row{display:flex;gap:26px;flex-wrap:wrap}
+.stat-row b{font-size:30px;color:var(--lime);display:block}
+.stat-row small{color:var(--faint);font-weight:800;text-transform:uppercase;font-size:11.5px;letter-spacing:.6px}
+code{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px;word-break:break-all}
+ol.steps-list{margin:10px 0 0 20px;color:var(--muted);display:grid;gap:8px;font-weight:550}
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+
+<!-- LOGIN / SETUP -->
+<section class="admin-card" id="loginCard">
+  <img class="admin-logo" data-logo alt="Tech Kadak logo">
+  <h1>🔐 Tech Kadak Admin</h1>
+  <p class="sub" id="loginSub">Rohit Saini ke liye — Gmail ID aur password daalo</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">Gmail ID</label>
+      <input id="email" type="email" placeholder="tumhari@gmail.com" autocomplete="username" required></div>
+    <div class="field"><label for="pass">Password</label>
+      <input id="pass" type="password" placeholder="••••••••" autocomplete="current-password" required></div>
+    <div class="field" id="pass2Wrap" style="display:none"><label for="pass2">Password dobara likho</label>
+      <input id="pass2" type="password" placeholder="••••••••" autocomplete="new-password"></div>
+    <button class="btn big" type="submit" id="loginBtn">Panel Kholo →</button>
+    <p class="err" id="err"></p>
+  </form>
+  <div class="note"><b>Sach wali baat:</b> Ye website GitHub Pages par hai jo static hoti hai — isliye ye login sirf isi browser mein kaam karta hai aur asli suraksha nahi hai. Password code mein kahin saaf nahi likha hai; pehli baar jo Gmail + password set karoge, uska sirf hash (scrambled roop) isi browser mein save hoga. Asli traffic dekhne ke liye neeche wala Google Analytics wala step karna hoga.</div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dash" style="display:none">
+  <div class="admin-card">
+    <img class="admin-logo" data-logo alt="Tech Kadak logo">
+    <h1>👑 Welcome, Rohit Saini</h1>
+    <p class="sub">Tech Kadak ka control room — traffic, earning aur website sab yahan se</p>
+    <div class="stat-row">
+      <div><b id="statApps">0</b><small>Website Par Apps</small></div>
+      <div><b id="statNews">0</b><small>Articles</small></div>
+      <div><b id="statFavs">0</b><small>Is Browser Ke Favorites</small></div>
+      <div><b id="statVisits">0</b><small>Is Browser Se Visits</small></div>
+    </div>
+    <div class="note"><b>Traffic ke baare mein sach:</b> Upar wala "visits" sirf isi browser ki ginti hai. Poori duniya se kitne log aaye, ye dekhne ke liye Google Analytics jodna padega — uska setup neeche diya hai, 5 minute lagega. Uske baad asli traffic Analytics dashboard mein dikhega.</div>
+  </div>
+
+  <div class="admin-card">
+    <h2 style="margin-bottom:16px">📊 Traffic &amp; Earning Dashboard</h2>
+    <div class="dash-grid">
+      <a class="dash-tile" href="https://analytics.google.com/" target="_blank" rel="noopener">
+        <span class="t-ic">📈</span><b>Google Analytics</b><small>Kitne log aaye, kahan se aaye, kaun sa app dekha</small></a>
+      <a class="dash-tile" href="https://search.google.com/search-console" target="_blank" rel="noopener">
+        <span class="t-ic">🔍</span><b>Google Search Console</b><small>Google search mein naam/website kaisa dikh raha hai</small></a>
+      <a class="dash-tile" href="https://adsense.google.com/" target="_blank" rel="noopener">
+        <span class="t-ic">💰</span><b>Google AdSense</b><small>Ads se earning — approval ke baad yahan dikhegi</small></a>
+      <a class="dash-tile" href="https://github.com/techkadak" target="_blank" rel="noopener">
+        <span class="t-ic">🐙</span><b>GitHub</b><small>Website aur apps ka code yahi rehta hai</small></a>
+      <a class="dash-tile" href="https://www.instagram.com/techkadak/" target="_blank" rel="noopener">
+        <span class="t-ic">📸</span><b>Instagram @techkadak</b><small>Followers aur post ki reach</small></a>
+      <a class="dash-tile" href="https://t.me/techkadak" target="_blank" rel="noopener">
+        <span class="t-ic">✈️</span><b>Telegram @techkadak</b><small>Channel members aur views</small></a>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <h2 style="margin-bottom:6px">🚀 Asli Traffic Chalu Karo (ek baar ka kaam)</h2>
+    <ol class="steps-list">
+      <li><a href="https://analytics.google.com/" target="_blank" rel="noopener" style="color:var(--lime);font-weight:800">analytics.google.com</a> par apni Gmail se login karo aur website <code>techkadak.github.io</code> ke liye property banao.</li>
+      <li>Wahan se <b>Measurement ID</b> milegi, aisi dikhti hai: <code>G-XXXXXXXXXX</code></li>
+      <li>Wo ID Meeku ko bhej do — woh website mein laga degi. Ya khud <code>index.html</code> ke head mein Analytics script jod do.</li>
+      <li>Phir <a href="https://search.google.com/search-console" target="_blank" rel="noopener" style="color:var(--lime);font-weight:800">Search Console</a> mein website add karke sitemap <code>sitemap.xml</code> submit karo — isse Google par "Rohit Saini Tech Kadak" jaldi aayega.</li>
+      <li>Traffic badhne par <a href="https://adsense.google.com/" target="_blank" rel="noopener" style="color:var(--lime);font-weight:800">AdSense</a> ke liye apply karo; website mein ad ki 4 jagah pehle se taiyaar hain.</li>
+    </ol>
+  </div>
+
+  <div class="admin-card">
+    <h2 style="margin-bottom:16px">⚙️ Panel Settings</h2>
+    <div class="dash-grid">
+      <a class="dash-tile" href="index.html"><span class="t-ic">🌐</span><b>Website Dekho</b><small>Live website kholo</small></a>
+      <button class="dash-tile" id="resetBtn" style="text-align:left;cursor:pointer;font-family:inherit;color:var(--text)">
+        <span class="t-ic">🔑</span><b>Password Reset</b><small>Is browser ka login hatao aur naya set karo</small></button>
+      <button class="dash-tile" id="logoutBtn" style="text-align:left;cursor:pointer;font-family:inherit;color:var(--text)">
+        <span class="t-ic">🚪</span><b>Logout</b><small>Panel band karo</small></button>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="assets.js"></script>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+if(window.TK_LOGO) document.querySelectorAll('[data-logo]').forEach(i=>i.src=window.TK_LOGO);
+if(window.TK_FAVICON){const l=document.createElement('link');l.rel='icon';l.href=window.TK_FAVICON;document.head.appendChild(l);}
+/* visits ginti sirf isi browser ki hai */
+try{const v=(+localStorage.getItem('tk-visits')||0)+1;localStorage.setItem('tk-visits',v);}catch(e){}
+async function hash(text){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('techkadak::'+text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const saved=()=>{try{return JSON.parse(localStorage.getItem('tk-admin')||'null')}catch(e){return null}};
+const isSetup=!saved();
+if(isSetup){
+  $('#loginSub').textContent='Pehli baar setup: apni Gmail ID aur ek password set karo';
+  $('#pass2Wrap').style.display='block';
+  $('#loginBtn').textContent='Set Karo Aur Panel Kholo →';
+}
+function showDash(){
+  $('#loginCard').style.display='none'; $('#dash').style.display='block';
+  $('#statApps').textContent=(window.TK_APPS||[]).length;
+  $('#statNews').textContent=(window.TK_NEWS||[]).length;
+  try{$('#statFavs').textContent=JSON.parse(localStorage.getItem('tk-favs')||'[]').length;
+      $('#statVisits').textContent=localStorage.getItem('tk-visits')||0;}catch(e){}
+  sessionStorage.setItem('tk-admin-in','1');
+}
+if(sessionStorage.getItem('tk-admin-in')&&saved()) showDash();
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('#email').value.trim().toLowerCase(), pass=$('#pass').value, err=$('#err');
+  err.textContent='';
+  if(pass.length<6){err.textContent='Password kam se kam 6 akshar ka rakho.';return;}
+  const h=await hash(email+'::'+pass);
+  if(isSetup){
+    if(pass!==$('#pass2').value){err.textContent='Dono password ek jaise nahi hain.';return;}
+    localStorage.setItem('tk-admin',JSON.stringify({email,hash:h}));
+    showDash();
+  }else{
+    const s=saved();
+    if(email===s.email&&h===s.hash) showDash();
+    else err.textContent='Gmail ID ya password galat hai. Dobara try karo.';
+  }
+});
+$('#logoutBtn').onclick=()=>{sessionStorage.removeItem('tk-admin-in');location.reload();};
+$('#resetBtn').onclick=()=>{
+  if(confirm('Is browser ka admin login hat jayega aur naya set karna padega. Pakka?')){
+    localStorage.removeItem('tk-admin');sessionStorage.removeItem('tk-admin-in');location.reload();
+  }
+};
+</script>
+</body></html>
