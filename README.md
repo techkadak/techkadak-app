@@ -13,7 +13,7 @@
 
 **Free and open-source apps, one official link each. Install, open and update them from one app.**
 
-[Website](https://techkadak.github.io) · [Instagram](https://www.instagram.com/techkadak/) · [YouTube](https://www.youtube.com/channel/UCpxdwzHB-66cPyssRH5IaTA) · [Telegram](https://t.me/techkadak)
+[Website](https://techkadak.co.in) · [Instagram](https://www.instagram.com/techkadak/) · [YouTube](https://www.youtube.com/channel/UCpxdwzHB-66cPyssRH5IaTA) · [Telegram](https://t.me/techkadak)
 
 </div>
 
@@ -104,7 +104,7 @@ No. Login (Google, email or phone) is optional. You need it only to write review
 
 <details>
 <summary><b>Is it safe to install?</b></summary>
-Download only from this page or from <a href="https://techkadak.github.io">techkadak.github.io</a>. Every release is signed with the same key. You can check the SHA-256 and the signing certificate, see <a href="docs/VERIFY.md">docs/VERIFY.md</a>. The app also warns you if it is a modified copy.
+Download only from this page or from <a href="https://techkadak.co.in">techkadak.co.in</a>. Every release is signed with the same key. You can check the SHA-256 and the signing certificate, see <a href="docs/VERIFY.md">docs/VERIFY.md</a>. The app also warns you if it is a modified copy.
 </details>
 
 <details>
@@ -132,7 +132,7 @@ There is a separate unsigned iOS build in <a href="https://github.com/techkadak/
 - Telegram: [t.me/techkadak](https://t.me/techkadak) (app requests, bug reports)
 - Instagram: [@techkadak](https://www.instagram.com/techkadak/)
 - YouTube: [Tech Kadak](https://www.youtube.com/channel/UCpxdwzHB-66cPyssRH5IaTA)
-- Website: [techkadak.github.io](https://techkadak.github.io)
+- Website: [techkadak.co.in](https://techkadak.co.in)
 - Guidelines: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 👤 Credits
