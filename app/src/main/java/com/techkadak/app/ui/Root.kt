@@ -102,244 +102,161 @@ fun runUiStudioSave(vm: MainViewModel, c: UiStudioConfig) {
 }
 private enum class Overlay { Login, Verify, Phone }
 
+/**
+ * v2.14.0: 10 iOS glass navigation bars (purane 32 hata diye).
+ * Frosted translucent surface + bright rim + upar highlight = glass feel
+ * (asli backdrop blur Compose me bina library ke nahi hota, ye usi ka saaf approximation hai).
+ * Har preset: tint/alpha/indicator/center-search/duo alag — Settings se live badalta hai.
+ */
 @Composable
 fun BottomBar(tab: TabId, newCount: Int, favCount: Int = 0, onTab: (TabId) -> Unit) {
-    // ── Premium curved floating dock: scrollable, raised circular active bubble ──
-    val density = LocalDensity.current
-    val listState = rememberLazyListState()
-    val progress = remember { Animatable(tab.ordinal.toFloat()) }
-    val selectedOrdinal = tab.ordinal
-
-    // Theme-aware colors per spec
-    val isLight = Tk.palette.isLight
-    val dockColor = when (Tk.palette.design) {
-        DesignKind.STOREFRONT -> Color(0xFF10251E)
-        DesignKind.EDITORIAL -> Color(0xFFFAF7EF)
-        else -> if (isLight) Color.White else Color(0xFF191919)
-    }
-    val dockBorder = if (Tk.palette.design == DesignKind.EDITORIAL) Color(0xFFDED6C8) else if (isLight) Color(0xFFE5E5EA) else Color(0xFF303030)
-    val bubbleColor = when (Tk.palette.design) {
-        DesignKind.SPOTIFY -> Tk.Lime
-        DesignKind.YOUTUBE, DesignKind.NETFLIX -> Tk.palette.accent
-        DesignKind.APP_STORE -> Color(0xFF007AFF)
-        DesignKind.STOREFRONT -> Tk.Lime
-        DesignKind.EDITORIAL -> Tk.Lime
-        else -> if (isLight) Color(0xFF171717) else Color.White
-    }
-    val bubbleIcon = when (Tk.palette.design) {
-        DesignKind.SPOTIFY -> Color(0xFF071B0D)
-        DesignKind.YOUTUBE, DesignKind.NETFLIX, DesignKind.APP_STORE -> Color.White
-        DesignKind.STOREFRONT -> Color(0xFF10251E)
-        DesignKind.EDITORIAL -> Tk.OnLime
-        else -> if (isLight) Color.White else Color(0xFF111111)
-    }
-    val inactiveIcon = if (Tk.palette.design == DesignKind.EDITORIAL) Color(0xFF5E5A52) else if (isLight) Color(0xFF777777) else Color(0xFFA0A0A0)
-    val labelColor = if (Tk.palette.design == DesignKind.EDITORIAL) Color(0xFF756F64) else if (isLight) Color(0xFF666666) else Color(0xFFB0B0B0)
-    val selectedLabel = if (Tk.palette.design == DesignKind.EDITORIAL) Tk.Lime else if (isLight) Color(0xFF111111) else Color.White
-
+    val preset = NavRegistry.byName(LocalUiStudio.current.navPreset)
     val haptics = LocalHapticFeedback.current
-    val uiNav = NavRegistry.byName(LocalUiStudio.current.navPreset)
-    val showLabels = uiNav.labels
-    val editorial = Tk.palette.design == DesignKind.EDITORIAL
-    val navGlow = uiNav.glow && !editorial
-    val navGlass = uiNav.engine.id.contains("glass") || uiNav.engine.id.contains("island") || uiNav.engine.id.contains("dock")
-    val navLine = uiNav.engine.id.contains("slide") || uiNav.engine.id == "material" || uiNav.engine.id == "wave" || Tk.palette.design == DesignKind.EDITORIAL
-    val navMorph = uiNav.engine.id == "morph"
-    val navElastic = uiNav.engine.id == "elastic"
-    val navBubble = uiNav.bubble
-    val navIsland = uiNav.engine.id == "island"
-    val navCapsule = uiNav.engine.id == "capsule"
-    val navWave = uiNav.engine.id == "wave"
-    val compactDock = Tk.palette.design == DesignKind.STOREFRONT || editorial
-    val itemW = 72.dp
-    val dockH = uiNav.height.coerceIn(64, 104).dp
-    val bubbleRise = if (navBubble) 20.dp else 0.dp
-    val dockShape = when {
-        Tk.palette.design == DesignKind.EDITORIAL -> RoundedCornerShape(22.dp)
-        navCapsule -> CircleShape
-        navWave -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 10.dp, bottomEnd = 10.dp)
-        uiNav.engine.id == "material" -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
-        navIsland -> RoundedCornerShape(28.dp)
-        else -> RoundedCornerShape(46.dp)
+    val isLight = Tk.palette.isLight
+    // Glass tint: preset ka apna rang, warna theme ke hisaab se safed/kala frosted
+    val tintBase = preset.tint?.let { Color(it.toInt()) }
+        ?: if (isLight) Color.White else Color(0xFF1C1C22)
+    val glassColor = tintBase.copy(alpha = preset.alpha)
+    val rimColor = if (preset.glow) Tk.Lime.copy(alpha = 0.65f)
+        else if (isLight) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.28f)
+    val darkGlass = preset.tint != null && preset.tint != 0xFFFFFFFFL
+    val inactiveIcon = when {
+        darkGlass -> Color.White.copy(alpha = 0.62f)
+        isLight -> Color(0xFF6E6E73)
+        else -> Color.White.copy(alpha = 0.62f)
     }
-    val dockModifier = if (navIsland) Modifier.fillMaxWidth(0.88f).height(dockH)
-        else Modifier.fillMaxWidth().height(dockH)
+    val activeIcon = when {
+        preset.indicator == "dot" -> Tk.Lime
+        darkGlass -> Color.White
+        isLight -> Color(0xFF111111)
+        else -> Color.White
+    }
+    val labelColor = inactiveIcon
+    val barH = preset.height.dp
+    val shape = if (preset.fullWidth) RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+        else RoundedCornerShape(999.dp)
 
-    LaunchedEffect(selectedOrdinal, uiNav.name, compactDock) {
-        progress.animateTo(
-            selectedOrdinal.toFloat(),
-            animationSpec = if (navElastic) spring(dampingRatio = 0.35f, stiffness = 220f)
-                else spring(dampingRatio = 0.55f, stiffness = 300f)
-        )
-        if (compactDock) {
-            runCatching { listState.scrollToItem(0) }
-        } else {
-            // Auto-center the selected item when it's outside the visible area
-            val itemWpx = with(density) { itemW.toPx() }
-            val vp = listState.layoutInfo.viewportSize.width.toFloat()
-            if (vp > 0f) {
-                val centerOffset = -(vp / 2f - itemWpx / 2f)
-                runCatching { listState.animateScrollToItem(selectedOrdinal, centerOffset.toInt()) }
+    @Composable
+    fun GlassSurface(modifier: Modifier, content: @Composable () -> Unit) {
+        Surface(
+            color = glassColor, shape = shape,
+            border = BorderStroke(if (preset.glow) 1.5.dp else 1.dp, rimColor),
+            shadowElevation = if (preset.glow) 18.dp else 12.dp,
+            modifier = modifier,
+        ) {
+            Box {
+                // Upar wali specular highlight — glass ki chamak
+                Box(
+                    Modifier.fillMaxWidth().height(barH * 0.45f)
+                        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (isLight && !darkGlass) 0.35f else 0.16f), Color.Transparent)))
+                )
+                content()
             }
         }
     }
 
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = if (navCapsule) 0.dp else 12.dp, vertical = 8.dp),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        val barW = maxWidth
-        val dockInset = if (compactDock) 30.dp else 4.dp
-        val renderedItemW = if (compactDock) (maxWidth - dockInset * 2f) / TabId.entries.size.toFloat() else itemW
-
-        Surface(
-            color = if (navGlass) dockColor.copy(alpha = 0.62f) else dockColor,
-            shape = dockShape,
-            border = BorderStroke(if (navGlow) 1.5.dp else 1.dp, if (navGlow) bubbleColor.copy(alpha = 0.5f) else dockBorder),
-            shadowElevation = if (editorial) 1.dp else if (navGlow) 22.dp else 14.dp,
-            modifier = dockModifier
+    @Composable
+    fun TabItem(t: TabId, modifier: Modifier) {
+        val selected = t == tab
+        val scale by androidx.compose.animation.core.animateFloatAsState(if (selected) 1.12f else 1f, label = "navScale")
+        val isCenter = preset.centerSearch && t == TabId.Search
+        val showLabel = preset.labels && (!preset.selectedLabelOnly || selected) && !isCenter
+        Box(
+            modifier = modifier.height(barH).clickable {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress); onTab(t)
+            },
+            contentAlignment = Alignment.Center,
         ) {
-            Box {
-                // Subtle upper-edge highlight for the curved premium feel
-                Box(
-                    Modifier.fillMaxWidth().height(28.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    if (isLight) Color.Black.copy(alpha = 0.04f) else Color.White.copy(alpha = 0.06f),
-                                    Color.Transparent
-                                )
-                            )
-                        )
+            // Selected indicator
+            when (preset.indicator) {
+                "bubble" -> if (selected) Box(
+                    Modifier.size(56.dp).clip(CircleShape)
+                        .background(Color.White.copy(alpha = if (isLight) 0.55f else 0.22f))
+                        .border(1.5.dp, Color.White.copy(alpha = 0.75f), CircleShape)
                 )
-                LazyRow(
-                    state = listState,
-                    contentPadding = PaddingValues(horizontal = dockInset),
-                    modifier = Modifier.fillMaxSize()
+                "expand" -> if (selected) Box(
+                    Modifier.fillMaxWidth(0.92f).height(44.dp).clip(RoundedCornerShape(999.dp))
+                        .background(Tk.Lime.copy(alpha = 0.22f)).border(1.dp, Tk.Lime.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
+                )
+                "dot" -> if (selected) Box(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp).size(6.dp).clip(CircleShape).background(Tk.Lime)
+                )
+                else -> if (selected && !isCenter) Box(
+                    Modifier.fillMaxWidth(0.86f).height(46.dp).clip(RoundedCornerShape(999.dp))
+                        .background(if (isLight && !darkGlass) Color(0xFF111111) else Color.White.copy(alpha = 0.24f))
+                        .border(1.dp, Color.White.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
+                )
+            }
+            if (isCenter) {
+                // Beech me bada glass search button, thoda upar utha hua
+                Box(
+                    Modifier.offset(y = (-10).dp).size(58.dp).clip(CircleShape)
+                        .background(if (selected) Tk.Lime else glassColor)
+                        .border(1.5.dp, rimColor, CircleShape),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    items(TabId.entries.size) { idx ->
-                        val t = TabId.entries[idx]
-                        val i = idx.toFloat()
-                        val closeness = (1f - minOf(1f, kotlin.math.abs(progress.value - i))).coerceIn(0f, 1f)
-                        val eased = closeness * closeness * (3f - 2f * closeness)
-                        val risePx = with(density) { bubbleRise.toPx() }
-                        val iconScale = 0.9f + 0.28f * eased
-                        val iconAlpha = 0.72f + 0.28f * eased
-                        val labelAlpha = 0.68f + 0.32f * eased
-                        val showItemLabel = if (compactDock) eased > 0.6f else showLabels
-                        val iconColor = if (eased > 0.6f) bubbleIcon else inactiveIcon
-                        val borderColor = if (eased > 0.6f) bubbleColor.copy(alpha = 0.9f) else dockBorder
+                    Icon(t.on, t.label, tint = if (selected) Tk.OnLime else activeIcon, modifier = Modifier.size(27.dp))
+                }
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+                ) {
+                    BadgedBox(badge = {
+                        if (t == TabId.Home && newCount > 0)
+                            Badge(containerColor = Color(0xFFFA2D48), contentColor = Color.White) { Text("$newCount") }
+                    }) {
+                        Icon(
+                            if (selected) t.on else t.off, t.label,
+                            tint = if (selected) (if (preset.indicator == "pill" && isLight && !darkGlass) Color.White else activeIcon) else inactiveIcon,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                    if (showLabel) {
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            t.label, fontSize = 9.sp, maxLines = 1, softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                            color = if (selected) (if (preset.indicator == "pill" && isLight && !darkGlass) Color.White else activeIcon) else labelColor,
+                        )
+                    }
+                }
+            }
+        }
+    }
 
-                        Box(
-                            modifier = Modifier
-                                .width(renderedItemW)
-                                .height(dockH)
-                                .clickable {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onTab(t)
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier
-                                    .graphicsLayer {
-                                        translationY = -risePx * eased
-                                        scaleX = iconScale
-                                        scaleY = iconScale
-                                        alpha = iconAlpha
-                                    }
-                            ) {
-                                BadgedBox(badge = {
-                                    if (t == TabId.Home && newCount > 0)
-                                        Badge(containerColor = Color(0xFFFA2D48), contentColor = Color.White) { Text("$newCount") }
-                                }) {
-                                    Icon(
-                                        if (t == tab) t.on else t.off,
-                                        t.label,
-                                        tint = iconColor,
-                                        modifier = Modifier.size(if (compactDock) 23.dp else 26.dp)
-                                    )
-                                }
-                                if (showItemLabel) {
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        t.label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = if (compactDock) 9.sp else 11.sp,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-                                        color = if (eased > 0.6f) selectedLabel else labelColor,
-                                        modifier = Modifier.alpha(labelAlpha)
-                                    )
-                                }
-                            }
-
-                            // Raised circular active bubble (54–62dp)
-                            val bubbleXPx = with(density) {
-                                (renderedItemW * (progress.value - i + 0.5f)).toPx() - 29.dp.toPx()
-                            }
-                            val bubbleYPx = with(density) {
-                                (dockH / 2f).toPx() - 10.dp.toPx() - (risePx * eased)
-                            }
-                            if (navLine) {
-                                Box(
-                                    modifier = Modifier
-                                        .zIndex(-1f)
-                                        .width(if (navWave) 38.dp else 30.dp).height(if (navWave) 5.dp else 4.dp)
-                                        .graphicsLayer {
-                                            translationX = bubbleXPx + 14.dp.toPx()
-                                            translationY = bubbleYPx + 26.dp.toPx()
-                                            alpha = 0.2f + 0.8f * eased
-                                        }
-                                        .background(bubbleColor, RoundedCornerShape(99.dp))
-                                )
-                            } else if (navBubble) {
-                                val bubbleShape = if (navMorph) RoundedCornerShape(14.dp) else CircleShape
-                                Box(
-                                    modifier = Modifier
-                                        .zIndex(-1f)
-                                        .size(58.dp)
-                                        .graphicsLayer {
-                                            translationX = bubbleXPx
-                                            translationY = bubbleYPx
-                                            scaleX = 0.82f + 0.18f * eased
-                                            scaleY = 0.82f + 0.18f * eased
-                                            alpha = 0.2f + 0.8f * eased
-                                        }
-                                        .background(bubbleColor, bubbleShape)
-                                        .border(1.5.dp, borderColor, bubbleShape)
-                                )
-                            } else {
-                                val indicatorShape = when (uiNav.engine.id) {
-                                    "pill", "expand", "dock", "capsule", "sig_nav" -> RoundedCornerShape(18.dp)
-                                    else -> RoundedCornerShape(12.dp)
-                                }
-                                val indicatorWidth = if (uiNav.engine.id == "expand") 58.dp else 48.dp
-                                Box(
-                                    modifier = Modifier
-                                        .zIndex(-1f)
-                                        .width(indicatorWidth)
-                                        .height(38.dp)
-                                        .graphicsLayer {
-                                            translationX = bubbleXPx + (58.dp.toPx() - indicatorWidth.toPx()) / 2f
-                                            translationY = bubbleYPx + 8.dp.toPx()
-                                            scaleX = 0.78f + 0.22f * eased
-                                            scaleY = 0.78f + 0.22f * eased
-                                            alpha = 0.16f + 0.84f * eased
-                                        }
-                                        .background(
-                                            if (navGlow) bubbleColor.copy(alpha = 0.18f) else bubbleColor.copy(alpha = 0.9f),
-                                            indicatorShape
-                                        )
-                                        .border(if (navGlow) 1.dp else 0.dp, borderColor.copy(alpha = 0.8f), indicatorShape)
-                                )
-                            }
-                        }
+    Box(
+        Modifier.fillMaxWidth().navigationBarsPadding()
+            .padding(horizontal = if (preset.fullWidth) 0.dp else 14.dp, vertical = if (preset.fullWidth) 0.dp else 10.dp),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        if (preset.duo) {
+            // iOS 26 style: main capsule (Search chhod ke) + alag search island
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
+                GlassSurface(Modifier.weight(1f).height(barH)) {
+                    Row(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
+                        TabId.entries.filter { it != TabId.Search }.forEach { t -> TabItem(t, Modifier.weight(1f)) }
+                    }
+                }
+                Surface(
+                    color = if (tab == TabId.Search) Tk.Lime else glassColor, shape = CircleShape,
+                    border = BorderStroke(1.dp, rimColor), shadowElevation = 12.dp,
+                    modifier = Modifier.size(barH).clickable {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress); onTab(TabId.Search)
+                    },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(TabId.Search.on, TabId.Search.label, tint = if (tab == TabId.Search) Tk.OnLime else activeIcon, modifier = Modifier.size(26.dp))
+                    }
+                }
+            }
+        } else {
+            GlassSurface(Modifier.fillMaxWidth().height(barH)) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 6.dp)) {
+                    TabId.entries.forEach { t ->
+                        // Expanding label: selected tab zyada jagah leta hai
+                        val w = if (preset.selectedLabelOnly && t == tab) 1.7f else 1f
+                        TabItem(t, Modifier.weight(w))
                     }
                 }
             }
@@ -574,7 +491,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                                 },
                                 onUiNav = { name -> runUiStudioSave(vm, curCfg.copy(navPreset = name)) },
                                 onCardAnim = { vm.setCardAnim(it) },
-                            onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
+                            onTheme = { vm.setTheme(it); runUiStudioSave(vm, curCfg.copy(homePreset = it.en)) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
                             onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },
                             onClearCache = { cb -> vm.clearCache(cb) },

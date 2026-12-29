@@ -17,53 +17,70 @@ import org.junit.Test
 
 class UiThemeWiringTest {
     @Test
-    fun allGalleryThemesResolveToDistinctRealPalettes() {
+    fun exactlyTenProfessionalThemesResolveToDistinctRealPalettes() {
         val themes = HomeRegistry.presets
-        assertEquals(6, themes.size)
-        assertEquals(6, themes.map { it.name }.distinct().size)
-        assertEquals(6, themes.map { UiAuto.themeAccent(it.name) }.distinct().size)
+        assertEquals(10, themes.size)
+        assertEquals(10, ThemeMode.entries.size)
+        assertEquals(10, themes.map { it.name }.distinct().size)
+        assertEquals(10, themes.map { UiAuto.themeAccent(it.name) }.distinct().size)
+        assertEquals(10, themes.map { UiAuto.themeMode(it.name) }.distinct().size)
         themes.forEach { preset ->
             assertNotNull("${preset.name} must have a visible accent", UiAuto.themeAccent(preset.name))
+            // Home preset ka naam ThemeMode ke naam se match kare (Settings sync ke liye)
+            assertEquals(preset.name, UiAuto.themeMode(preset.name).en)
         }
     }
 
     @Test
-    fun allNavigationChoicesPersistAsKnownDistinctPresets() {
+    fun exactlyTenGlassNavigationBarsPersistAsKnownDistinctPresets() {
         val styles = NavRegistry.presets
-        assertEquals(32, styles.size)
-        assertEquals(32, styles.map { it.name }.distinct().size)
+        assertEquals(10, styles.size)
+        assertEquals(10, styles.map { it.name }.distinct().size)
         assertTrue(styles.all { it.height in 64..104 })
+        assertTrue(styles.all { it.alpha in 0.3f..0.75f })
         assertTrue(styles.any { !it.labels })
         assertTrue(styles.any { it.bubble })
         assertTrue(styles.any { it.glow })
+        assertTrue(styles.any { it.centerSearch })
+        assertTrue(styles.any { it.duo })
+        assertTrue(styles.any { it.fullWidth })
+        assertTrue(styles.any { it.selectedLabelOnly })
+        assertEquals(
+            setOf("pill", "bubble", "dot", "expand"),
+            styles.map { it.indicator }.toSet(),
+        )
+        // Purana naam save ho toh default par fallback
+        assertEquals(styles.first(), NavRegistry.byName("13. Dynamic Sliding Indicator"))
+        assertEquals(HomeRegistry.presets.first(), HomeRegistry.byName("Bloom Paper"))
     }
 
     @Test
     fun brandedSelectionsChangeTheGlobalDesignLanguageNotOnlyTheAccent() {
-        val themes = HomeRegistry.presets
-        assertEquals(ThemeMode.BLOOM_PAPER, UiAuto.themeMode("Bloom Paper"))
-        assertEquals(ThemeMode.BOTANICAL_JOURNAL, UiAuto.themeMode("Botanical Journal"))
-        assertEquals(ThemeMode.ROSE_EDITORIAL, UiAuto.themeMode("Rose Editorial"))
-        assertEquals(ThemeMode.MINIMAL_IVORY, UiAuto.themeMode("Minimal Ivory"))
-        assertEquals(ThemeMode.VINTAGE_NOTEBOOK, UiAuto.themeMode("Vintage Notebook"))
-        assertEquals(ThemeMode.FOREST_JOURNAL, UiAuto.themeMode("Forest Journal"))
-        assertEquals(6, themes.map { UiAuto.themeMode(it.name) }.distinct().size)
-        assertEquals(6, ThemeMode.JOURNAL_THEMES.size)
-        themes.forEach { preset ->
-            val palette = Palette.of(UiAuto.themeMode(preset.name), Color(UiAuto.themeAccent(preset.name)!!.toInt()))
-            assertEquals(DesignKind.EDITORIAL, palette.design)
-            assertTrue(palette.isLight)
-        }
-        assertEquals(DesignKind.EDITORIAL, Palette.of(ThemeMode.BLOOM_PAPER, Color(0xFFE98BB0)).design)
+        assertEquals(ThemeMode.APP_STORE_LIGHT, UiAuto.themeMode("App Store Light"))
+        assertEquals(ThemeMode.NETFLIX_DARK, UiAuto.themeMode("Netflix Dark"))
+        assertEquals(ThemeMode.PLAY_STORE_CLEAN, UiAuto.themeMode("Play Store Clean"))
+        assertEquals(ThemeMode.IOS_GLASS, UiAuto.themeMode("iOS Glass"))
+        assertEquals(ThemeMode.SPOTIFY_BLACK_GREEN, UiAuto.themeMode("Spotify Black-Green"))
+        assertEquals(ThemeMode.YOUTUBE_DARK, UiAuto.themeMode("YouTube Dark"))
+        assertEquals(ThemeMode.PRIME_VIDEO, UiAuto.themeMode("Prime Video"))
+        assertEquals(ThemeMode.DISNEY_HOTSTAR, UiAuto.themeMode("Disney Hotstar"))
+        assertEquals(ThemeMode.APPLE_MUSIC, UiAuto.themeMode("Apple Music"))
+        assertEquals(ThemeMode.MATERIAL_YOU, UiAuto.themeMode("Material You"))
+        assertEquals(DesignKind.APP_STORE, Palette.of(ThemeMode.APP_STORE_LIGHT, Color(0xFF007AFF)).design)
+        assertEquals(DesignKind.NETFLIX, Palette.of(ThemeMode.NETFLIX_DARK, Color(0xFFE50914)).design)
+        assertEquals(DesignKind.SPOTIFY, Palette.of(ThemeMode.SPOTIFY_BLACK_GREEN, Color(0xFF1ED760)).design)
+        assertEquals(DesignKind.YOUTUBE, Palette.of(ThemeMode.YOUTUBE_DARK, Color(0xFFFF0033)).design)
+        assertTrue(Palette.of(ThemeMode.APP_STORE_LIGHT, Color(0xFF007AFF)).isLight)
+        assertTrue(Palette.of(ThemeMode.IOS_GLASS, Color(0xFF0A84FF)).isGlass)
+        assertTrue(!Palette.of(ThemeMode.NETFLIX_DARK, Color(0xFFE50914)).isLight)
     }
 
     @Test
-    fun newInstallDefaultsToBloomPaperAndEditorialNavigation() {
+    fun newInstallDefaultsToAppStoreLightAndFrostedCapsule() {
         val defaults = UiStudioConfig()
-        assertEquals("Bloom Paper", defaults.homePreset)
-        assertEquals("13. Dynamic Sliding Indicator", defaults.navPreset)
-        assertEquals(ThemeMode.BLOOM_PAPER, UserSettings().theme)
-        assertEquals(DesignKind.EDITORIAL, Palette.of(ThemeMode.BLOOM_PAPER, Color(0xFFE98BB0)).design)
+        assertEquals("App Store Light", defaults.homePreset)
+        assertEquals("1. Frosted Capsule", defaults.navPreset)
+        assertEquals(ThemeMode.APP_STORE_LIGHT, UserSettings().theme)
         assertEquals(false, CalxThemePrefs().useDark)
         assertEquals(0xFFE98BB0, CalxThemePrefs().accentHex)
     }

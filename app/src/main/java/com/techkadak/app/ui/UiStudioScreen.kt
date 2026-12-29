@@ -37,12 +37,16 @@ import kotlinx.coroutines.launch
 
 private fun previewGradient(preset: String): List<Color> {
     val accent = when (preset) {
-        "Bloom Paper" -> Color(0xFFE98BB0)
-        "Botanical Journal" -> Color(0xFF78977F)
-        "Rose Editorial" -> Color(0xFFE65B91)
-        "Minimal Ivory" -> Color(0xFF9C968B)
-        "Vintage Notebook" -> Color(0xFF9A715B)
-        "Forest Journal" -> Color(0xFF405F4C)
+        "App Store Light" -> Color(0xFF007AFF)
+        "Netflix Dark" -> Color(0xFFE50914)
+        "Play Store Clean" -> Color(0xFF01875F)
+        "iOS Glass" -> Color(0xFF0A84FF)
+        "Spotify Black-Green" -> Color(0xFF1ED760)
+        "YouTube Dark" -> Color(0xFFFF0033)
+        "Prime Video" -> Color(0xFF00A8E1)
+        "Disney Hotstar" -> Color(0xFF2D8CFF)
+        "Apple Music" -> Color(0xFFFA2C55)
+        "Material You" -> Color(0xFF6750A4)
         else -> Tk.Lime
     }
     return listOf(Tk.Surface, accent)

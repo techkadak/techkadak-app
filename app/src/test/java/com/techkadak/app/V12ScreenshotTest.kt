@@ -153,11 +153,11 @@ class V12ScreenshotTest {
         }
     }
 
-    @Test fun v09_settings_privacy_admin() = shot("38-settings-glass-theme", null, UserSettings(theme = ThemeMode.GLASS, onboarded = true)) {
-        SettingsScreen(UserSettings(theme = ThemeMode.GLASS, onboarded = true), HomeSection.DEFAULT.map { SectionPref(it, true) }, true, true, true, SettingsActions(), {})
+    @Test fun v09_settings_privacy_admin() = shot("38-settings-glass-theme", null, UserSettings(theme = ThemeMode.IOS_GLASS, onboarded = true)) {
+        SettingsScreen(UserSettings(theme = ThemeMode.IOS_GLASS, onboarded = true), HomeSection.DEFAULT.map { SectionPref(it, true) }, true, true, true, SettingsActions(), {})
     }
 
-    private val glass = UserSettings(theme = ThemeMode.GLASS, onboarded = true, loginSeen = true)
+    private val glass = UserSettings(theme = ThemeMode.IOS_GLASS, onboarded = true, loginSeen = true)
 
     @Test fun g01_glass_home() = shot("40-glass-home", TabId.Home, glass) {
         HomeScreen(data, RemoteUi(), HomeSection.DEFAULT.map { SectionPref(it, true) }, emptyList(), emptyList(), isNew, {}, {}, {}, {}, {}, kits = kits, videos = videos)

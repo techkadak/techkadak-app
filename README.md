@@ -24,10 +24,10 @@
 <!-- LATEST:START -->
 | | |
 |---|---|
-| **Version** | **v2.13.9** |
+| **Version** | **v2.14.0** |
 | **Released** | 29 Dec 2026 |
 | **Requires** | Android 7.0+ |
-| **Direct APK** | [TechKadak-v2.13.9.apk](https://github.com/techkadak/techkadak-app/releases/download/v2.13.9/TechKadak-v2.13.9.apk) |
+| **Direct APK** | [TechKadak-v2.14.0.apk](https://github.com/techkadak/techkadak-app/releases/download/v2.14.0/TechKadak-v2.14.0.apk) |
 <!-- LATEST:END -->
 
 > The button above always opens the newest stable release. The table is refreshed automatically when a new release is published. See [how to check the file](docs/VERIFY.md) before you install.

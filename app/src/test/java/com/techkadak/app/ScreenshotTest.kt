@@ -80,12 +80,12 @@ class ScreenshotTest {
 
     @Test fun s01_home() = shot("01-home", TabId.Home) { home() }
 
-    @Test fun s01b_home_light() = shot("01b-home-light", TabId.Home, UserSettings(theme = ThemeMode.LIGHT, onboarded = true)) {
+    @Test fun s01b_home_light() = shot("01b-home-light", TabId.Home, UserSettings(theme = ThemeMode.APP_STORE_LIGHT, onboarded = true)) {
         home(RemoteUi(announcementText = "Naya: Tech Kadak app v1.1 aa gaya 🎉"))
     }
 
     @Test fun s01c_home_orange_list() = shot("01c-home-dark-orange-list", TabId.Home,
-        UserSettings(theme = ThemeMode.DARK, accent = 0xFFFF8A1F, cardStyle = CardStyle.LIST, onboarded = true,
+        UserSettings(theme = ThemeMode.NETFLIX_DARK, accent = 0xFFFF8A1F, cardStyle = CardStyle.LIST, onboarded = true,
             sections = listOf(SectionPref(HomeSection.FAVOURITES, true), SectionPref(HomeSection.NEW, true), SectionPref(HomeSection.FEATURED, false)) +
                 HomeSection.DEFAULT.drop(1).filter { it != HomeSection.FAVOURITES && it != HomeSection.NEW }.map { SectionPref(it, true) })) {
         HomeScreen(data, RemoteUi(), UserSettings.decodeSections("favourites:1,new:1,featured:0")!!, favs, recent, isNew, {}, {}, {}, {}, {})
@@ -134,8 +134,8 @@ class ScreenshotTest {
         SettingsScreen(s, s.sectionPrefs(null), true, true, true, SettingsActions(), {})
     }
 
-    @Test fun s08b_settings_light() = shot("08b-settings-light", null, UserSettings(theme = ThemeMode.LIGHT, fontScale = 1.1f, onboarded = true)) {
-        val s = UserSettings(theme = ThemeMode.LIGHT, fontScale = 1.1f, onboarded = true)
+    @Test fun s08b_settings_light() = shot("08b-settings-light", null, UserSettings(theme = ThemeMode.APP_STORE_LIGHT, fontScale = 1.1f, onboarded = true)) {
+        val s = UserSettings(theme = ThemeMode.APP_STORE_LIGHT, fontScale = 1.1f, onboarded = true)
         SettingsScreen(s, s.sectionPrefs(null), true, true, true, SettingsActions(), {})
     }
 
@@ -272,10 +272,10 @@ class ScreenshotTest {
     @Test fun s22_home_toggle() = shot("22-home-topbar", TabId.Home) {
         HomeScreen(data, RemoteUi(), sections, favs, recent, isNew, {}, {}, {}, {}, {}, onToggleTheme = {}, onDownloads = {}, activeDownloads = 2)
     }
-    @Test fun s22b_home_light() = shot("22b-home-light-topbar", TabId.Home, UserSettings(onboarded = true, loginSeen = true, theme = com.techkadak.app.data.ThemeMode.LIGHT)) {
+    @Test fun s22b_home_light() = shot("22b-home-light-topbar", TabId.Home, UserSettings(onboarded = true, loginSeen = true, theme = com.techkadak.app.data.ThemeMode.APP_STORE_LIGHT)) {
         HomeScreen(data, RemoteUi(), sections, favs, recent, isNew, {}, {}, {}, {}, {}, onToggleTheme = {}, onDownloads = {}, activeDownloads = 1)
     }
-    @Test fun s19h_detail_light() = shot("19h-install-downloading-light", null, UserSettings(onboarded = true, loginSeen = true, theme = com.techkadak.app.data.ThemeMode.LIGHT)) {
+    @Test fun s19h_detail_light() = shot("19h-install-downloading-light", null, UserSettings(onboarded = true, loginSeen = true, theme = com.techkadak.app.data.ThemeMode.APP_STORE_LIGHT)) {
         val a = apps.first { it.slug == "vlc" }
         DetailScreen(a, apps, isNew, {}, {}, {}, {}, install = InstallUiState(vlcSrc, vlcPrev, dl = dlItem("vlc", com.techkadak.app.install.DlStatus.RUNNING, 30_000_000, 51_460_280)), botClock = 0.6f)
     }

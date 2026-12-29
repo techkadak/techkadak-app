@@ -127,70 +127,66 @@ data class HomePreset(
 )
 
 object HomeRegistry {
+    /** v2.14.0: sirf 10 professional themes (purane journal themes hata diye). Naam ThemeMode se match. */
     val presets: List<HomePreset> = listOf(
-        // ── Store / platform UI themes ──
-        HomePreset("Bloom Paper", CoreHome.MAGAZINE, hero = "full", chips = true, corner = 24, spacing = 1.1f),
-        HomePreset("Botanical Journal", CoreHome.MINIMAL, hero = "full", chips = true, corner = 26, spacing = 1.15f, glassOverlay = true),
-        HomePreset("Rose Editorial", CoreHome.MAGAZINE, hero = "full", chips = false, corner = 20, spacing = 1.1f, bigType = true),
-        HomePreset("Minimal Ivory", CoreHome.MINIMAL, hero = "compact", chips = true, corner = 18, spacing = 1.0f, dense = true),
-        HomePreset("Vintage Notebook", CoreHome.COMPACT, hero = "compact", chips = false, corner = 12, spacing = 1.0f, dense = true),
-        HomePreset("Forest Journal", CoreHome.BENTO, hero = "full", chips = true, grid = true, corner = 22, spacing = 1.08f)
+        HomePreset("App Store Light", CoreHome.MINIMAL, hero = "full", chips = true, corner = 22, spacing = 1.05f, bigType = true),
+        HomePreset("Netflix Dark", CoreHome.DASHBOARD, hero = "full", chips = false, corner = 10, spacing = 1.0f, bigType = true),
+        HomePreset("Play Store Clean", CoreHome.COMPACT, hero = "compact", chips = true, grid = true, corner = 16, spacing = 1.0f),
+        HomePreset("iOS Glass", CoreHome.GLASS, hero = "full", chips = true, corner = 26, spacing = 1.08f, glassOverlay = true),
+        HomePreset("Spotify Black-Green", CoreHome.BENTO, hero = "compact", chips = true, grid = true, corner = 14, spacing = 1.0f),
+        HomePreset("YouTube Dark", CoreHome.DASHBOARD, hero = "full", chips = true, corner = 12, spacing = 1.0f),
+        HomePreset("Prime Video", CoreHome.DASHBOARD, hero = "full", chips = false, corner = 10, spacing = 1.0f),
+        HomePreset("Disney Hotstar", CoreHome.DASHBOARD, hero = "full", chips = false, corner = 12, spacing = 1.02f),
+        HomePreset("Apple Music", CoreHome.MINIMAL, hero = "full", chips = true, corner = 22, spacing = 1.05f, bigType = true),
+        HomePreset("Material You", CoreHome.BENTO, hero = "compact", chips = true, grid = true, corner = 24, spacing = 1.08f)
     )
-    fun byName(name: String): HomePreset = presets.firstOrNull { it.name == name } ?: presets.last()
+    fun byName(name: String): HomePreset = presets.firstOrNull { it.name == name } ?: presets.first()
 }
 
-// ── Navigation registry: 32 designs mapped to engines + params ────────────
+// ── Navigation registry: v2.14.0 sirf 10 iOS glass bars (purane 32 hata diye) ──
 data class NavPreset(
     val name: String,
     val engine: NavEngine,
     val labels: Boolean = true,
     val glow: Boolean = false,
     val bubble: Boolean = false,
-    val height: Int = 92
+    val height: Int = 76,
+    /** Glass tint ARGB; null = theme ke hisaab se safed/kala frosted. */
+    val tint: Long? = null,
+    /** Glass kitna transparent (0..1 alpha). */
+    val alpha: Float = 0.55f,
+    /** Selected indicator: pill | bubble | dot | expand */
+    val indicator: String = "pill",
+    /** Beech wala Search bada glass button. */
+    val centerSearch: Boolean = false,
+    /** Main capsule + alag search island (iOS 26 style). */
+    val duo: Boolean = false,
+    /** Sirf selected tab ka label dikhe. */
+    val selectedLabelOnly: Boolean = false,
+    /** Full-width dock (floating capsule nahi). */
+    val fullWidth: Boolean = false
 )
 
 object NavRegistry {
     val presets: List<NavPreset> = listOf(
-        NavPreset("1. Floating Pill Navigation", NavEngine.PILL, height = 82),
-        NavPreset("2. Raised Circular Navigation", NavEngine.RAISED, bubble = true, height = 92),
-        NavPreset("3. Curved Wave Navigation", NavEngine.WAVE, height = 84),
-        NavPreset("4. Liquid Glass Navigation", NavEngine.GLASS, glow = true, height = 88),
-        NavPreset("5. iOS Floating Dock", NavEngine.DOCK, height = 78),
-        NavPreset("6. Animated Bubble Navigation", NavEngine.BUBBLE, bubble = true, height = 92),
-        NavPreset("7. Expanding Active Navigation", NavEngine.EXPAND, height = 82),
-        NavPreset("8. Floating Island Navigation", NavEngine.ISLAND, height = 76),
-        NavPreset("9. Minimal Icon Navigation", NavEngine.ICON, labels = false, height = 68),
-        NavPreset("10. Icon + Label Navigation", NavEngine.LABELED, height = 88),
-        NavPreset("11. Neon Glow Navigation", NavEngine.NEON, glow = true, height = 86),
-        NavPreset("12. Glass Dock Navigation", NavEngine.GLASS, height = 78),
-        NavPreset("13. Dynamic Sliding Indicator", NavEngine.SLIDE, height = 80),
-        NavPreset("14. Morphing Active Icon Navigation", NavEngine.MORPH, bubble = true, height = 90),
-        NavPreset("15. Bottom Floating Capsule", NavEngine.CAPSULE, height = 72),
-        NavPreset("16. Curved Center Navigation", NavEngine.CURVED, bubble = true, height = 96),
-        NavPreset("17. Premium Material Navigation", NavEngine.MATERIAL, height = 76),
-        NavPreset("18. Horizontal Scroll Navigation", NavEngine.SCROLL, height = 84),
-        NavPreset("19. Animated Elastic Navigation", NavEngine.ELASTIC, bubble = true, height = 90),
-        NavPreset("20. TECH KADAK Signature Navigation", NavEngine.SIGNATURE_NAV, bubble = true, height = 92),
-        NavPreset("21. Aurora Spectrum Dock", NavEngine.GLASS, glow = true, labels = false, height = 82),
-        NavPreset("22. Soft Spring Tabs", NavEngine.ELASTIC, bubble = true, height = 96),
-        NavPreset("23. Floating Minimal Rail", NavEngine.ICON, labels = false, height = 72),
-        NavPreset("24. Frosted Capsule", NavEngine.CAPSULE, glow = true, height = 78),
-        NavPreset("25. Neon Pulse Bar", NavEngine.NEON, glow = true, labels = false, height = 88),
-        NavPreset("26. Editorial Underline", NavEngine.SLIDE, height = 74),
-        NavPreset("27. Liquid Morph Dock", NavEngine.MORPH, bubble = true, glow = true, height = 98),
-        NavPreset("28. Compact Material Rail", NavEngine.MATERIAL, labels = false, height = 68),
-        NavPreset("29. Center Stage Bubble", NavEngine.RAISED, bubble = true, height = 100),
-        NavPreset("30. Glass Island Mini", NavEngine.ISLAND, labels = false, glow = true, height = 70),
-        NavPreset("31. Curved Wave Labels", NavEngine.WAVE, labels = true, height = 94),
-        NavPreset("32. Signature Glass Dock", NavEngine.DOCK, glow = true, height = 86)
+        NavPreset("1. Frosted Capsule", NavEngine.CAPSULE, height = 72, alpha = 0.55f, indicator = "pill"),
+        NavPreset("2. Glass Bubble Lens", NavEngine.BUBBLE, bubble = true, height = 78, alpha = 0.45f, indicator = "bubble"),
+        NavPreset("3. Translucent Dock", NavEngine.DOCK, height = 74, alpha = 0.50f, indicator = "pill", fullWidth = true),
+        NavPreset("4. Liquid Glass", NavEngine.GLASS, glow = true, height = 76, alpha = 0.35f, indicator = "pill"),
+        NavPreset("5. Dark Glass", NavEngine.GLASS, height = 74, tint = 0xFF101014, alpha = 0.68f, indicator = "dot"),
+        NavPreset("6. Light Glass Minimal", NavEngine.ICON, labels = false, height = 66, tint = 0xFFFFFFFF, alpha = 0.60f, indicator = "dot"),
+        NavPreset("7. Center Search Glass", NavEngine.GLASS, height = 78, alpha = 0.50f, indicator = "pill", centerSearch = true),
+        NavPreset("8. Expanding Label Glass", NavEngine.EXPAND, height = 72, alpha = 0.55f, indicator = "expand", selectedLabelOnly = true),
+        NavPreset("9. Gradient Glass", NavEngine.GLASS, glow = true, height = 76, tint = 0xFF5B4BC4, alpha = 0.50f, indicator = "pill"),
+        NavPreset("10. Floating Island Duo", NavEngine.ISLAND, height = 72, alpha = 0.55f, indicator = "pill", duo = true)
     )
     fun byName(name: String): NavPreset = presets.firstOrNull { it.name == name } ?: presets.first()
 }
 
 // ── UI Studio config ─────────────────────────────────────────────────────
 data class UiStudioConfig(
-    val homePreset: String = "Bloom Paper",
-    val navPreset: String = "13. Dynamic Sliding Indicator",
+    val homePreset: String = "App Store Light",
+    val navPreset: String = "1. Frosted Capsule",
     val appearance: String = AppearanceKind.SIGNATURE_APP.id,
     val palette: String = PalettePreset.NEON_LIME.id,
     val card: String = CardLook.ROUNDED.id,
@@ -219,12 +215,12 @@ object UiStudioPrefs {
     fun config(context: Context): Flow<UiStudioConfig> = context.uiStudioDataStore.data.map { p ->
         val storedHome = p[K.HOME]
         val validHome = HomeRegistry.presets.any { it.name == storedHome }
+        val storedNav = p[K.NAV]
+        val validNav = NavRegistry.presets.any { it.name == storedNav }
         UiStudioConfig(
-            homePreset = storedHome?.takeIf { validHome } ?: "Bloom Paper",
-            navPreset = when (p[K.NAV]) {
-                null, "1. Floating Pill Navigation", "2. Raised Circular Navigation" -> "13. Dynamic Sliding Indicator"
-                else -> p[K.NAV]!!
-            },
+            // v2.14.0: purana theme/nav naam save ho toh naye default par aa jao (migration safe)
+            homePreset = storedHome?.takeIf { validHome } ?: "App Store Light",
+            navPreset = storedNav?.takeIf { validNav } ?: "1. Frosted Capsule",
             appearance = if (validHome) p[K.APPEARANCE] ?: AppearanceKind.SIGNATURE_APP.id else AppearanceKind.SIGNATURE_APP.id,
             palette = if (validHome) p[K.PALETTE] ?: PalettePreset.NEON_LIME.id else PalettePreset.NEON_LIME.id,
             card = p[K.CARD] ?: CardLook.ROUNDED.id,
@@ -259,8 +255,8 @@ object UiStudioPrefs {
                 SavedDesign(
                     name = o.optString("name"),
                     config = UiStudioConfig(
-                        homePreset = cfg.optString("home", "30. TECH KADAK Signature"),
-                        navPreset = cfg.optString("nav", "2. Raised Circular Navigation"),
+                        homePreset = cfg.optString("home", "App Store Light"),
+                        navPreset = cfg.optString("nav", "1. Frosted Capsule"),
                         appearance = cfg.optString("appearance", AppearanceKind.SIGNATURE_APP.id),
                         palette = cfg.optString("palette", PalettePreset.NEON_LIME.id),
                         card = cfg.optString("card", CardLook.ROUNDED.id),

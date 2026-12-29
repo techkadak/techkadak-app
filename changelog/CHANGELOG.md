@@ -1,3 +1,11 @@
+## [v2.14.0](https://github.com/techkadak/techkadak-app/releases/tag/v2.14.0) - 2026-12-29 - 10 professional themes + 10 iOS glass navigation bars 🎨
+
+- 🎨 Purane saare themes hata diye — ab sirf 10 professional themes: App Store Light, Netflix Dark, Play Store Clean, iOS Glass, Spotify Black-Green, YouTube Dark, Prime Video, Disney Hotstar, Apple Music, Material You
+- 🧊 Purane 32 navigation designs hata diye — ab sirf 10 iOS glass navigation bars: Frosted Capsule, Glass Bubble Lens, Translucent Dock, Liquid Glass, Dark Glass, Light Glass Minimal, Center Search Glass, Expanding Label Glass, Gradient Glass, Floating Island Duo
+- 👀 Settings me har theme aur navigation bar ka live preview — tap karte hi poora app usi look me badal jata hai, selection yaad rehta hai
+- 🔄 Purana theme/navigation chuna hua tha to app apne aap naye default (App Store Light + Frosted Capsule) par aa jayega, data kuch nahi hatega
+- ✅ Baaki sab waisa hi: website ke saare apps, app ke andar download, card animations, featured crown, headline, trending crown, New Year countdown, browser, calculator, login, widget
+
 ## [v2.13.9](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.9) - 2026-12-29 - Website catalog + KadakStore wali cheezein 🔥
 
 - 🌐 App ab nayi website techkadak.co.in ke catalog se jud gaya — saare 372 apps app ke andar, roz naye apps bina update ke

@@ -92,7 +92,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun start(app: Application) {
         val safe = com.techkadak.app.CrashLog.safeMode
         // Safe mode: pichli launch crash hui thi -> Liquid Glass (sabse bhaari theme) hata ke normal theme
-        if (safe) viewModelScope.launch { runCatching { if (store.current().theme == ThemeMode.GLASS) store.setTheme(ThemeMode.AMOLED) } }
+        if (safe) viewModelScope.launch { runCatching { if (store.current().theme == ThemeMode.IOS_GLASS) store.setTheme(ThemeMode.APP_STORE_LIGHT) } }
         viewModelScope.launch {
             try {
                 val local = repo.loadLocal()
@@ -565,8 +565,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     fun openDownloads() { openDownloadsTick++ }
 
-    /** Top bar ka quick toggle: Light <-> (AMOLED) dark */
-    fun toggleLight() = setTheme(if (settings?.theme == ThemeMode.LIGHT) ThemeMode.AMOLED else ThemeMode.LIGHT)
+    /** Top bar ka quick toggle: light theme <-> dark theme */
+    fun toggleLight() = setTheme(if (settings?.theme?.isLightLook == true) ThemeMode.NETFLIX_DARK else ThemeMode.APP_STORE_LIGHT)
 
 
     fun preview(a: AppItem) {

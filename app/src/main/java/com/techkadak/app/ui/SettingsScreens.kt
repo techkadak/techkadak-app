@@ -45,7 +45,6 @@ import com.techkadak.app.data.SectionPref
 import com.techkadak.app.data.ThemeMode
 import com.techkadak.app.ui.DesignKind
 import com.techkadak.app.data.UserSettings
-import com.techkadak.app.data.uiStudio.HomeRegistry
 import com.techkadak.app.data.uiStudio.NavRegistry
 import kotlin.math.roundToInt
 
@@ -113,23 +112,9 @@ fun SettingsScreen(
             }
         }
 
-        Group(tr("Journal themes · ${HomeRegistry.presets.size}", "Journal themes · ${HomeRegistry.presets.size}"), Icons.Rounded.AutoAwesome)
         val uiCfg = LocalUiStudio.current
-        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            HomeRegistry.presets.forEach { p0 ->
-                val sel = uiCfg.homePreset == p0.name
-                Surface(
-                    onClick = { act.onUiHome(p0.name) },
-                    color = if (sel) Tk.Lime.copy(alpha = 0.13f) else Tk.Surface,
-                    shape = RoundedCornerShape(if (Tk.palette.design == DesignKind.EDITORIAL) 14.dp else 999.dp),
-                    border = BorderStroke(if (sel) 1.5.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
-                ) {
-                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp))
-                }
-            }
-        }
 
-        Group(tr("Themes · ${ThemeMode.entries.size} (KadakStore wale bhi)", "Themes · ${ThemeMode.entries.size}"), Icons.Rounded.Palette)
+        Group(tr("Themes · ${ThemeMode.entries.size} professional", "Themes · ${ThemeMode.entries.size} professional"), Icons.Rounded.Palette)
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ThemeMode.entries.forEach { m ->
                 ThemeOption(m, s.theme == m, Modifier.width(104.dp)) { act.onTheme(m) }
@@ -155,18 +140,15 @@ fun SettingsScreen(
             Modifier.padding(horizontal = 18.dp, vertical = 6.dp), color = Tk.Dim, style = MaterialTheme.typography.bodySmall,
         )
 
-        Group(tr("Navigation Style (${NavRegistry.presets.size})", "Navigation Style (${NavRegistry.presets.size})"), Icons.Rounded.Tune)
-        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Group(tr("Navigation Bar · ${NavRegistry.presets.size} iOS glass", "Navigation Bar · ${NavRegistry.presets.size} iOS glass"), Icons.Rounded.Tune)
+        Text(
+            tr("Tap karte hi neeche wala bar live badal jayega", "Tap and the bottom bar changes live"),
+            Modifier.padding(horizontal = 18.dp), color = Tk.Muted, style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(8.dp))
+        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             NavRegistry.presets.forEach { p0 ->
-                val sel = uiCfg.navPreset == p0.name
-                Surface(
-                    onClick = { act.onUiNav(p0.name) },
-                    color = if (sel) Tk.Lime.copy(alpha = 0.16f) else Tk.Surface2,
-                    shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
-                ) {
-                    Text(p0.name, color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                }
+                NavOption(p0, uiCfg.navPreset == p0.name, Modifier.width(158.dp)) { act.onUiNav(p0.name) }
             }
         }
 
@@ -410,6 +392,62 @@ private fun Group(title: String, icon: ImageVector) {
     }
 }
 
+
+/** Navigation bar ka chhota live preview — glass bar jaisa dikhega waisa hi tile me. */
+@Composable
+private fun NavOption(p0: com.techkadak.app.data.uiStudio.NavPreset, sel: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val border by animateColorAsState(if (sel) Tk.Lime else Tk.Line, label = "nb")
+    val tintBase = p0.tint?.let { Color(it.toInt()) } ?: if (Tk.isLight) Color.White else Color(0xFF1C1C22)
+    Column(
+        modifier.clip(RoundedCornerShape(18.dp)).border(if (sel) 2.dp else 1.dp, border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // Rang-birangi peeche wali satah taaki glass saaf dikhe
+        Box(
+            Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(12.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF3A5BFF), Color(0xFF9B4DFF), Color(0xFFFF4D8D)))),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (p0.duo) {
+                    Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(999.dp)).background(tintBase.copy(alpha = p0.alpha)).border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(999.dp)))
+                    Box(Modifier.size(30.dp).clip(CircleShape).background(tintBase.copy(alpha = p0.alpha)).border(1.dp, Color.White.copy(alpha = 0.7f), CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Search, null, tint = if (Tk.isLight && p0.tint == null) Color(0xFF111111) else Color.White, modifier = Modifier.size(15.dp))
+                    }
+                } else {
+                    Box(
+                        Modifier.fillMaxWidth().height(30.dp)
+                            .clip(if (p0.fullWidth) RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp) else RoundedCornerShape(999.dp))
+                            .background(tintBase.copy(alpha = p0.alpha))
+                            .border(1.dp, if (p0.glow) Tk.Lime.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.7f), if (p0.fullWidth) RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp) else RoundedCornerShape(999.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            listOf(Icons.Rounded.Home, Icons.Rounded.GridView, Icons.Rounded.Search, Icons.Rounded.Favorite, Icons.Rounded.Person).forEachIndexed { i, ic ->
+                                val active = i == 0
+                                Box(contentAlignment = Alignment.Center) {
+                                    if (active && p0.indicator == "bubble") Box(Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.45f)).border(1.dp, Color.White, CircleShape))
+                                    if (active && (p0.indicator == "pill" || p0.indicator == "expand")) Box(Modifier.width(if (p0.indicator == "expand") 34.dp else 26.dp).height(20.dp).clip(RoundedCornerShape(999.dp)).background(if (Tk.isLight && p0.tint == null) Color(0xFF111111) else Color.White.copy(alpha = 0.3f)))
+                                    Icon(ic, null, tint = if (active && p0.indicator == "dot") Tk.Lime else if (Tk.isLight && p0.tint == null && !(active && p0.indicator != "dot")) Color(0xFF333333) else Color.White, modifier = Modifier.size(if (p0.centerSearch && i == 2) 19.dp else 14.dp))
+                                    if (active && p0.indicator == "dot") Box(Modifier.align(Alignment.BottomCenter).offset(y = 5.dp).size(4.dp).clip(CircleShape).background(Tk.Lime))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (sel) { Icon(Icons.Rounded.CheckCircle, null, tint = Tk.Lime, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
+            Text(p0.name, color = Tk.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
 @Composable
 private fun ThemeOption(m: ThemeMode, sel: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val p = Palette.of(m, Tk.palette.accent)
@@ -418,10 +456,10 @@ private fun ThemeOption(m: ThemeMode, sel: Boolean, modifier: Modifier, onClick:
         modifier.clip(RoundedCornerShape(18.dp)).border(if (sel) 2.dp else 1.dp, border, RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val bgMod = if (m == ThemeMode.GLASS) Modifier.background(Brush.linearGradient(listOf(Color(0xFF173A12), Color(0xFF07110B), Color(0xFF0E3A2C), Color(0xFF3A3410))))
+        val bgMod = if (m == ThemeMode.IOS_GLASS) Modifier.background(Brush.linearGradient(listOf(Color(0xFF173A12), Color(0xFF07110B), Color(0xFF0E3A2C), Color(0xFF3A3410))))
             else Modifier.background(p.bg)
         Column(Modifier.fillMaxWidth().height(74.dp).clip(RoundedCornerShape(12.dp)).then(bgMod).border(1.dp, p.line, RoundedCornerShape(12.dp)).padding(8.dp)) {
-            if (m == ThemeMode.GLASS) {
+            if (m == ThemeMode.IOS_GLASS) {
                 Box(Modifier.fillMaxWidth().height(24.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x2EFFFFFF)).border(1.dp, Color(0x55FFFFFF), RoundedCornerShape(8.dp)))
                 Spacer(Modifier.height(5.dp))
             }
@@ -435,7 +473,7 @@ private fun ThemeOption(m: ThemeMode, sel: Boolean, modifier: Modifier, onClick:
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (sel) { Icon(Icons.Rounded.CheckCircle, null, tint = Tk.Lime, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
             Text(m.hi, color = Tk.White, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-            if (m == ThemeMode.GLASS && !sel) { Spacer(Modifier.width(4.dp)); Text("NAYA", Modifier.clip(RoundedCornerShape(50)).background(Tk.Lime).padding(horizontal = 5.dp, vertical = 1.dp), color = Tk.OnLime, fontSize = 8.sp, fontWeight = FontWeight.Black) }
+            if (m == ThemeMode.IOS_GLASS && !sel) { Spacer(Modifier.width(4.dp)); Text("NAYA", Modifier.clip(RoundedCornerShape(50)).background(Tk.Lime).padding(horizontal = 5.dp, vertical = 1.dp), color = Tk.OnLime, fontSize = 8.sp, fontWeight = FontWeight.Black) }
         }
     }
 }

@@ -54,7 +54,7 @@ data class Palette(
     val design: DesignKind = DesignKind.CLASSIC,
 ) {
     val isLight get() = mode.isLightLook
-    val isGlass get() = mode == ThemeMode.GLASS
+    val isGlass get() = mode == ThemeMode.IOS_GLASS
     val isRetro get() = design == DesignKind.RETRO
     val isY2K get() = design == DesignKind.Y2K
     /** Light theme me bahut halka accent padhne me nahi aata — thoda gehra kar dete hain. */
@@ -65,133 +65,47 @@ data class Palette(
         val LIME = Color(0xFF9BFF2E)
         val SKY = Color(0xFF35BDF5)
         val ORANGE = Color(0xFFFF7628)
-        /** Premium themes ka apna default accent (user ne custom nahi chuna to). */
+        /** Har theme ka apna default accent (user ne custom nahi chuna to). */
         fun defaultAccentFor(mode: ThemeMode): Color = when (mode) {
-            ThemeMode.RETRO_PIXEL_ART -> ORANGE
-            ThemeMode.Y2K_3D -> SKY
-            ThemeMode.BITCHORD -> Color.White
-            ThemeMode.BITCHORD_LIGHT -> Color.Black
-            // v2.12: branded + classic dev-console default accents
-            ThemeMode.SPOTIFY_GREEN -> Color(0xFF1DB954)
-            ThemeMode.BLOOM_PAPER -> Color(0xFFE98BB0)
-            ThemeMode.BOTANICAL_JOURNAL -> Color(0xFF78977F)
-            ThemeMode.ROSE_EDITORIAL -> Color(0xFFE65B91)
-            ThemeMode.MINIMAL_IVORY -> Color(0xFFA69F91)
-            ThemeMode.VINTAGE_NOTEBOOK -> Color(0xFF9A715B)
-            ThemeMode.FOREST_JOURNAL -> Color(0xFF405F4C)
-            ThemeMode.MINT_FRESH -> Color(0xFF2E9E7B)
-            ThemeMode.DISCORD_DARK -> Color(0xFF5865F2)
-            ThemeMode.WHATSAPP_GREEN -> Color(0xFF25D366)
-            ThemeMode.NETFLIX_RED -> Color(0xFFE50914)
+            ThemeMode.APP_STORE_LIGHT -> Color(0xFF007AFF)
+            ThemeMode.NETFLIX_DARK -> Color(0xFFE50914)
+            ThemeMode.PLAY_STORE_CLEAN -> Color(0xFF01875F)
+            ThemeMode.IOS_GLASS -> Color(0xFF0A84FF)
+            ThemeMode.SPOTIFY_BLACK_GREEN -> Color(0xFF1ED760)
             ThemeMode.YOUTUBE_DARK -> Color(0xFFFF0033)
-            ThemeMode.MATRIX_GREEN -> Color(0xFF00FF41)
-            ThemeMode.TWITCH_PURPLE -> Color(0xFF9146FF)
-            ThemeMode.INSTAGRAM_POP -> Color(0xFFE1306C)
-            ThemeMode.GTA_V_STYLE -> Color(0xFFFF8C1A)
-            ThemeMode.PLAYSTATION_BLUE -> Color(0xFF0D6EFD)
-            ThemeMode.XBOX_GREEN -> Color(0xFF107C10)
-            ThemeMode.GITHUB_DARK -> Color(0xFF58A6FF)
-            ThemeMode.SOLARIZED_DARK -> Color(0xFF268BD2)
-            ThemeMode.SOLARIZED_LIGHT -> Color(0xFF268BD2)
-            ThemeMode.NORD_DARK -> Color(0xFF88C0D0)
-            ThemeMode.GRUVBOX_DARK -> Color(0xFFB8BB26)
-            ThemeMode.DRACULA -> Color(0xFFBD93F9)
-            ThemeMode.WINDOWS_11 -> Color(0xFF005FB8)
-            else -> LIME
+            ThemeMode.PRIME_VIDEO -> Color(0xFF00A8E1)
+            ThemeMode.DISNEY_HOTSTAR -> Color(0xFF2D8CFF)
+            ThemeMode.APPLE_MUSIC -> Color(0xFFFA2C55)
+            ThemeMode.MATERIAL_YOU -> Color(0xFF6750A4)
         }
         fun of(mode: ThemeMode, accent: Color): Palette = when (mode) {
-            ThemeMode.AMOLED -> Palette(mode, accent, Color(0xFF000000), Color(0xFF0E0E0E), Color(0xFF1A1A1A), Color(0xFF282828), Color.White, Color(0xFFA3A3A3), Color(0xFF6B6B6B))
-            // BitChord (Apple Music-style frosted dark): pure #000 canvas, iOS greys, white primary
-            ThemeMode.BITCHORD -> Palette(
-                mode, accent,
-                Color(0xFF000000), Color(0xFF0D0D0F), Color(0xFF1C1C1E),
-                Color(0xFF2C2C2E), Color.White, Color(0xFF8E8E93), Color(0xFF3A3A3C)
-            )
-            // BitChord light: crisp off-white surfaces, iOS-style muted greys
-            ThemeMode.BITCHORD_LIGHT -> Palette(
-                mode, accent,
-                Color(0xFFFFFFFF), Color(0xFFF7F7F9), Color(0xFFF2F2F7),
-                Color(0xFFE5E5EA), Color(0xFF000000), Color(0xFF6E6E73), Color(0xFFB8B8BC)
-            )
-            ThemeMode.DARK -> Palette(mode, accent, Color(0xFF141614), Color(0xFF1D201D), Color(0xFF272A27), Color(0xFF353935), Color.White, Color(0xFFADB2AD), Color(0xFF7A7F7A))
-            ThemeMode.LIGHT -> Palette(mode, accent, Color(0xFFF5F6F1), Color(0xFFFFFFFF), Color(0xFFEAECE4), Color(0xFFD6D9CE), Color(0xFF0A0A0A), Color(0xFF52574D), Color(0xFF878C80))
-            // Liquid Glass: background transparent (peeche animated wallpaper), surfaces = frosted white tint, rim = bright line
-            ThemeMode.GLASS -> Palette(mode, accent, Color.Transparent, Color(0x1FFFFFFF), Color(0x2BFFFFFF), Color(0x3DFFFFFF), Color.White, Color(0xD9FFFFFF), Color(0x99FFFFFF))
-            ThemeMode.GLOSSY_DARK -> look(mode, accent, 0xFF000000, 0xFF14181D, 0xFF1E242B, 0x66C0C0C0, 0xFFFFFFFF, 0xFFC0C6CC, 0xFF7F8790)
-            ThemeMode.IOS_LIGHT -> lookDesign(mode, accent, DesignKind.APP_STORE, 0xFFFFFFFF, 0xFFF7F7F7, 0xFFD3D3D3, 0xFFD3D3D3, 0xFF000000, 0xFF3C3C43, 0xFF8E8E93)
-            ThemeMode.IOS_DARK -> look(mode, accent, 0xFF1C1C1E, 0xFF2C2C2E, 0xFF2C2C2E, 0xFF2C2C2E, 0xFFFFFFFF, 0xFF8E8E93, 0xFF636366)
-            ThemeMode.MATTE_BLACK -> look(mode, accent, 0xFF000000, 0xFF36454F, 0xFF36454F, 0xFF36454F, 0xFFFFFFFF, 0xFFC8C8C8, 0xFF8A8A8A)
-            ThemeMode.MATTE_WHITE -> look(mode, accent, 0xFFF7F7F2, 0xFFE5E5E5, 0xFFE5E5E5, 0xFFD0D0D0, 0xFF000000, 0xFF4A4A4A, 0xFF7A7A7A)
-            ThemeMode.GLOSSY_PURPLE -> look(mode, accent, 0xFF4B0082, 0xFF3E006B, 0xFF5E1A8C, 0x88FF6EC7, 0xFFFFFFFF, 0xFFF5D0FF, 0xFFC9A6E0)
-            ThemeMode.LIQUID_GLASS -> look(mode, accent, 0xFF0B1620, 0x1FF0F8FF, 0x33F0F8FF, 0x66F0F8FF, 0xFFFFFFFF, 0xD9F0F8FF, 0x99F0F8FF)
-            ThemeMode.NEON_GLOW -> look(mode, accent, 0xFF000000, 0xFF0A0F12, 0x2600E5FF, 0x8800E5FF, 0xFFFFFFFF, 0xFF8FF3FF, 0xFFFF2BD6)
-            ThemeMode.AURORA_GRADIENT -> look(mode, accent, 0xFF1A0B2E, 0xFF2A1248, 0x6600FFFF, 0x88FFC0CB, 0xFFFFFFFF, 0xFF00FFFF, 0xFFFFC0CB)
-            ThemeMode.SUNSET_GRADIENT -> look(mode, accent, 0xFF3A0E0E, 0xFF5C1A12, 0x66FF4500, 0x88FFA500, 0xFFFFF4E8, 0xFFFFC0CB, 0xFFFF4D4D)
-            ThemeMode.OCEAN_BLUE -> look(mode, accent, 0xFF06224A, 0xFF0B3D91, 0xFF0E4F9F, 0x6600FFFF, 0xFFFFFFFF, 0xFF9FEFFF, 0xFF00FFFF)
-            ThemeMode.FOREST_GREEN -> look(mode, accent, 0xFF013220, 0xFF0C4A2E, 0xFF1F6B45, 0x9998FF98, 0xFFF5F5DC, 0xFFF5F5DC, 0xFF98FF98)
-            ThemeMode.ROYAL_GOLD -> look(mode, accent, 0xFF000000, 0xFF1A1608, 0xFF2A2410, 0xFFD4AF37, 0xFFFFFDD0, 0xFFD4AF37, 0xFF9C8145)
-            ThemeMode.ROSE_PASTEL -> look(mode, accent, 0xFFFFFFFF, 0xFFFFF0F5, 0xFFE6E6FA, 0xFFC8B6E2, 0xFF000000, 0xFF5B4B63, 0xFF8E7D96)
-            ThemeMode.MINT_FRESH -> lookDesign(mode, accent, DesignKind.STOREFRONT, 0xFFF3FBF7, 0xFFFFFFFF, 0xFFE3F3EB, 0xFFD0E8DC, 0xFF102B22, 0xFF49665B, 0xFF789187)
-            ThemeMode.PEACH_SOFT -> look(mode, accent, 0xFFFFF5EE, 0xFFFFDAB9, 0xFFFFDAB9, 0x66FF7F50, 0xFF3A1F14, 0xFF7A4A3A, 0xFFB08070)
-            ThemeMode.CYBERPUNK -> look(mode, accent, 0xFF000000, 0xFF0A0A14, 0xFF1A0A1F, 0x8800F0FF, 0xFFFFFFFF, 0xFF00F0FF, 0xFFFF10F0)
-            ThemeMode.RETRO_TERMINAL -> look(mode, accent, 0xFF000000, 0xFF0A120A, 0xFF0F1F0F, 0x6639FF14, 0xFF39FF14, 0xFF2BB30F, 0xFF1E7A0C)
-            ThemeMode.PAPER_INK -> look(mode, accent, 0xFFFFFDF0, 0xFFF2EEDC, 0xFFEFE9D6, 0x33000000, 0xFF000000, 0xFF333333, 0xFFFF0000)
-            ThemeMode.EARTHY_NATURE -> look(mode, accent, 0xFFF5F0E1, 0xFFE8DCC4, 0xFFD9CBAE, 0x998B4513, 0xFF1F3A22, 0xFF5C4A32, 0xFF8B6B4A)
-            ThemeMode.CARBON_FIBER -> look(mode, accent, 0xFF0A0A0A, 0xFF2B2B2B, 0xFF333333, 0x55C0C0C0, 0xFFFFFFFF, 0xFFC0C0C0, 0xFF808080)
-            ThemeMode.MIDNIGHT_BLUE -> look(mode, accent, 0xFF0A0A3D, 0xFF00008B, 0xFF1A1A6E, 0x44F8F8FF, 0xFFF8F8FF, 0xFFB8BCD8, 0xFF7880A8)
-            ThemeMode.CHERRY_RED -> look(mode, accent, 0xFF000000, 0xFF2A0000, 0xFF8B0000, 0x44FFFFFF, 0xFFFFFFFF, 0xFFFFD6D6, 0xFF9E5B5B)
-            ThemeMode.LAVENDER_DREAM -> look(mode, accent, 0xFFFFF8FF, 0xFFE6E6FA, 0xFFC8A2C8, 0xFFC8A2C8, 0xFF2E1A3A, 0xFF5E4A6B, 0xFF8E7AA0)
-            ThemeMode.MONOCHROME -> look(mode, accent, 0xFF000000, 0xFF1A1A1A, 0xFF2E2E2E, 0x66808080, 0xFFFFFFFF, 0xFFBFBFBF, 0xFF808080)
-            ThemeMode.HIGH_CONTRAST -> look(mode, accent, 0xFF000000, 0xFF111111, 0xFF1A1A1A, 0xFFFFD400, 0xFFFFFFFF, 0xFFFFD400, 0xFFFFD400)
-            ThemeMode.SAKURA_PINK -> look(mode, accent, 0xFFFFFFFF, 0xFFFFE4EC, 0xFFFFB7C5, 0x66DE3163, 0xFF3A0F1E, 0xFF6B3A4B, 0xFFA0687A)
-            ThemeMode.ARCTIC_FROST -> look(mode, accent, 0xFFF0F8FF, 0xFFFFFFFF, 0xFFC0C0C0, 0xFFC0C0C0, 0xFF0B1F2E, 0xFF3E5566, 0xFF7D93A3)
-            ThemeMode.COFFEE_BROWN -> look(mode, accent, 0xFF1C1210, 0xFF2E1E16, 0xFF4A3228, 0x55FFFDD0, 0xFFFFFDD0, 0xFFD8C3A5, 0xFF8C6A4F)
-            ThemeMode.EMERALD_LUXE -> look(mode, accent, 0xFF02140D, 0xFF0B2E20, 0x3350C878, 0x88D4AF37, 0xFFFFFFFF, 0xFFD4AF37, 0xFF50C878)
-            ThemeMode.NOTHING_OS -> look(mode, accent, 0xFF000000, 0xFF0D0D0D, 0xFF171717, 0xFF232323, 0xFFFFFFFF, 0xFF8A8A8A, 0xFF555555)
-            ThemeMode.RETRO_ARCADE -> look(mode, accent, 0xFF120A2E, 0xFF1D1245, 0xFF2A1A5E, 0x66FFD700, 0xFFF5F0FF, 0xFFBFA8F0, 0xFF7A68B8)
-            ThemeMode.RAINBOW -> look(mode, accent, 0xFFFFFDF7, 0xFFF5F0FF, 0xFFEAF7FF, 0xFFFFD6E7, 0xFF1A1033, 0xFF6E5C8A, 0xFF9A8FB0)
-            ThemeMode.PAPER_CUT -> look(mode, accent, 0xFFFBF6E9, 0xFFF3EAD3, 0xFFE9DCBE, 0xFFC9B98F, 0xFF4A3B2A, 0xFF7A6A52, 0xFFA39074)
-            ThemeMode.GLOSSY_LIGHT -> look(mode, accent, 0xFFFFFFFF, 0xFFF2F4F8, 0xFFE4E9F0, 0xFFC9D2DE, 0xFF0B0E14, 0xFF4E5663, 0xFF8B93A1)
-            ThemeMode.TOKYO_NIGHT -> look(mode, accent, 0xFF1A1B26, 0xFF24283B, 0xFF2F354D, 0xFF3B4261, 0xFFC0CAF5, 0xFF7A82AA, 0xFF565F89)
-            ThemeMode.SYNTHWAVE -> look(mode, accent, 0xFF1B0E2E, 0xFF2A1448, 0xFF3A1F60, 0xFFFF6EC7, 0xFFF0E6FF, 0xFFC9A6E0, 0xFF8E6BA8)
-            ThemeMode.CANDY_POP -> look(mode, accent, 0xFFFFF6FA, 0xFFFFE9F3, 0xFFFFD6EA, 0xFFFFB1D9, 0xFF3D1226, 0xFF8A4A66, 0xFFB57A96)
-            ThemeMode.VOLCANO_RED -> look(mode, accent, 0xFF1A0A08, 0xFF2E120D, 0xFF431B13, 0xFFFF6B4A, 0xFFFFE8DC, 0xFFD8A79A, 0xFF96685C)
-            ThemeMode.GOLD_RUSH -> look(mode, accent, 0xFF0C0B09, 0xFF1C1812, 0xFF2A241A, 0xFFD4AF37, 0xFFFFF7DC, 0xFFCBB98A, 0xFF8F7F55)
-            // ── v1.10 Premium themes ──
-            ThemeMode.RETRO_PIXEL_ART -> lookDesign(mode, accent, DesignKind.RETRO, 0xFF080B2B, 0xFF1A1F55, 0xFF35216D, 0xFFFF7628, 0xFFF5E6C5, 0xFFB9A9D9, 0xFF8E7FC0)
-            ThemeMode.Y2K_3D -> lookDesign(mode, accent, DesignKind.Y2K, 0xFF11121A, 0xFF1B1D2A, 0xFF282B3E, 0xFF884CFF, 0xFFF5F7FF, 0xFFC7B5FF, 0xFF7E84A8)
-            // ── v2.12: branded + classic dev-console looks ──
-            ThemeMode.SPOTIFY_GREEN -> lookDesign(mode, accent, DesignKind.SPOTIFY, 0xFF121212, 0xFF181818, 0xFF242424, 0xFF333333, 0xFFFFFFFF, 0xFFB3B3B3, 0xFF7A7A7A)
-            ThemeMode.DISCORD_DARK -> look(mode, accent, 0xFF1E1F22, 0xFF2B2D31, 0xFF313338, 0xFF404249, 0xFFF2F3F5, 0xFF949BA4, 0xFF6D7278)
-            ThemeMode.WHATSAPP_GREEN -> look(mode, accent, 0xFF111B21, 0xFF1F2C33, 0xFF2A3942, 0xFF3D4F5A, 0xFFE9EDEF, 0xFF8696A0, 0xFF667781)
-            ThemeMode.NETFLIX_RED -> lookDesign(mode, accent, DesignKind.NETFLIX, 0xFF141414, 0xFF1F1F1F, 0xFF2A2A2A, 0xFF3A3A3A, 0xFFFFFFFF, 0xFFA8A8A8, 0xFF6D6D6D)
+            // App Store Light: safed, badi Today card, iOS greys, neela GET pill
+            ThemeMode.APP_STORE_LIGHT -> lookDesign(mode, accent, DesignKind.APP_STORE, 0xFFFFFFFF, 0xFFF7F7F9, 0xFFF2F2F7, 0xFFE5E5EA, 0xFF000000, 0xFF6E6E73, 0xFFAEAEB2)
+            // Netflix Dark: kala, laal hero, poster rows
+            ThemeMode.NETFLIX_DARK -> lookDesign(mode, accent, DesignKind.NETFLIX, 0xFF141414, 0xFF1F1F1F, 0xFF2A2A2A, 0xFF333333, 0xFFFFFFFF, 0xFFA8A8A8, 0xFF6D6D6D)
+            // Play Store Clean: safed, search pill, chips, hara accent
+            ThemeMode.PLAY_STORE_CLEAN -> lookDesign(mode, accent, DesignKind.STOREFRONT, 0xFFFFFFFF, 0xFFF8F9FA, 0xFFE8F0FE, 0xFFDADCE0, 0xFF202124, 0xFF5F6368, 0xFF9AA0A6)
+            // iOS Glass: background transparent (peeche animated wallpaper), frosted surfaces
+            ThemeMode.IOS_GLASS -> Palette(mode, accent, Color.Transparent, Color(0x1FFFFFFF), Color(0x2BFFFFFF), Color(0x3DFFFFFF), Color.White, Color(0xD9FFFFFF), Color(0x99FFFFFF))
+            // Spotify Black-Green: kala, square cards, hara Install
+            ThemeMode.SPOTIFY_BLACK_GREEN -> lookDesign(mode, accent, DesignKind.SPOTIFY, 0xFF121212, 0xFF181818, 0xFF242424, 0xFF333333, 0xFFFFFFFF, 0xFFB3B3B3, 0xFF7A7A7A)
+            // YouTube Dark: bade thumbnail cards, chips
             ThemeMode.YOUTUBE_DARK -> lookDesign(mode, accent, DesignKind.YOUTUBE, 0xFF0F0F0F, 0xFF181818, 0xFF272727, 0xFF3F3F3F, 0xFFF1F1F1, 0xFFAAAAAA, 0xFF717171)
-            ThemeMode.MATRIX_GREEN -> look(mode, accent, 0xFF000000, 0xFF0A120A, 0xFF122012, 0xFF1E3B1E, 0xFFD6FFE0, 0xFF2E7D32, 0xFF1B5E20)
-            ThemeMode.TWITCH_PURPLE -> look(mode, accent, 0xFF0E0E10, 0xFF18181B, 0xFF1F1F23, 0xFF2E2E35, 0xFFEFEFF1, 0xFFADADB8, 0xFF80808D)
-            ThemeMode.INSTAGRAM_POP -> look(mode, accent, 0xFF0B0B0F, 0xFF15151A, 0xFF1F1F26, 0xFF2F2F3A, 0xFFFAFAFA, 0xFFA8A8B3, 0xFF6E6E78)
-            ThemeMode.GTA_V_STYLE -> look(mode, accent, 0xFF0A0A0A, 0xFF161616, 0xFF202020, 0xFF303030, 0xFFFFFFFF, 0xFFBFBFBF, 0xFF808080)
-            ThemeMode.PLAYSTATION_BLUE -> look(mode, accent, 0xFF0A1526, 0xFF12203A, 0xFF1A2D4F, 0xFF24406E, 0xFFF0F4FF, 0xFF93A5C6, 0xFF60718F)
-            ThemeMode.XBOX_GREEN -> look(mode, accent, 0xFF0A0A0A, 0xFF141414, 0xFF1F1F1F, 0xFF2E2E2E, 0xFFE8F5E9, 0xFF90A890, 0xFF5F735F)
-            ThemeMode.GITHUB_DARK -> look(mode, accent, 0xFF0D1117, 0xFF161B22, 0xFF21262D, 0xFF30363D, 0xFFC9D1D9, 0xFF8B949E, 0xFF6E7681)
-            ThemeMode.SOLARIZED_DARK -> look(mode, accent, 0xFF002B36, 0xFF073642, 0xFF0F4A58, 0xFF27535E, 0xFF93A1A1, 0xFF657B83, 0xFF4A5C66)
-            ThemeMode.SOLARIZED_LIGHT -> look(mode, accent, 0xFFFDF6E3, 0xFFEEE8D5, 0xFFE0D9C4, 0xFFB7AC91, 0xFF073642, 0xFF657B83, 0xFF839496)
-            ThemeMode.NORD_DARK -> look(mode, accent, 0xFF2E3440, 0xFF3B4252, 0xFF434C5E, 0xFF4C566A, 0xFFECEFF4, 0xFFD8DEE9, 0xFF9AA4B8)
-            ThemeMode.GRUVBOX_DARK -> look(mode, accent, 0xFF282828, 0xFF3C3836, 0xFF504945, 0xFF665C54, 0xFFEBDBB2, 0xFFA89984, 0xFF7C6F64)
-            ThemeMode.DRACULA -> look(mode, accent, 0xFF282A36, 0xFF343746, 0xFF3E4150, 0xFF4A4D5E, 0xFFF8F8F2, 0xFF8E93A5, 0xFF6A6E80)
-            ThemeMode.WINDOWS_11 -> look(mode, accent, 0xFFF3F3F3, 0xFFFFFFFF, 0xFFE5E5E5, 0xFFCCCCCC, 0xFF1B1B1B, 0xFF707070, 0xFF9E9E9E)
-            ThemeMode.BLOOM_PAPER -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF5F0E6, 0xFFFAF7EF, 0xFFFFFDF7, 0xFFDED6C8, 0xFF242323, 0xFF756F64, 0xFFA69F91)
-            ThemeMode.BOTANICAL_JOURNAL -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF3F0E6, 0xFFFAF7EF, 0xFFE9EEE4, 0xFFD8D9C9, 0xFF242323, 0xFF657465, 0xFF9B9A88)
-            ThemeMode.ROSE_EDITORIAL -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF7EFE9, 0xFFFCF7F0, 0xFFF8E4E8, 0xFFE5D5CE, 0xFF242323, 0xFF786F69, 0xFFA69F91)
-            ThemeMode.MINIMAL_IVORY -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFFAF7EF, 0xFFFFFDF7, 0xFFF1EEE5, 0xFFE4DED2, 0xFF242323, 0xFF77736B, 0xFFA69F91)
-            ThemeMode.VINTAGE_NOTEBOOK -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFF0E8D8, 0xFFF8F1E3, 0xFFEAE0CE, 0xFFD5C8B4, 0xFF302923, 0xFF766B5E, 0xFFA69A88)
-            ThemeMode.FOREST_JOURNAL -> lookDesign(mode, accent, DesignKind.EDITORIAL, 0xFFEBF0E8, 0xFFF5F3E8, 0xFFE0E8DC, 0xFFCED8C9, 0xFF242923, 0xFF647367, 0xFF8F9A8C)
+            // Prime Video: navy, hero carousel, landscape rows
+            ThemeMode.PRIME_VIDEO -> look(mode, accent, 0xFF0F171E, 0xFF1A242F, 0xFF232F3E, 0xFF37475A, 0xFFFFFFFF, 0xFFA9B7C6, 0xFF6B7A8A)
+            // Disney Hotstar: deep navy gradient feel, portrait poster rows
+            ThemeMode.DISNEY_HOTSTAR -> look(mode, accent, 0xFF0C111B, 0xFF161E2E, 0xFF1F2A44, 0xFF2E3A56, 0xFFFFFFFF, 0xFF9FB3D9, 0xFF64769C)
+            // Apple Music: safed, laal accent, badi typography
+            ThemeMode.APPLE_MUSIC -> lookDesign(mode, accent, DesignKind.APP_STORE, 0xFFFFFFFF, 0xFFF7F7F9, 0xFFF2F2F7, 0xFFE5E5EA, 0xFF000000, 0xFF6E6E73, 0xFFAEAEB2)
+            // Material You: pastel lavender, gol tonal cards
+            ThemeMode.MATERIAL_YOU -> lookDesign(mode, accent, DesignKind.STOREFRONT, 0xFFF6F0FA, 0xFFFFFFFF, 0xFFEADDFF, 0xFFCAC4D0, 0xFF1D1B20, 0xFF49454F, 0xFF79747E)
         }
     }
 }
 
 /** Saare screens ye tokens use karte hain (purane naam rakhe: Black = background, White = text). */
 object Tk {
-    var palette by mutableStateOf(Palette.of(ThemeMode.AMOLED, Palette.LIME))
+    var palette by mutableStateOf(Palette.of(ThemeMode.APP_STORE_LIGHT, Color(0xFF007AFF)))
     var english by mutableStateOf(false)
     var cardStyle by mutableStateOf(CardStyle.GRID)
     var refreshAnim by mutableStateOf(true)
@@ -366,8 +280,9 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
     }
 }
 
-/** Accent presets in the same six-colour editorial family as the theme gallery. */
+/** Accent presets — naye themes ke rang. */
 val AccentPresets: List<Pair<String, Long>> = listOf(
-    "Bloom pink" to 0xFFE98BB0, "Botanical sage" to 0xFF78977F, "Rose" to 0xFFE65B91,
-    "Ivory grey" to 0xFFA69F91, "Notebook umber" to 0xFF9A715B, "Forest" to 0xFF405F4C,
+    "App Store Blue" to 0xFF007AFF, "Netflix Red" to 0xFFE50914, "Play Green" to 0xFF01875F,
+    "Spotify Green" to 0xFF1ED760, "Prime Blue" to 0xFF00A8E1, "Apple Red" to 0xFFFA2C55,
+    "Material Purple" to 0xFF6750A4, "Tech Kadak Lime" to 0xFF9BFF2E,
 )
