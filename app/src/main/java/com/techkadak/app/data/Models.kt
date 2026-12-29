@@ -29,6 +29,11 @@ data class AppItem(
     val videoIds: List<String> = emptyList(),
     /** v1.5: apps.json "screenshots" — sirf https, max 6. Khali = carousel nahi dikhta. */
     val screenshots: List<String> = emptyList(),
+    /** v2.13.9 catalog.json: lambi Hinglish detail (what = chhoti tagline). */
+    val description: String = "",
+    /** v2.13.9 catalog.json: step-by-step guide lines. */
+    val guide: List<String> = emptyList(),
+    val emoji: String? = null,
 ) {
     fun iconUrl(base: String): String? = icon?.let { if (it.startsWith("https://")) it else base.trimEnd('/') + "/" + it.trimStart('/') }
     fun pageUrl(base: String): String = base.trimEnd('/') + "/apps/$slug.html"
@@ -70,8 +75,92 @@ object AppsParser {
     private fun isSafeUrl(u: String) = u.startsWith("https://")
 
     /** apps.json (website ka format) ko parse karta hai. Naye apps pehle (added desc), same din = file ka order. */
-    fun parse(json: String): List<AppItem> {
-        val root = JSONObject(json)
+    fun parse(json: String): List<AppItem> = parseCatalog(json).first
+
+    /**
+     * v2.13.9: website ka catalog.json (techkadak.co.in/catalog.json) + purana apps.json, dono chalte hain.
+     * Catalog format: category ek string, tag/description/guide/iconUrl/link/source/dateAdded,
+     * upar featured/headline/trendingTop3/trendingDate. Link se in-app install source banta hai:
+     * GitHub repo -> github:owner/repo, F-Droid package -> fdroid:pkg, .apk link -> url:, Play -> Play link.
+     */
+    fun parseCatalog(json: String): Pair<List<AppItem>, CatalogMeta> {
+        val root0 = JSONObject(json)
+        if (root0.has("trendingTop3") || root0.has("totalApps")) return parseWebsiteCatalog(root0)
+        return parseLegacy(root0) to CatalogMeta()
+    }
+
+    private fun parseWebsiteCatalog(root: JSONObject): Pair<List<AppItem>, CatalogMeta> {
+        val arr = root.optJSONArray("apps") ?: JSONArray()
+        val out = ArrayList<Pair<Int, AppItem>>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val slug = o.str("slug") ?: continue
+            val name = o.str("name") ?: continue
+            val link = o.str("link")?.takeIf { isSafeUrl(it) }
+            val source = o.str("source")?.lowercase()
+            val repo = o.str("repo")?.trim()?.trim('/')
+            val apkSource = when {
+                link != null && link.endsWith(".apk", true) -> "url:$link"
+                source == "github" && !repo.isNullOrBlank() -> "github:$repo"
+                link != null && link.contains("github.com/") -> {
+                    val parts = link.substringAfter("github.com/").split('/').filter { it.isNotBlank() }
+                    if (parts.size >= 2) "github:${parts[0]}/${parts[1].removeSuffix(".git")}" else null
+                }
+                link != null && link.contains("f-droid.org/packages/") -> {
+                    val pkg = link.substringAfter("f-droid.org/packages/").trim('/').substringBefore('/')
+                    if (pkg.contains('.')) "fdroid:$pkg" else null
+                }
+                else -> null
+            }
+            val label = when {
+                apkSource?.startsWith("github:") == true -> "GitHub"
+                apkSource?.startsWith("fdroid:") == true -> "F-Droid"
+                link?.contains("play.google.com") == true -> "Play Store"
+                else -> "Website"
+            }
+            out += i to AppItem(
+                slug = slug, name = name,
+                categories = listOfNotNull(o.str("category")),
+                what = o.str("tag") ?: "",
+                pricing = "Free",
+                priceNote = if (source == "github" || source == "fdroid") "Free, open source" else null,
+                limit = o.str("limit"), platforms = "Android", replaces = null,
+                links = listOfNotNull(link?.let { AppLink(label, it) }),
+                icon = o.str("iconUrl")?.takeIf { isSafeUrl(it) },
+                posts = emptyList(),
+                added = o.str("dateAdded") ?: "", verified = o.str("dateAdded"),
+                aiAdded = false, apkSource = apkSource,
+                description = o.str("description") ?: "",
+                guide = o.optJSONArray("guide")?.let { a -> (0 until a.length()).mapNotNull { a.optString(it).trim().takeIf(String::isNotBlank) } } ?: emptyList(),
+                emoji = o.str("emoji"),
+            )
+        }
+        val apps = out.sortedWith(compareByDescending<Pair<Int, AppItem>> { it.second.added }.thenBy { it.first }).map { it.second }
+        val today = java.time.LocalDate.now().toString()
+        fun live(until: String?) = until.isNullOrBlank() || until >= today
+        val f = root.optJSONObject("featured")
+        val featured = f?.let {
+            val n = it.str("name"); val l = it.str("link")?.takeIf { u -> isSafeUrl(u) }
+            if (n != null && l != null && live(it.str("untilDate")))
+                FeaturedApp(n, it.str("slug") ?: "", it.str("iconUrl")?.takeIf { u -> isSafeUrl(u) }, l, it.str("tagline") ?: "", it.str("untilDate") ?: "")
+            else null
+        }
+        val h = root.optJSONObject("headline")
+        val headline = h?.let {
+            val t = it.str("text")
+            if (t != null && live(it.str("untilDate"))) Headline(t, it.str("untilDate") ?: "") else null
+        } ?: root.str("headline")?.let { Headline(it, "") }
+        val trending = root.optJSONArray("trendingTop3")?.let { a ->
+            (0 until a.length()).mapNotNull { j ->
+                val t = a.optJSONObject(j) ?: return@mapNotNull null
+                val slug = t.str("slug") ?: return@mapNotNull null
+                TrendingEntry(t.optInt("rank", j + 1), slug, t.str("name") ?: slug)
+            }.sortedBy { it.rank }
+        } ?: emptyList()
+        return apps to CatalogMeta(featured, headline, trending, root.str("trendingDate") ?: "")
+    }
+
+    private fun parseLegacy(root: JSONObject): List<AppItem> {
         val arr = root.optJSONArray("apps") ?: JSONArray()
         val out = ArrayList<Pair<Int, AppItem>>(arr.length())
         for (i in 0 until arr.length()) {
@@ -110,6 +199,16 @@ object AppsParser {
         return out.sortedWith(compareByDescending<Pair<Int, AppItem>> { it.second.added }.thenBy { it.first }).map { it.second }
     }
 }
+
+data class FeaturedApp(val name: String, val slug: String, val iconUrl: String?, val link: String, val tagline: String, val untilDate: String)
+data class Headline(val text: String, val untilDate: String)
+data class TrendingEntry(val rank: Int, val slug: String, val name: String)
+data class CatalogMeta(
+    val featured: FeaturedApp? = null,
+    val headline: Headline? = null,
+    val trendingTop3: List<TrendingEntry> = emptyList(),
+    val trendingDate: String = "",
+)
 
 object Dates {
     private val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")

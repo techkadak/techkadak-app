@@ -5,9 +5,9 @@ package com.techkadak.app
  * taaki GitHub username badle to sirf wahi ek file badalni pade.
  */
 object Config {
-    /** Website jahan data/apps.json hai — wahi file jo website ka daily bot roz update karta hai. */
+    /** Website jahan catalog.json hai — roz auto-update hota hai, KadakStore bhi yahi padhta hai. */
     val SITE_BASE: String = BuildConfig.SITE_BASE.trimEnd('/')
-    val APPS_JSON_URL: String get() = "$SITE_BASE/data/apps.json"
+    val APPS_JSON_URL: String get() = "$SITE_BASE/catalog.json"
 
     /** GitHub repo jiske Releases me naya APK aata hai (in-app update). */
     val GITHUB_OWNER: String = BuildConfig.GITHUB_OWNER
@@ -29,7 +29,7 @@ object Config {
     val SHARE_APP_TEXT: String get() = "Tech Kadak app 🔥 roz ek kadak FREE / open-source app, category wise, official download links ke saath.\n\nYahan se lo: $SHARE_APP_URL\nInstagram: $INSTAGRAM"
 
     /** Website wali hi 5 categories. */
-    val CATEGORIES = listOf("Android Apps", "AI Tools", "Open Source/GitHub", "Paid ka FREE Jawab", "Student Tech")
+    val CATEGORIES = listOf("Tools", "AI", "AI Tools", "Privacy", "Security", "Video", "Audio", "Music", "Productivity", "Notes", "Developer", "Launcher", "Gallery", "Photo", "Browser", "Gaming", "Games", "Education", "Finance", "Communication", "Android Apps", "Open Source/GitHub", "Paid ka FREE Jawab", "Student Tech")
 
     /** Firebase Cloud Messaging topic jispe "naya app aaya" push jaata hai. */
     const val FCM_TOPIC = "new_apps"

@@ -78,7 +78,7 @@ fun AppIcon(app: AppItem, size: Dp, radius: Dp = size * 0.24f) {
     LaunchedEffect(url) { if (bmp == null && url != null) bmp = IconLoader.load(ctx, url) }
     val shape = RoundedCornerShape(radius)
     Box(
-        Modifier.size(size).clip(shape).background(if (bmp != null) Color.White else Tk.Surface2).border(1.dp, Tk.Line, shape),
+        Modifier.size(size).clip(shape).background(if (bmp != null) Color.White else Tk.Surface2).border(1.dp, Tk.Line, shape).cardAnimBorder(radius),
         contentAlignment = Alignment.Center,
     ) {
         val b = bmp

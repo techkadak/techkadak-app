@@ -16,38 +16,60 @@ class DataTest {
 
     @Test fun parsesBundledCopy() {
         val apps = AppsParser.parse(bundled())
-        assertTrue("apps: ${apps.size}", apps.size >= 60)
+        assertTrue("apps: ${apps.size}", apps.size >= 300)
         apps.forEach { a ->
             assertTrue(a.slug, a.name.isNotBlank())
             assertTrue(a.slug, a.categories.isNotEmpty())
-            assertTrue("${a.slug} has no https link", a.links.isNotEmpty() && a.links.all { it.url.startsWith("https://") })
+            assertTrue("${a.slug} has non-https link", a.links.all { it.url.startsWith("https://") })
         }
+        // catalog ke zyadatar apps ke paas official link + in-app install source hai
+        assertTrue(apps.count { it.links.isNotEmpty() } >= 300)
+        assertTrue(apps.count { it.apkSource != null } >= 200)
         // naye pehle
         assertEquals(apps.map { it.added }.sortedDescending(), apps.map { it.added })
     }
 
     @Test fun parsesLiveWebsiteJson() {
         val text = runCatching {
-            val c = URL("https://techkadak.github.io/data/apps.json").openConnection() as HttpURLConnection
+            val c = URL("https://techkadak.co.in/catalog.json").openConnection() as HttpURLConnection
             c.connectTimeout = 10000; c.readTimeout = 15000
             c.inputStream.bufferedReader().use { it.readText() }
         }.getOrNull()
         Assume.assumeTrue("offline", text != null)
         val apps = AppsParser.parse(text!!)
         println("LIVE apps.json: ${apps.size} apps, newest=${apps.first().name} (${apps.first().added})")
-        assertTrue(apps.size >= 60)
+        assertTrue(apps.size >= 300)
         val cats = Catalog.categories(apps, Config.CATEGORIES)
         println("LIVE categories: $cats")
-        assertTrue(cats.map { it.first }.containsAll(listOf("Android Apps", "AI Tools", "Student Tech")))
-        assertTrue(apps.count { it.icon != null } >= 50)
-        apps.forEach { assertNotNull(it.downloadLinks.firstOrNull()) }
+        assertTrue(cats.size >= 20)
+        assertTrue(apps.count { it.icon != null } >= 300)
     }
 
     @Test fun downloadPrefersOfficialStores() {
         val apps = AppsParser.parse(bundled())
-        val vlc = apps.first { it.slug == "vlc" }
-        assertEquals("F-Droid", vlc.downloadLinks.first().label)
-        assertEquals("videolan.org", Catalog.developer(vlc))
+        val fdroid = apps.first { it.apkSource?.startsWith("fdroid:") == true }
+        assertEquals("F-Droid", fdroid.downloadLinks.first().label)
+        val gh = apps.first { it.apkSource?.startsWith("github:") == true }
+        assertEquals("GitHub", gh.downloadLinks.first().label)
+        assertTrue(Catalog.developer(gh).startsWith("github.com/"))
+    }
+
+    @Test fun parsesWebsiteCatalogMeta() {
+        val json = """{"totalApps":2,"featured":{"name":"Feat","slug":"feat","iconUrl":"https://x/i.png","link":"https://github.com/a/feat","tagline":"tag","untilDate":"2999-01-01"},
+          "headline":{"text":"Hello","untilDate":"2999-01-01"},
+          "trendingTop3":[{"rank":1,"slug":"a1","name":"A1"}],"trendingDate":"2026-12-29",
+          "apps":[{"slug":"a1","name":"A1","category":"Tools","tag":"t","description":"d","link":"https://f-droid.org/packages/org.a1/","iconUrl":"https://x/a.png","limit":"l","dateAdded":"2026-12-29","guide":["step"],"source":"fdroid"},
+                  {"slug":"a2","name":"A2","category":"AI","tag":"t2","description":"d2","link":"https://github.com/owner/repo/releases","iconUrl":"https://x/b.png","limit":"","dateAdded":"2026-12-28","guide":[],"source":"github","repo":"owner/repo"}]}"""
+        val (apps, meta) = AppsParser.parseCatalog(json)
+        assertEquals(2, apps.size)
+        assertEquals("fdroid:org.a1", apps[0].apkSource)
+        assertEquals("github:owner/repo", apps[1].apkSource)
+        assertEquals("d", apps[0].description)
+        assertEquals(listOf("step"), apps[0].guide)
+        assertEquals("Feat", meta.featured!!.name)
+        assertEquals("Hello", meta.headline!!.text)
+        assertEquals(1, meta.trendingTop3.size)
+        assertEquals("2026-12-29", meta.trendingDate)
     }
 
     @Test fun ignoresNonHttpsLinksAndBadEntries() {
@@ -84,10 +106,10 @@ class DataTest {
     @Test fun catalogRowsAndSearch() {
         val apps = AppsParser.parse(bundled())
         assertEquals(apps.first(), Catalog.featured(apps, null))
-        assertEquals("vlc", Catalog.featured(apps, "vlc")!!.slug)
+        assertEquals(apps[1], Catalog.featured(apps, apps[1].slug))
         assertEquals(apps.first(), Catalog.featured(apps, "does-not-exist"))
         assertEquals(12, Catalog.topPicks(apps).size)
-        assertTrue(Catalog.suggestions(apps, "vl").any { it.slug == "vlc" })
+        assertTrue(Catalog.suggestions(apps, apps[0].name.take(2).lowercase()).isNotEmpty())
         assertTrue(Catalog.byDay(apps).first().first >= Catalog.byDay(apps).last().first)
         assertEquals(apps.size, Catalog.byDay(apps).sumOf { it.second.size })
     }

@@ -39,6 +39,8 @@ data class UiData(
     val source: DataSource? = null,
     val savedAt: Long = 0L,
     val offlineNote: Boolean = false,
+    /** catalog.json ka featured/headline/trending (KadakStore wala hi). */
+    val meta: com.techkadak.app.data.CatalogMeta = com.techkadak.app.data.CatalogMeta(),
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -94,7 +96,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val local = repo.loadLocal()
-                data = data.copy(apps = local.apps, source = local.source, savedAt = local.savedAt, loading = local.apps.isEmpty())
+                data = data.copy(apps = local.apps, source = local.source, savedAt = local.savedAt, loading = local.apps.isEmpty(), meta = local.meta)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { android.util.Log.w("TkVM", "loadLocal", e) }
             try { refresh(initial = true) } catch (e: Throwable) { android.util.Log.w("TkVM", "refresh", e) }
         }
@@ -421,7 +423,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             data = if (r != null) {
                 markSeen(r.apps)
                 runCatching { TodayWidget.refreshAll(getApplication()) }
-                data.copy(apps = r.apps, source = r.source, savedAt = r.savedAt, loading = false, refreshing = false, offlineNote = false)
+                data.copy(apps = r.apps, source = r.source, savedAt = r.savedAt, loading = false, refreshing = false, offlineNote = false, meta = r.meta)
             } else data.copy(loading = false, refreshing = false, offlineNote = true)
         }
     }
@@ -459,6 +461,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setRefreshAnim(v: Boolean) = viewModelScope.launch { store.setRefreshAnim(v) }
     fun setOpeningAnim(v: Boolean) = viewModelScope.launch { store.setOpeningAnim(v) }
     fun setDownloadAnim(v: String) = viewModelScope.launch { store.setDownloadAnim(v) }
+    fun setCardAnim(v: com.techkadak.app.data.CardAnim) = viewModelScope.launch { store.setCardAnim(v) }
     fun setOnboarded() = viewModelScope.launch {
         store.setOnboarded(true)
         com.techkadak.app.stats.Stats.event(getApplication(), com.techkadak.app.stats.Stats.ONBOARDING_DONE)

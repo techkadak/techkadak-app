@@ -35,6 +35,18 @@ enum class ThemeMode(val hi: String, val en: String) { AMOLED("AMOLED Black", "A
     }
 }
 enum class CardStyle(val hi: String, val en: String) { GRID("Grid", "Grid"), LIST("List", "List"), COMPACT("Compact", "Compact") }
+
+/** v2.13.9 KadakStore wale selectable card animations. */
+enum class CardAnim(val hi: String, val en: String) {
+    RAINBOW_SNAKE("Rainbow Snake 🐍", "Rainbow Snake 🐍"),
+    RAINBOW_BORDER("Rainbow Border", "Rainbow Border"),
+    CARD_SNOW("Card Snow ❄️", "Card Snow ❄️"),
+    LIGHT_SWEEP("Light Sweep", "Light Sweep"),
+    NEON_GLOW("Neon Glow", "Neon Glow"),
+    SPARKLE("Sparkle ✨", "Sparkle ✨"),
+    GRADIENT_WAVE("Gradient Wave", "Gradient Wave"),
+    NONE("Band (None)", "Off (None)"),
+}
 enum class SortMode(val hi: String, val en: String) { NEW("Naya pehle", "Newest"), AZ("A-Z", "A-Z") }
 
 /** Home page ke sections — order + on/off Settings me, default order Remote Config se bhi aa sakta hai. */
@@ -88,6 +100,8 @@ data class UserSettings(
     val openingAnim: Boolean = true,
     /** v1.9: selected download animation id (DownloadAnimationType.id). */
     val downloadAnim: String = "circular_ring",
+    /** v2.13.9: KadakStore card animation (persist hota hai). */
+    val cardAnim: CardAnim = CardAnim.RAINBOW_SNAKE,
 ) {
     fun sectionPrefs(remoteOrder: String?): List<SectionPref> =
         sections ?: HomeSection.parseOrder(remoteOrder).map { SectionPref(it, true) }
@@ -126,16 +140,18 @@ class SettingsStore(context: Context) {
         val refreshAnim = booleanPreferencesKey("refresh_anim")
         val openingAnim = booleanPreferencesKey("opening_anim")
         val downloadAnim = stringPreferencesKey("download_anim")
+        val cardAnim = stringPreferencesKey("card_anim")
         val favs = stringPreferencesKey("favourites")
         val recent = stringPreferencesKey("recent_viewed")
     }
 
     val settings: Flow<UserSettings> = ds.data.map { p ->
         val savedTheme = p[K.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-        val theme = savedTheme?.takeIf { it in ThemeMode.JOURNAL_THEMES } ?: ThemeMode.BLOOM_PAPER
+        // v2.13.9: saare themes selectable (pehle sirf journal themes chalte the, baaki BLOOM_PAPER ho jaate the)
+        val theme = savedTheme ?: ThemeMode.BLOOM_PAPER
         UserSettings(
             theme = theme,
-            accent = p[K.accent]?.takeIf { savedTheme?.let { it in ThemeMode.JOURNAL_THEMES } == true },
+            accent = p[K.accent],
             fontScale = (p[K.font] ?: 1f).coerceIn(0.8f, 1.4f),
             cardStyle = p[K.card]?.let { runCatching { CardStyle.valueOf(it) }.getOrNull() } ?: CardStyle.GRID,
             sections = UserSettings.decodeSections(p[K.sections]),
@@ -148,6 +164,7 @@ class SettingsStore(context: Context) {
             refreshAnim = p[K.refreshAnim] ?: true,
             openingAnim = p[K.openingAnim] ?: true,
             downloadAnim = p[K.downloadAnim] ?: "circular_ring",
+            cardAnim = p[K.cardAnim]?.let { runCatching { CardAnim.valueOf(it) }.getOrNull() } ?: CardAnim.RAINBOW_SNAKE,
         )
     }
 
@@ -170,6 +187,7 @@ class SettingsStore(context: Context) {
     suspend fun setRefreshAnim(v: Boolean) = ds.edit { it[K.refreshAnim] = v }
     suspend fun setOpeningAnim(v: Boolean) = ds.edit { it[K.openingAnim] = v }
     suspend fun setDownloadAnim(v: String) = ds.edit { it[K.downloadAnim] = v }
+    suspend fun setCardAnim(v: CardAnim) = ds.edit { it[K.cardAnim] = v.name }
     suspend fun setOnboarded(v: Boolean) = ds.edit { it[K.onboarded] = v }
     suspend fun setLoginSeen(v: Boolean) = ds.edit { it[K.loginSeen] = v }
     suspend fun setSort(v: SortMode) = ds.edit { it[K.sort] = v.name }
@@ -187,7 +205,7 @@ class SettingsStore(context: Context) {
 
     /** Saari customise settings default pe (favourites nahi hatate). */
     suspend fun resetLook() = ds.edit {
-        listOf(K.theme, K.accent, K.font, K.card, K.sections, K.english, K.sort).forEach { k -> it.remove(k) }
+        listOf(K.theme, K.accent, K.font, K.card, K.sections, K.english, K.sort, K.cardAnim).forEach { k -> it.remove(k) }
     }
 
     companion object {

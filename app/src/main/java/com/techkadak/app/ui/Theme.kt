@@ -197,6 +197,9 @@ object Tk {
     var refreshAnim by mutableStateOf(true)
     /** v1.9: selected download animation id (DownloadAnimationType.id). */
     var downloadAnim by mutableStateOf("circular_ring")
+    /** v2.13.9: KadakStore card animation + scroll speed boost (snake scroll par fast). */
+    var cardAnim by mutableStateOf(com.techkadak.app.data.CardAnim.RAINBOW_SNAKE)
+    var scrollBoost by mutableStateOf(0f)
     /** v1.10: active premium design language (CLASSIC / RETRO / Y2K). */
     val design get() = palette.design
 
@@ -258,6 +261,7 @@ fun TkTheme(settings: UserSettings = UserSettings(), remoteAccent: Color? = null
     Tk.cardStyle = settings.cardStyle
     Tk.refreshAnim = settings.refreshAnim
     Tk.downloadAnim = settings.downloadAnim
+    Tk.cardAnim = settings.cardAnim
     val scheme = if (p.isGlass) darkColorScheme(
         primary = p.ink, onPrimary = p.onAccent, secondary = p.ink, onSecondary = p.onAccent,
         background = Color(0xFF0B100D), onBackground = p.text, surface = Color(0xFF111813), onSurface = p.text,

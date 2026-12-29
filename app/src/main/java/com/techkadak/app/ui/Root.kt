@@ -573,6 +573,7 @@ private fun AppContent(vm: MainViewModel, openSlug: String?, host: Host, splashG
                                     )
                                 },
                                 onUiNav = { name -> runUiStudioSave(vm, curCfg.copy(navPreset = name)) },
+                                onCardAnim = { vm.setCardAnim(it) },
                             onTheme = { vm.setTheme(it) }, onAccent = { vm.setAccent(it) }, onFont = { vm.setFontScale(it) },
                             onCard = { vm.setCardStyle(it) }, onSections = { vm.setSections(it) }, onEnglish = { vm.setEnglish(it) },
                             onInApp = { vm.setInAppBrowser(it) }, onRefreshAnim = { vm.setRefreshAnim(it) }, onOpeningAnim = { vm.setOpeningAnim(it) }, onDownloadAnim = { vm.setDownloadAnim(it) }, onPush = { push = it; vm.setPush(it) }, onDaily = { daily = it; vm.setDaily(it) },

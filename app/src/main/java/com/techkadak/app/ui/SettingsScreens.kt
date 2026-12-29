@@ -74,6 +74,7 @@ class SettingsActions(
     val onAdmin: () -> Unit = {},
     val onUiHome: (String) -> Unit = {},
     val onUiNav: (String) -> Unit = {},
+    val onCardAnim: (com.techkadak.app.data.CardAnim) -> Unit = {},
 )
 
 @Composable
@@ -127,6 +128,32 @@ fun SettingsScreen(
                 }
             }
         }
+
+        Group(tr("Themes · ${ThemeMode.entries.size} (KadakStore wale bhi)", "Themes · ${ThemeMode.entries.size}"), Icons.Rounded.Palette)
+        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ThemeMode.entries.forEach { m ->
+                ThemeOption(m, s.theme == m, Modifier.width(104.dp)) { act.onTheme(m) }
+            }
+        }
+
+        Group(tr("Card animation (KadakStore)", "Card animation (KadakStore)"), Icons.Rounded.Animation)
+        FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            com.techkadak.app.data.CardAnim.entries.forEach { a ->
+                val sel = s.cardAnim == a
+                Surface(
+                    onClick = { act.onCardAnim(a) },
+                    color = if (sel) Tk.Lime.copy(alpha = 0.16f) else Tk.Surface2,
+                    shape = RoundedCornerShape(999.dp),
+                    border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) Tk.Lime else Tk.Line),
+                ) {
+                    Text(tr(a.hi, a.en), color = if (sel) Tk.Lime else Tk.White, style = MaterialTheme.typography.labelMedium, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
+            }
+        }
+        Text(
+            tr("Rainbow Snake poore border par ghumta hai — scroll karne par fast ho jata hai 🐍", "Rainbow Snake runs around the full border — scroll and it speeds up 🐍"),
+            Modifier.padding(horizontal = 18.dp, vertical = 6.dp), color = Tk.Dim, style = MaterialTheme.typography.bodySmall,
+        )
 
         Group(tr("Navigation Style (${NavRegistry.presets.size})", "Navigation Style (${NavRegistry.presets.size})"), Icons.Rounded.Tune)
         FlowRow(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

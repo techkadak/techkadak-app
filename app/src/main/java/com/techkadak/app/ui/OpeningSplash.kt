@@ -85,6 +85,19 @@ fun OpeningLayer(t: Float, onSkip: () -> Unit) {
                 drawCircle(lime, radius = r, center = Offset(cx, cy))
             }
         }
+        // v2.13.9 winter snow (KadakStore jaisa) — Dec/Jan me barf girti hai
+        val month = java.time.LocalDate.now().monthValue
+        if (month == 12 || month == 1) {
+            Canvas(Modifier.fillMaxSize()) {
+                for (i in 0 until 60) {
+                    val fx = ((i * 37 % 100) / 100f) * size.width
+                    val speed = 0.25f + (i % 5) * 0.08f
+                    val fy = ((t * speed + (i * 53 % 100) / 100f) % 1f) * size.height
+                    val sway = kotlin.math.sin(t * 12f + i) * 6.dp.toPx()
+                    drawCircle(Color.White.copy(alpha = 0.85f), radius = (1.4f + (i % 3)).dp.toPx(), center = Offset(fx + sway, fy))
+                }
+            }
+        }
         // Tagline: typed in, then slides up and away
         if (t in 0.26f..0.50f) {
             val n = (oSeg(t, 0.27f, 0.40f) * OPENING_TAGLINE.length).toInt().coerceIn(0, OPENING_TAGLINE.length)

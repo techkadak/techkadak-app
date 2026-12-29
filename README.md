@@ -24,12 +24,10 @@
 <!-- LATEST:START -->
 | | |
 |---|---|
-| **Version** | **v1.7.2** |
-| **Released** | 7 Nov 2026 |
-| **APK size** | 5.18 MB (5,180,892 bytes) |
+| **Version** | **v2.13.9** |
+| **Released** | 29 Dec 2026 |
 | **Requires** | Android 7.0+ |
-| **SHA-256** | `07933ddad0853a2747f74d60fb8365447e1abdd821a5ea5f4050a315c217f8e2` |
-| **Direct APK** | [TechKadak-v1.7.2.apk](https://github.com/techkadak/techkadak-app/releases/download/v1.7.2/TechKadak-v1.7.2.apk) |
+| **Direct APK** | [TechKadak-v2.13.9.apk](https://github.com/techkadak/techkadak-app/releases/download/v2.13.9/TechKadak-v2.13.9.apk) |
 <!-- LATEST:END -->
 
 > The button above always opens the newest stable release. The table is refreshed automatically when a new release is published. See [how to check the file](docs/VERIFY.md) before you install.

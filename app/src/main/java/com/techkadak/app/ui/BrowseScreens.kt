@@ -49,10 +49,32 @@ import androidx.compose.material.icons.automirrored.rounded.Sort
 
 fun categoryIcon(c: String): ImageVector = when (c) {
     "Android Apps" -> Icons.Rounded.Android
-    "AI Tools" -> Icons.Rounded.AutoAwesome
+    "AI Tools", "AI" -> Icons.Rounded.AutoAwesome
     "Open Source/GitHub" -> Icons.Rounded.Code
     "Paid ka FREE Jawab" -> Icons.Rounded.Savings
-    "Student Tech" -> Icons.Rounded.School
+    "Student Tech", "Education", "Books", "Reading" -> Icons.Rounded.School
+    "Tools", "Productivity", "Tasks", "Automation" -> Icons.Rounded.Build
+    "Privacy", "Security", "VPN" -> Icons.Rounded.Shield
+    "Video", "Media", "Creator Tools" -> Icons.Rounded.PlayCircle
+    "Audio", "Music" -> Icons.Rounded.MusicNote
+    "Notes", "Documents", "Office", "Writing" -> Icons.Rounded.NoteAlt
+    "Launcher", "Customization", "Wallpaper" -> Icons.Rounded.DashboardCustomize
+    "Gallery", "Photo", "Photos", "Photo Editor", "Camera" -> Icons.Rounded.PhotoLibrary
+    "Browser" -> Icons.Rounded.Public
+    "Gaming", "Games" -> Icons.Rounded.SportsEsports
+    "Developer" -> Icons.Rounded.Terminal
+    "Finance" -> Icons.Rounded.AccountBalanceWallet
+    "Communication", "Messaging", "Social", "Email" -> Icons.Rounded.Chat
+    "Files", "File Manager", "File Sharing", "Download", "Downloader" -> Icons.Rounded.Folder
+    "Keyboard" -> Icons.Rounded.Keyboard
+    "Maps" -> Icons.Rounded.Map
+    "Health", "Fitness", "Wellbeing", "Digital Wellbeing" -> Icons.Rounded.Favorite
+    "Store" -> Icons.Rounded.Storefront
+    "Sync", "Backup", "Connectivity" -> Icons.Rounded.Sync
+    "Weather" -> Icons.Rounded.Cloud
+    "News" -> Icons.Rounded.Newspaper
+    "Clock" -> Icons.Rounded.Schedule
+    "Accessibility" -> Icons.Rounded.Accessibility
     else -> Icons.Rounded.Apps
 }
 
@@ -94,6 +116,7 @@ fun CategoriesScreen(apps: List<AppItem>, onCategory: (String) -> Unit) {
                 Modifier.fillMaxWidth().height(170.dp).clip(shape)
                     .background(if (first) Brush.linearGradient(listOf(Tk.Lime, Tk.LimeDeep)) else Brush.linearGradient(listOf(Tk.Surface2, Tk.Surface)))
                     .border(1.dp, if (first) Tk.Lime else Tk.Line, shape)
+                    .cardAnimBorder(22.dp)
                     .pressable { onCategory(c) }.padding(14.dp),
             ) {
                 Icon(categoryIcon(c), null, tint = if (first) Tk.OnLime else Tk.Lime, modifier = Modifier.size(30.dp))

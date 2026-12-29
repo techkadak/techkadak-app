@@ -1,3 +1,15 @@
+## [v2.13.9](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.9) - 2026-12-29 - Website catalog + KadakStore wali cheezein 🔥
+
+- 🌐 App ab nayi website techkadak.co.in ke catalog se jud gaya — saare 372 apps app ke andar, roz naye apps bina update ke
+- ⬇️ Download app ke andar hi hota hai (official GitHub / F-Droid source se), Play Store wale official page par
+- 🐍 Rainbow Snake card animation — poore border par ghumta hai, scroll karne par fast ho jata hai. Saath me Rainbow Border, Card Snow, Light Sweep, Neon Glow, Sparkle, Gradient Wave — Settings se chun sakte ho
+- 🎨 Saare themes ab selectable hain (pehle sirf journal themes chalte the), navigation ke 32 designs pehle se hain
+- 👑 Featured app crown ke saath top par + headline announcement ticker + roz badalta trending crown (website se)
+- 🎆 New Year live countdown home par, 1 January ko celebration, 2 January se apne aap gayab
+- ❄️ Opening animation me winter snow
+- 📖 Har app ki poori jaankari + step-by-step guide detail page par
+- 🗂️ Categories ek jaise uniform cards me, nayi categories ke icon ke saath
+
 ## [v2.13.8](https://github.com/techkadak/techkadak-app/releases/tag/v2.13.8) - 2026-12-10 - Bloom-inspired editorial redesign
 
 - Change: make Bloom Paper the default app-wide look and replace the Home theme gallery with six persistent journal themes

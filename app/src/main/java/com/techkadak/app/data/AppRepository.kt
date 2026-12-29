@@ -10,11 +10,12 @@ import java.net.URL
 
 enum class DataSource { LIVE, CACHE, BUNDLED }
 
-data class AppsResult(val apps: List<AppItem>, val source: DataSource, val savedAt: Long)
+data class AppsResult(val apps: List<AppItem>, val source: DataSource, val savedAt: Long, val meta: CatalogMeta = CatalogMeta())
 
 /**
- * Apps website ke data/apps.json se aate hain (no Firebase, no server).
+ * Apps website ke catalog.json se aate hain (techkadak.co.in — KadakStore wala hi catalog).
  * Offline: last saved copy, aur pehli baar ke liye APK ke andar ek bundled copy.
+ * Cache file purani apps.json wali hi hai — purana cache bhi parse ho jata hai (legacy format).
  */
 class AppRepository(private val context: Context) {
     private val cacheFile get() = File(context.filesDir, "apps.json")
@@ -22,7 +23,7 @@ class AppRepository(private val context: Context) {
     suspend fun loadLocal(): AppsResult = withContext(Dispatchers.IO) {
         val f = cacheFile
         if (f.exists()) {
-            runCatching { AppsResult(AppsParser.parse(f.readText()), DataSource.CACHE, f.lastModified()) }
+            runCatching { val (a, m) = AppsParser.parseCatalog(f.readText()); AppsResult(a, DataSource.CACHE, f.lastModified(), m) }
                 .getOrNull()?.takeIf { it.apps.isNotEmpty() }?.let { return@withContext it }
         }
         val text = context.assets.open("apps.json").bufferedReader().use { it.readText() }
@@ -33,12 +34,12 @@ class AppRepository(private val context: Context) {
     suspend fun fetchRemote(): AppsResult? = withContext(Dispatchers.IO) {
         runCatching {
             val text = Http.getText(Config.APPS_JSON_URL + "?t=" + (System.currentTimeMillis() / 600_000))
-            val apps = AppsParser.parse(text)
+            val (apps, meta) = AppsParser.parseCatalog(text)
             if (apps.isEmpty()) return@runCatching null
             val tmp = File(context.filesDir, "apps.json.tmp")
             tmp.writeText(text)
             tmp.renameTo(cacheFile)
-            AppsResult(apps, DataSource.LIVE, System.currentTimeMillis())
+            AppsResult(apps, DataSource.LIVE, System.currentTimeMillis(), meta)
         }.getOrNull()
     }
 }

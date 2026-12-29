@@ -148,6 +148,18 @@ fun DetailScreen(
                     }
                 }
             }
+            if (app.description.isNotBlank()) Section(tr("Poori jaankari", "Full details")) { Text(app.description, color = Tk.White, style = MaterialTheme.typography.bodyMedium) }
+            if (app.guide.isNotEmpty()) Section(tr("Kaise use karein — step by step", "How to use — step by step")) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    app.guide.forEachIndexed { i, step ->
+                        Row {
+                            Text("${i + 1}.", color = Tk.Lime, fontWeight = FontWeight.Black, style = MaterialTheme.typography.bodyMedium)
+                            Spacer(Modifier.width(8.dp))
+                            Text(step, color = Tk.White, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            }
             app.priceNote?.let { Section(tr("Paisa", "Pricing")) { Text(it, color = Tk.White, style = MaterialTheme.typography.bodyMedium) } }
             app.limit?.let { lim ->
                 Row(

@@ -199,7 +199,18 @@ fun HomeScreen(
             val homeGlass = uiHome.glassOverlay
             val homeCore = uiHome.core.id
             val homeList = !uiHome.grid && uiHome.dense
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            val homeListState = androidx.compose.foundation.lazy.rememberLazyListState()
+            LaunchedEffect(homeListState) {
+                var lastIndex = 0
+                var lastOffset = 0
+                androidx.compose.runtime.snapshotFlow { homeListState.firstVisibleItemIndex to homeListState.firstVisibleItemScrollOffset }
+                    .collect { (idx, off) ->
+                        if (idx == lastIndex) noteScrollDelta((off - lastOffset).toFloat())
+                        else noteScrollDelta(900f)
+                        lastIndex = idx; lastOffset = off
+                    }
+            }
+            LazyColumn(Modifier.fillMaxSize(), state = homeListState, contentPadding = PaddingValues(bottom = 24.dp)) {
                 if (homeGlass) {
                     item(key = "glassstrip") {
                         Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).height(8.dp)
@@ -272,6 +283,11 @@ fun HomeScreen(
                 remote.maintenanceMessage?.let { m -> item { MaintenanceStrip(m) } }
                 if (data.offlineNote) item { OfflineStrip() }
                 if (remote.hasAnnouncement) item { AnnouncementStrip(remote.announcementText, remote.announcementUrl, onLink) }
+                // v2.13.9 KadakStore cheezein: headline, featured crown, New Year, trending crown
+                data.meta.headline?.let { hl -> item(key = "kadak_headline") { HeadlineTicker(hl.text) } }
+                if (data.meta.featured != null) item(key = "kadak_featured") { FeaturedCrownCard(data.meta, apps, onOpen, onLink) }
+                item(key = "kadak_newyear") { NewYearCard() }
+                if (data.meta.trendingTop3.isNotEmpty()) item(key = "kadak_trending") { TrendingCrownRow(data.meta, apps, onOpen) }
                 sections.filter { it.visible }.forEach { sp ->
                     when (sp.section) {
                         HomeSection.FEATURED -> if (uiHome.hero != "hidden") item(key = "featured") { FeaturedPager(featured, onOpen) }
@@ -487,6 +503,7 @@ fun FeaturedCard(app: AppItem, tag: String, onClick: () -> Unit) {
                 else Modifier.background(Brush.linearGradient(listOf(Tk.HeroStart, Tk.Surface), start = Offset(0f, 0f), end = Offset(900f, 700f)))
             )
             .border(if (retro) 2.dp else 1.dp, Tk.Line, shape)
+            .cardAnimBorder(if (retro) 4.dp else 26.dp)
             .pressable(onClick),
     ) {
         if (!editorial) Box(Modifier.size(260.dp).align(Alignment.TopEnd).graphicsLayer { translationX = 120f; translationY = -120f }
