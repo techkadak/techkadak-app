@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -119,7 +120,7 @@ private fun FeaturedIcon(url: String?, name: String) {
     ) {
         val b = bmp
         if (b != null) {
-            androidx.compose.foundation.Image(b.let { androidx.compose.ui.graphics.asImageBitmap(it) }, name, Modifier.size(64.dp), contentScale = ContentScale.Crop)
+            androidx.compose.foundation.Image(b.asImageBitmap(), name, Modifier.size(64.dp), contentScale = ContentScale.Crop)
         } else {
             Text(name.take(1).uppercase(), color = Tk.Lime, fontWeight = FontWeight.Black, fontSize = 24.sp)
         }
